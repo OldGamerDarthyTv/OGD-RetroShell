@@ -1,0 +1,67 @@
+name: Verifica OGD RetroShell
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  script:
+    name: Sintassi e analisi degli script
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Sintassi - Windows PowerShell 5.1
+        shell: powershell
+        run: ./Tools/CI/Test-Parse.ps1
+      - name: Sintassi - PowerShell 7
+        shell: pwsh
+        run: ./Tools/CI/Test-Parse.ps1
+      - name: PSScriptAnalyzer
+        shell: pwsh
+        run: ./Tools/CI/Test-Analyzer.ps1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: analisi-script
+          path: ci-out/
+
+  dll:
+    name: Compilazione della DLL (MSVC)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+      - name: Compila
+        shell: pwsh
+        run: |
+          cmake -S Shell -B Shell/build -G "Visual Studio 17 2022" -A x64
+          cmake --build Shell/build --config Release
+          Get-ChildItem Shell/build -Recurse -Filter dxgi.dll | Select-Object FullName, Length
+      - name: Esportazioni uguali a System32\dxgi.dll
+        shell: pwsh
+        run: ./Tools/CI/Test-DllExports.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dxgi-dll
+          path: Shell/build/**/dxgi.dll
+
+  moduli:
+    name: Prova dei moduli (Applica / Ripristina)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prova dei moduli in Windows PowerShell 5.1
+        shell: powershell
+        run: ./Tools/CI/Test-Modules.ps1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: prova-moduli
+          path: ci-out/
