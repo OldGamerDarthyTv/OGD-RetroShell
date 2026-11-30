@@ -25,7 +25,8 @@ Write-Host ''
 Write-Host ('{0,-36} {1,10} {2,10} {3,9}' -f 'CONFRONTO (piu basso = meglio)', $Before.ToUpper(), $After.ToUpper(), 'DIFF %') -ForegroundColor Green
 foreach ($r in $rows) {
     $pct = ''
-    if ([double]$r[1] -gt 0) { $pct = '{0:+0;-0;0}%' -f ((([double]$r[2] - [double]$r[1]) / [double]$r[1]) * 100) }
+    if ([double]$r[1] -lt 0 -or [double]$r[2] -lt 0) { $pct = 'n.v.' }   # -1 = not valid (process restarted during the measurement)
+    elseif ([double]$r[1] -gt 0) { $pct = '{0:+0;-0;0}%' -f ((([double]$r[2] - [double]$r[1]) / [double]$r[1]) * 100) }
     '{0,-36} {1,10} {2,10} {3,9}' -f $r[0], $r[1], $r[2], $pct
 }
 Write-Host ''

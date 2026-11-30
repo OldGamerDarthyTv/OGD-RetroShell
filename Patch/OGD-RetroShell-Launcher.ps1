@@ -1,5 +1,5 @@
 #requires -Version 5.1
-# OGD RetroShell 1.3.8 PRE-ALPHA - graphical launcher (WinForms, Italiano / English)
+# OGD RetroShell 1.3.9 PRE-ALPHA - graphical launcher (WinForms, Italiano / English)
 # Copyright (C) 2026 #OGD Productions (Luigi Sestili Spurio)
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Start with AVVIA.cmd (STA) next to this folder's scripts. Every change goes through the module scripts next to this file,
@@ -9,7 +9,7 @@ $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing
 [Windows.Forms.Application]::EnableVisualStyles()
 
-$version = '1.3.8 PRE-ALPHA'
+$version = '1.3.9 PRE-ALPHA'
 $here = $PSScriptRoot
 $psExe = Join-Path $env:WINDIR 'System32\WindowsPowerShell\v1.0\powershell.exe'
 $reports = if ($ReportsFolder) { $ReportsFolder } else { Join-Path ([Environment]::GetFolderPath('Desktop')) 'OGD-RetroShell-reports' }
@@ -55,7 +55,7 @@ $T = @{
         StBackup = 'Backup per il ripristino: menu {0}, prestazioni {1}'; Yes = 'si'; No = 'no'
         Busy = 'Operazione in corso, attendi...'; Done = 'Fatto.'; Failed = 'ERRORE: {0}'
         NothingSelected = 'Seleziona almeno una voce.'
-        MissingFiles = "Cartella incompleta: mancano questi file accanto al launcher:`n`n{0}`n`nCopia l'intera cartella OGD_RetroShell_1.3.8_PRE-ALPHA (non solo alcuni file). Applica e Rimuovi restano bloccati finche mancano."
+        MissingFiles = "Cartella incompleta: mancano questi file accanto al launcher:`n`n{0}`n`nCopia l'intera cartella OGD_RetroShell_1.3.9_PRE-ALPHA (non solo alcuni file). Applica e Rimuovi restano bloccati finche mancano."
         ConfirmApply = "Verra creato un punto di ripristino e poi applicato:`n{0}`nEsplora risorse verra riavviato. Continuare?"
         ConfirmRemove = "Tutte le impostazioni modificate verranno riportate allo stato originale salvato.`nEsplora risorse verra riavviato. Continuare?"
         RestoreFail = 'Punto di ripristino NON verificato: nessuna modifica eseguita. Dettagli in punto-ripristino.json.'
@@ -63,7 +63,7 @@ $T = @{
         MenuApplied = 'Menu classico attivato.'; PerfApplied = 'Profilo Prestazioni applicato.'; Explorer = 'Riavvio di Esplora risorse...'
         AfterApply = 'Controlla: clic destro sul desktop e su un file = menu classico. La rimozione di Recall puo completarsi al riavvio.'
         Removed = 'Impostazioni originali ripristinate.'; DllRemoved = 'Livello DLL rimosso (il file sparisce al prossimo riavvio).'
-        MeasureLabel = 'Etichetta della misura (es. prima / dopo):'; Measuring = 'Misura in corso (circa 2 minuti): non usare mouse e tastiera nel PC.'
+        MeasureLabel = 'Etichetta della misura (es. prima / dopo):'; MeasureAfter = 'RetroShell risulta APPLICATO su questo PC: questa e una misura "dopo".'; MeasureBefore = 'Nessuna modifica di RetroShell attiva: questa e una misura "prima".'; Measuring = 'Misura in corso (circa 2 minuti): non usare mouse e tastiera nel PC.'
         MeasureDone = 'Misura salvata in {0}'; Uac = '(potrebbe comparire una finestra UAC da approvare)'
     }
     en = @{
@@ -101,7 +101,7 @@ $T = @{
         StBackup = 'Restore backups: menu {0}, performance {1}'; Yes = 'yes'; No = 'no'
         Busy = 'Working, please wait...'; Done = 'Done.'; Failed = 'ERROR: {0}'
         NothingSelected = 'Select at least one item.'
-        MissingFiles = "Incomplete folder: these files are missing next to the launcher:`n`n{0}`n`nCopy the whole OGD_RetroShell_1.3.8_PRE-ALPHA folder (not just some files). Apply and Remove stay locked while they are missing."
+        MissingFiles = "Incomplete folder: these files are missing next to the launcher:`n`n{0}`n`nCopy the whole OGD_RetroShell_1.3.9_PRE-ALPHA folder (not just some files). Apply and Remove stay locked while they are missing."
         ConfirmApply = "A restore point will be created, then this will be applied:`n{0}`nFile Explorer will restart. Continue?"
         ConfirmRemove = "Every changed setting will be restored to the saved original state.`nFile Explorer will restart. Continue?"
         RestoreFail = 'Restore point NOT verified: nothing was changed. Details in punto-ripristino.json.'
@@ -109,7 +109,7 @@ $T = @{
         MenuApplied = 'Classic menu enabled.'; PerfApplied = 'Performance profile applied.'; Explorer = 'Restarting File Explorer...'
         AfterApply = 'Check: right-click on the desktop and on a file = classic menu. Removing Recall may finish at the next restart.'
         Removed = 'Original settings restored.'; DllRemoved = 'DLL layer removed (the file goes away at the next restart).'
-        MeasureLabel = 'Measurement label (e.g. before / after):'; Measuring = 'Measuring (about 2 minutes): do not use mouse and keyboard on the PC.'
+        MeasureLabel = 'Measurement label (e.g. before / after):'; MeasureAfter = 'RetroShell is APPLIED on this PC: this is an "after" measurement.'; MeasureBefore = 'No RetroShell change is active: this is a "before" measurement.'; Measuring = 'Measuring (about 2 minutes): do not use mouse and keyboard on the PC.'
         MeasureDone = 'Measurement saved in {0}'; Uac = '(a UAC window may ask for approval)'
     }
 }
@@ -466,7 +466,11 @@ $btnRemove.Add_Click({
 })
 
 $btnMeasure.Add_Click({
-    $label = [Microsoft.VisualBasic.Interaction]::InputBox((S 'MeasureLabel'), (S 'Title'), 'prima')
+    # 1.3.9: the proposed label follows the real state of the PC ("prima" only if nothing is applied).
+    $ogd = Join-Path $env:LOCALAPPDATA 'OGD\RetroShell'
+    $applied = @('FlatLook', 'Icons', 'Performance', 'ClassicMenu') | Where-Object { Test-Path (Join-Path $ogd "$_\original-state.json") }
+    $proposed = $(if ($applied) { 'dopo' } else { 'prima' }) + '-' + ($version.Split(' ')[0]) + '-' + (Get-Date -Format 'HHmm')
+    $label = [Microsoft.VisualBasic.Interaction]::InputBox(((S 'MeasureLabel') + [Environment]::NewLine + $(if ($applied) { (S 'MeasureAfter') } else { (S 'MeasureBefore') })), (S 'Title'), $proposed)
     if (-not $label) { return }
     $label = ($label -replace '[^\w-]', '')
     Set-Busy $true

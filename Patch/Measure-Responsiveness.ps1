@@ -57,28 +57,49 @@ function CpuMs($name) {
     }
     return [int]$t
 }
+# PIDs of a process: if they change during an interval, its CPU counter restarted and the difference is meaningless.
+function Pids($name) { (@(Proc $name | ForEach-Object { $_.Id }) | Sort-Object) -join ',' }
+function Delta($before, $after, $pidsBefore, $name) { if ((Pids $name) -ne $pidsBefore -or $after -lt $before) { $script:invalid += $name; return -1 }; return $after - $before }
+$script:invalid = @()
 function WsMB($name) { $t = 0; foreach ($p in (Proc $name)) { $t += $p.WorkingSet64 }; return [Math]::Round($t / 1MB, 1) }
 function PrivMB($name) { $t = 0; foreach ($p in (Proc $name)) { $t += $p.PrivateMemorySize64 }; return [Math]::Round($t / 1MB, 1) }
 
 New-Item -ItemType Directory -Path $OutFolder -Force | Out-Null
-$r = [ordered]@{ Label = $Label; AtLocal = (Get-Date).ToString('yyyy-MM-dd HH:mm:ss'); Build = (Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion' | ForEach-Object { "$($_.CurrentBuildNumber).$($_.UBR)" }) }
+# What RetroShell has applied at the moment of the measurement (from its saved backups), so a label like
+# "prima" taken after Applica can be recognised.
+$ogd = Join-Path $env:LOCALAPPDATA 'OGD\RetroShell'
+$state = [ordered]@{
+    AspettoPiatto = Test-Path (Join-Path $ogd 'FlatLook\original-state.json')
+    Icone         = Test-Path (Join-Path $ogd 'Icons\original-state.json')
+    Prestazioni   = Test-Path (Join-Path $ogd 'Performance\original-state.json')
+    MenuClassico  = Test-Path (Join-Path $ogd 'ClassicMenu\original-state.json')
+    DLL           = (Test-Path (Join-Path $env:WINDIR 'dxgi.dll')) -and ((Get-Item (Join-Path $env:WINDIR 'dxgi.dll')).VersionInfo.ProductName -eq 'OGD RetroShell')
+}
+$anyApplied = [bool]($state.Values | Where-Object { $_ })
+$r = [ordered]@{ Label = $Label; RetroShellApplied = $anyApplied; RetroShellState = $state; AtLocal = (Get-Date).ToString('yyyy-MM-dd HH:mm:ss'); Build = (Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion' | ForEach-Object { "$($_.CurrentBuildNumber).$($_.UBR)" }) }
 
 Write-Host "Misura '$Label': non toccare mouse e tastiera per circa 2 minuti..." -ForegroundColor Cyan
 Start-Sleep -Seconds 10
 
 # 1) Idle cost of composition and shell (20 s)
+$pd = Pids 'dwm'; $pe = Pids 'explorer'
 $d0 = CpuMs 'dwm'; $e0 = CpuMs 'explorer'; Start-Sleep -Seconds 20; $d1 = CpuMs 'dwm'; $e1 = CpuMs 'explorer'
-$r.IdleCpuMs_dwm_20s = $d1 - $d0
-$r.IdleCpuMs_explorer_20s = $e1 - $e0
+$r.IdleCpuMs_dwm_20s = Delta $d0 $d1 $pd 'dwm'
+$r.IdleCpuMs_explorer_20s = Delta $e0 $e1 $pe 'explorer'
 
 # 2) Explorer windows (composition + shell work while opening/closing)
+$pd = Pids 'dwm'; $pe = Pids 'explorer'
 $d0 = CpuMs 'dwm'; $e0 = CpuMs 'explorer'
 $a = Measure-WindowOpen 'C:\Windows\System32'
 $b = Measure-WindowOpen $null
 $r.OpenFolderMs = $a; $r.OpenFolderMedianMs = Median $a
 $r.OpenDefaultMs = $b; $r.OpenDefaultMedianMs = Median $b
-$r.WindowsTestCpuMs_dwm = (CpuMs 'dwm') - $d0
-$r.WindowsTestCpuMs_explorer = (CpuMs 'explorer') - $e0
+$r.WindowsTestCpuMs_dwm = Delta $d0 (CpuMs 'dwm') $pd 'dwm'
+$r.WindowsTestCpuMs_explorer = Delta $e0 (CpuMs 'explorer') $pe 'explorer'
+if ($script:invalid.Count) {
+    $r.Warning = 'Valori CPU -1 = non validi: ' + (($script:invalid | Select-Object -Unique) -join ', ') + ' si e riavviato durante la misura. Ripetere la misura.'
+    Write-Host $r.Warning -ForegroundColor Yellow
+}
 
 # 3) Context menu cost proxy: shell verb enumeration for a file
 $shell = New-Object -ComObject Shell.Application

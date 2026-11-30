@@ -22,7 +22,7 @@ param(
     [string]$ReportPath
 )
 $ErrorActionPreference = 'Stop'
-$version = '1.3.8 PRE-ALPHA'
+$version = '1.3.9 PRE-ALPHA'
 $shellKey = 'HKCU\SOFTWARE\Classes\Local Settings\Software\Microsoft\Windows\Shell'
 $psShell = 'HKCU:\SOFTWARE\Classes\Local Settings\Software\Microsoft\Windows\Shell'
 $backupDir = Join-Path $env:LOCALAPPDATA 'OGD\RetroShell\FolderViews'
@@ -44,6 +44,10 @@ if ($Action -eq 'Inspect') {
 $session = (Get-Process -Id $PID).SessionId
 function Get-Explorers { @(Get-Process explorer -ErrorAction SilentlyContinue | Where-Object { $_.SessionId -eq $session }) }
 $errors = @()
+# A deliberate restart is not a crash: the DLL counts every start that does not stay up a few seconds,
+# and a double close (Windows restarts Explorer, we close it again) would add 2 at once.
+function Reset-DllCrashCount { $k = 'HKCU:\Software\OGD\RetroShell\Shell'; if (Test-Path -LiteralPath $k) { New-ItemProperty -LiteralPath $k -Name CrashCount -Value 0 -PropertyType DWord -Force -ErrorAction SilentlyContinue | Out-Null } }
+Reset-DllCrashCount
 
 # 1. Close File Explorer (this session only) and wait until it is really gone.
 $ids = (Get-Explorers | ForEach-Object { $_.Id }) -join ', '
@@ -52,6 +56,7 @@ Get-Explorers | Stop-Process -Force -ErrorAction SilentlyContinue
 $t0 = Get-Date
 while ((Get-Explorers).Count -and ((Get-Date) - $t0).TotalSeconds -lt 5) { Start-Sleep -Milliseconds 100 }
 if ((Get-Explorers).Count) { V 'Windows ha gia riavviato explorer.exe: lo richiudo'; Get-Explorers | Stop-Process -Force -ErrorAction SilentlyContinue; Start-Sleep -Milliseconds 500 }
+Reset-DllCrashCount
 
 try {
     # 2. Folder views.
@@ -102,6 +107,7 @@ try {
 } catch { $errors += $_.Exception.Message; V ('ERRORE: ' + $_.Exception.Message) }
 finally {
     # 4. Always start File Explorer again, whatever happened above.
+    Reset-DllCrashCount
     if (-not (Get-Explorers).Count) { Start-Process (Join-Path $env:WINDIR 'explorer.exe'); V 'explorer.exe riavviato' }
     else { V 'explorer.exe riavviato da Windows' }
 }

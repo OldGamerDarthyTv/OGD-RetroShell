@@ -1,5 +1,5 @@
 @echo off
-rem OGD RetroShell 1.3.8 PRE-ALPHA - avvio dell'interfaccia
+rem OGD RetroShell 1.3.9 PRE-ALPHA - avvio dell'interfaccia
 setlocal
 if not exist "%~dp0OGD-RetroShell-Launcher.ps1" (
  echo File OGD-RetroShell-Launcher.ps1 mancante.

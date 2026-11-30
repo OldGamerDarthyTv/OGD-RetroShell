@@ -2,7 +2,7 @@
 # Copyright (C) 2026 #OGD Productions (Luigi Sestili Spurio)
 # SPDX-License-Identifier: GPL-3.0-or-later
 cmake_minimum_required(VERSION 3.24)
-project(OGDShell VERSION 1.3.8 LANGUAGES CXX ASM_MASM RC)
+project(OGDShell VERSION 1.3.9 LANGUAGES CXX ASM_MASM RC)
 
 if(NOT CMAKE_SIZEOF_VOID_P EQUAL 8)
     message(FATAL_ERROR "Only x64 is supported (explorer.exe is 64-bit).")
