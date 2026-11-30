@@ -41,8 +41,10 @@ jobs:
       - name: Compila
         shell: pwsh
         run: |
-          cmake -S Shell -B Shell/build -G "Visual Studio 17 2022" -A x64
-          cmake --build Shell/build --config Release
+          # Ninja shipped with whatever Visual Studio the runner has (17 or 18).
+          $env:PATH = (Join-Path $env:VSINSTALLDIR 'Common7\IDE\CommonExtensions\Microsoft\CMake\Ninja') + ';' + $env:PATH
+          cmake -S Shell -B Shell/build -G Ninja -DCMAKE_BUILD_TYPE=Release
+          cmake --build Shell/build
           Get-ChildItem Shell/build -Recurse -Filter dxgi.dll | Select-Object FullName, Length
       - name: Esportazioni uguali a System32\dxgi.dll
         shell: pwsh

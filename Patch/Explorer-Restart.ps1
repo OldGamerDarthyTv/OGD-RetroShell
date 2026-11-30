@@ -30,8 +30,11 @@ $backupInfo = Join-Path $backupDir 'original-state.json'
 $report = [ordered]@{ Version = $version; Action = $Action; Messages = @() }
 function V([string]$m) { [Console]::Out.WriteLine('[Esplora] ' + $m) }
 function Reg([string[]]$a) {
-    $out = & "$env:WINDIR\System32\reg.exe" @a 2>&1
-    if ($LASTEXITCODE -ne 0) { throw ("reg " + ($a -join ' ') + ": " + ($out -join ' ')) }
+    # reg.exe import prints its success message on stderr: with ErrorActionPreference=Stop, Windows PowerShell 5.1
+    # turned it into an error and the folder views were never restored. Only the exit code decides.
+    $old = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
+    try { $out = & "$env:WINDIR\System32\reg.exe" @a 2>&1 | ForEach-Object { "$_" }; $code = $LASTEXITCODE } finally { $ErrorActionPreference = $old }
+    if ($code -ne 0) { throw ("reg " + ($a -join ' ') + " (codice $code): " + ($out -join ' ')) }
 }
 
 if ($Action -eq 'Inspect') {

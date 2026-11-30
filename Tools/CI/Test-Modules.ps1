@@ -15,6 +15,7 @@ function Run([string]$script, [string[]]$arguments = @(), [int]$timeoutSec = 180
     $log = Join-Path $out ($name + '.log')
     $argLine = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', ('"' + (Join-Path $patch $script) + '"')) + ($arguments | ForEach-Object { if ($_ -match '\s') { '"' + $_ + '"' } else { $_ } })
     $p = Start-Process -FilePath $ps -ArgumentList $argLine -PassThru -NoNewWindow -RedirectStandardOutput $log -RedirectStandardError ($log + '.err')
+    $null = $p.Handle   # keeps the handle open: without it ExitCode stays empty after redirection
     if (-not $p.WaitForExit($timeoutSec * 1000)) { try { $p.Kill() } catch { }; return [pscustomobject]@{ Code = 'TIMEOUT'; Log = $log } }
     $p.WaitForExit()
     return [pscustomobject]@{ Code = $p.ExitCode; Log = $log }
@@ -24,7 +25,7 @@ function Check([string]$test, [bool]$ok, [string]$detail = '') {
     if ($ok) { Write-Host "OK      $test $detail" } else { Write-Host "::error::$test $detail" }
 }
 function Code([string]$test, $r, [int[]]$allowed = @(0)) {
-    $ok = ($r.Code -ne 'TIMEOUT') -and ($allowed -contains [int]$r.Code)
+    $ok = ($r.Code -ne 'TIMEOUT') -and ($null -ne $r.Code) -and ("$($r.Code)" -ne '') -and ($allowed -contains [int]$r.Code)
     $detail = "(exit $($r.Code))"
     if (-not $ok -and (Test-Path ($r.Log + '.err'))) { $e = (Get-Content ($r.Log + '.err') -Raw); if ($e) { $detail += ' ' + $e.Trim().Substring(0, [Math]::Min(400, $e.Trim().Length)) } }
     Check $test $ok $detail
@@ -85,6 +86,15 @@ $r = Run 'Win10Icons.ps1' @('-Action', 'Rollback', '-Scope', 'User', '-ReportPat
 Check 'Icone: Documenti tornata predefinita' (-not (Reg $docs '(default)')) "($(Reg $docs '(default)'))"
 Check 'Icone: Questo PC originale dopo Rollback' ((Reg $thisPc '(default)') -eq $pcBefore)
 
+# --- Icons: a nested backup written by 1.3.6-1.3.9 must be repaired, not misread ---------------
+$st = Join-Path $env:LOCALAPPDATA 'OGD\RetroShell\Icons\original-state.json'
+$bad = '[[{"Path":"HKCU:\\Software\\Classes\\CLSID\\{d3162b92-9365-467a-956b-92703aca08af}\\DefaultIcon","Name":"(default)","KeyExisted":false,"Exists":false,"Value":null,"Kind":null}],{"Path":"HKCU:\\Software\\OgdCiTest","Name":"x","KeyExisted":false,"Exists":false,"Value":null,"Kind":null}]'
+New-Item -ItemType Directory -Path (Split-Path $st) -Force | Out-Null; [IO.File]::WriteAllText($st, $bad)
+$r = Run 'Win10Icons.ps1' @('-Action', 'Apply', '-Scope', 'User', '-ReportPath', (Rep 'icons-apply-nested')); Code 'Icone: Apply con backup annidato' $r
+Check 'Icone: backup annidato riparato' ((Get-Content $st -Raw) -notmatch '^\s*\[\s*\[')
+$r = Run 'Win10Icons.ps1' @('-Action', 'Rollback', '-Scope', 'User', '-ReportPath', (Rep 'icons-rollback-nested')); Code 'Icone: Rollback dopo backup annidato' $r
+Check 'Icone: Documenti predefinita dopo riparazione' (-not (Reg $docs '(default)')) "($(Reg $docs '(default)'))"
+
 # --- Icons: machine part (runner is administrator) -----------------------------------------
 $shellIcons = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Shell Icons'
 $r = Run 'Win10Icons.ps1' @('-Action', 'Apply', '-Scope', 'Machine', '-ReportPath', (Rep 'icons-apply-machine')); Code 'Icone Apply macchina' $r
@@ -138,6 +148,7 @@ Remove-Item -LiteralPath $script:DisclaimerKey -Recurse -Force -ErrorAction Sile
 $dump = Join-Path $out 'launcher-selftest.txt'
 $env:OGD_LAUNCHER_SELFTEST = $dump
 $p = Start-Process -FilePath $ps -ArgumentList @('-NoProfile', '-STA', '-ExecutionPolicy', 'Bypass', '-File', ('"' + (Join-Path $patch 'OGD-RetroShell-Launcher.ps1') + '"'), '-ReportsFolder', ('"' + (Join-Path $out 'launcher-reports') + '"')) -PassThru -NoNewWindow -RedirectStandardError (Join-Path $out 'launcher.err')
+$null = $p.Handle
 if (-not $p.WaitForExit(240000)) { try { $p.Kill() } catch { } }
 Remove-Item Env:\OGD_LAUNCHER_SELFTEST
 Check 'Launcher: finestra costruita e chiusa' ((Test-Path $dump) -and ((Get-Content $dump -Raw) -match 'OGD RetroShell')) "(exit $($p.ExitCode))"

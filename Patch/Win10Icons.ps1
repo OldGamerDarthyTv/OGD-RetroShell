@@ -109,6 +109,31 @@ function Remove-RegValue($path, $name) {
     if (-not (Test-Path -LiteralPath $path)) { return }
     Remove-ItemProperty -LiteralPath $path -Name $name -ErrorAction SilentlyContinue   # '(default)' removes the default value
 }
+# Windows PowerShell 5.1 returns a JSON array from ConvertFrom-Json as ONE object: iterating it gave the whole
+# list as a single entry (wrong values written on rollback), and 1.3.6-1.3.9 saved the backup nested
+# ([[...], {...}]). This reads both the correct and the nested format, one entry per value, first one wins
+# (the first one saved is the real original).
+function Expand-StateItems($x) {
+    if ($null -eq $x) { return }
+    if ($x -is [System.Array]) { foreach ($e in $x) { Expand-StateItems $e } } else { $x }
+}
+function Read-State([string]$file) {
+    if (-not (Test-Path -LiteralPath $file)) { return @() }
+    $parsed = Get-Content -LiteralPath $file -Raw | ConvertFrom-Json
+    $seen = @{}; $list = New-Object System.Collections.ArrayList
+    foreach ($o in @(Expand-StateItems $parsed)) {
+        if (-not $o.PSObject.Properties['Path']) { continue }
+        $key = ([string]$o.Path + '|' + [string]$o.Name).ToLowerInvariant()
+        if ($seen.ContainsKey($key)) { continue }
+        $seen[$key] = $true; [void]$list.Add($o)
+    }
+    return ,$list.ToArray()
+}
+function Write-State([string]$file, $items) {
+    New-Item -ItemType Directory -Path (Split-Path $file) -Force | Out-Null
+    $json = ConvertTo-Json -InputObject @($items) -Depth 4
+    [IO.File]::WriteAllText($file, $json, (New-Object Text.UTF8Encoding($false)))
+}
 function Copy-Icons($items, $dir) {
     New-Item -ItemType Directory -Path $dir -Force | Out-Null
     foreach ($i in $items) {
@@ -122,7 +147,8 @@ function Apply-Items($items, $dir, $stateFile) {
     Copy-Icons $items $dir
     # Original values are saved once; items added by a newer version are appended to the existing backup
     # (taken before this script touches them), so an update never loses the real originals.
-    $state = @(); if (Test-Path -LiteralPath $stateFile) { $state = @(Get-Content -LiteralPath $stateFile -Raw | ConvertFrom-Json) }
+    $state = @(Read-State $stateFile)
+    $wasNested = (Test-Path -LiteralPath $stateFile) -and ((Get-Content -LiteralPath $stateFile -Raw) -match '^\s*\[\s*\[')
     $added = 0
     foreach ($i in $items) {
         if ($state | Where-Object { $_.Path -eq $i.Path -and $_.Name -eq $i.Name }) { continue }
@@ -130,9 +156,9 @@ function Apply-Items($items, $dir, $stateFile) {
         $state += [pscustomobject][ordered]@{ Path = $i.Path; Name = $i.Name; KeyExisted = $o.KeyExisted; Exists = $o.Exists; Value = $o.Value; Kind = $o.Kind }
         $added++
     }
-    if ($added) {
-        New-Item -ItemType Directory -Path (Split-Path $stateFile) -Force | Out-Null
-        [IO.File]::WriteAllText($stateFile, (ConvertTo-Json @($state) -Depth 4), (New-Object Text.UTF8Encoding($false)))
+    if ($wasNested) { V 'backup in formato annidato (1.3.6-1.3.9): riscritto in formato corretto, valori originali conservati' }
+    if ($added -or $wasNested) {
+        Write-State $stateFile $state
         V ("stato originale salvato ({0} voci nuove): {1}" -f $added, $stateFile)
     } else { V 'stato originale gia salvato: non sovrascritto' }
     foreach ($i in $items) {
@@ -154,7 +180,8 @@ function Apply-Items($items, $dir, $stateFile) {
 }
 function Rollback-Items($stateFile) {
     if (-not (Test-Path -LiteralPath $stateFile)) { V 'nessun backup: niente da ripristinare'; return }
-    $state = @(Get-Content -LiteralPath $stateFile -Raw | ConvertFrom-Json)
+    $state = @(Read-State $stateFile)
+    V ("backup letto: {0} valori originali" -f $state.Count)
     foreach ($o in $state) {
         try {
             if ($o.Exists) { Set-RegString $o.Path $o.Name ([string]$o.Value); V ("ripristino {0}\{1} = {2}" -f $o.Path, $o.Name, $o.Value) }
