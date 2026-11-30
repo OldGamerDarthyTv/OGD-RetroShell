@@ -17,6 +17,7 @@
 param(
     [ValidateSet('Inspect', 'Apply', 'Rollback')][string]$Action = 'Inspect',
     [ValidateSet('User', 'Machine', 'Both')][string]$Scope = 'Both',
+    [switch]$IncludeOgdBranded,
     [switch]$Elevated,
     [string]$DetailLog,
     [string]$ReportPath
@@ -29,6 +30,10 @@ $machineDir = Join-Path $env:ProgramData 'OGD\RetroShell\Icons'
 $userState = Join-Path $env:LOCALAPPDATA 'OGD\RetroShell\Icons\original-state.json'
 $machineState = Join-Path $env:ProgramData 'OGD\RetroShell\Icons\original-state-machine.json'
 $script:itemErrors = @()
+# 1.3.9: icons carrying the OGD mark. Installed ONLY with -IncludeOgdBranded (explicit tick in the launcher);
+# without it those places keep (or get back) the Windows icon.
+$ogdBranded = @('Cartelle\Applicazione.ico', 'Cartelle\Desktop.ico', 'Cartelle\OneDrive.ico', 'Comandi\Start.ico',
+    'Comandi\Sicurezza-di-Windows.ico', 'Dispositivi\Questo-PC.ico', 'Dispositivi\Rete.ico')
 $script:machineExit = 0
 $script:applied = @()
 
@@ -131,6 +136,16 @@ function Apply-Items($items, $dir, $stateFile) {
         V ("stato originale salvato ({0} voci nuove): {1}" -f $added, $stateFile)
     } else { V 'stato originale gia salvato: non sovrascritto' }
     foreach ($i in $items) {
+        if (($ogdBranded -contains $i.Icon) -and -not $IncludeOgdBranded) {
+            # Not requested: if an earlier run had set our icon here, give the original back.
+            $cur = (Get-RegValue $i.Path $i.Name).Value
+            $o = $state | Where-Object { $_.Path -eq $i.Path -and $_.Name -eq $i.Name } | Select-Object -First 1
+            if ($cur -and ([string]$cur).StartsWith($dir, [StringComparison]::OrdinalIgnoreCase) -and $o) {
+                if ($o.Exists) { Set-RegString $i.Path $i.Name ([string]$o.Value) } else { Remove-RegValue $i.Path $i.Name }
+                V ("{0}: icona OGD non richiesta, ripristinata quella di Windows" -f $i.Why)
+            } else { V ("{0}: icona con marchio OGD non richiesta (spunta spenta), lasciata quella di Windows" -f $i.Why) }
+            continue
+        }
         if (-not (Test-Path -LiteralPath (Join-Path $src $i.Icon))) { V ("saltato {0}: icona {1} non presente in questo pacchetto" -f $i.Why, $i.Icon); continue }
         $icon = (Join-Path $dir (Split-Path $i.Icon -Leaf)) + ',0'
         try { $before = (Get-RegValue $i.Path $i.Name).Value; Set-RegString $i.Path $i.Name $icon; V ("{0}: {1} -> {2}" -f $i.Why, $(if ($before) { $before } else { '(predefinita)' }), $icon); $script:applied += $i.Why }
@@ -169,6 +184,7 @@ function Invoke-ElevatedMachine([string]$what) {
     if (Test-Admin) { return $false }
     $detail = Join-Path $env:TEMP ('ogd-icons-admin-' + [Guid]::NewGuid().ToString('N') + '.log')
     $argList = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', ('"' + $PSCommandPath + '"'), '-Action', $what, '-Scope', 'Machine', '-Elevated', '-DetailLog', ('"' + $detail + '"'))
+    if ($IncludeOgdBranded) { $argList += '-IncludeOgdBranded' }
     V ("parte amministratore ({0}): richiesta UAC..." -f $what)
     try {
         $p = Start-Process -FilePath "$env:WINDIR\System32\WindowsPowerShell\v1.0\powershell.exe" -Verb RunAs -ArgumentList $argList -Wait -PassThru

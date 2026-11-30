@@ -14,5 +14,11 @@ Base: 1.3.8 PRE-ALPHA, dopo la prova sul PC delle 01:38 (DLL installata e carica
 - `Explorer-Restart.ps1`: azzera il contatore di crash della DLL prima di chiudere, dopo la seconda chiusura e prima di riavviare Explorer.
 - `Docs/ICONE-DA-RIFARE.md`: resoconto delle 7 icone con loghi Microsoft e consigli per rifare il set.
 
+## Icone con il marchio OGD (richiesta dell'utente, 30/11 01:53)
+- Le 7 icone problematiche sono state rifatte dall'utente: piatte, con il marchio **OGD** al posto dei loghi Microsoft (Applicazione, Desktop, Start, Questo PC, Rete, Sicurezza, OneDrive); PNG 1024x1024 in `Assets/Win10Modern/sorgenti-png`, convertite in .ico 16-256 px. Ora pubblicate anche su GitHub.
+- **Si installano solo con una spunta esplicita**: nuova casella "anche le 7 icone con il marchio OGD" sotto "Icone", spenta di default e attiva solo se "Icone" e spuntata (`Win10Icons.ps1 -IncludeOgdBranded`).
+- Senza la spunta quelle posizioni restano con l'icona di Windows; se un'applicazione precedente le aveva gia cambiate, vengono riportate all'originale.
+- Finestra del launcher un po' piu alta (nuova riga).
+
 ## Non provato
 - Nessuna prova in Windows.

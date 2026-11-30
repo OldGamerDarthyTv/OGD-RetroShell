@@ -27,6 +27,7 @@ $T = @{
         FlatMode = '      Chiaro o scuro:'; StFlatOn = 'Aspetto piatto: ATTIVO ({0})'; StFlatOff = 'Aspetto piatto: non attivo ({0})'
         OptTheme = 'Tema "Piatto" (blu di Windows 10, segue Chiaro/Scuro), sfondo:'
         OptIcons = 'Icone stile Windows 10 modernizzato: desktop, cartelle, unita, Pannello di controllo (UAC)'
+        OptOgdIcons = 'anche le 7 icone con il marchio OGD (Questo PC, Rete, Desktop, OneDrive, Programmi, Firewall)'
         OptFast = 'Velocizza Esplora file: azzera le viste salvate delle cartelle (con backup) e usa il tipo cartella generico'
         IconsApplied = 'Icone applicate (alcune cambiano dopo il riavvio di Esplora risorse).'; IconsRemoved = 'Icone originali ripristinate.'
         ThemeApplied = 'Tema "Piatto" applicato.'; ThemeRemoved = 'Tema precedente ripristinato.'
@@ -73,6 +74,7 @@ $T = @{
         FlatMode = '      Light or dark:'; StFlatOn = 'Flat look: ACTIVE ({0})'; StFlatOff = 'Flat look: not active ({0})'
         OptTheme = '"Flat" theme (Windows 10 blue, follows Light/Dark), wallpaper:'
         OptIcons = 'Modernized Windows 10 icons: desktop, folders, drives, Control Panel (UAC)'
+        OptOgdIcons = 'also the 7 icons with the OGD mark (This PC, Network, Desktop, OneDrive, Programs, Firewall)'
         OptFast = 'Speed up File Explorer: reset saved folder views (backed up) and use the generic folder type'
         IconsApplied = 'Icons applied (some change after File Explorer restarts).'; IconsRemoved = 'Original icons restored.'
         ThemeApplied = '"Flat" theme applied.'; ThemeRemoved = 'Previous theme restored.'
@@ -206,7 +208,7 @@ function Set-Busy([bool]$busy) {
     # Windows 10 aero.msstyles stopped File Explorer from opening folders in BOTH Light and Dark (see StyleDev).
     # The radio buttons choose Light/Dark for the flat look (the original Windows 10 msstyles stays disabled, see StyleDev).
     foreach ($b in @($rbStyleNone, $rbStyleLight, $rbStyleDark)) { $b.Enabled = (-not $busy) -and $chkFlat.Checked }
-    $chkFlat.Enabled = -not $busy; $chkTheme.Enabled = -not $busy; $cmbWall.Enabled = -not $busy; $chkIcons.Enabled = -not $busy; $chkFast.Enabled = -not $busy
+    $chkFlat.Enabled = -not $busy; $chkTheme.Enabled = -not $busy; $cmbWall.Enabled = -not $busy; $chkIcons.Enabled = -not $busy; $chkOgdIcons.Enabled = (-not $busy) -and $chkIcons.Checked; $chkFast.Enabled = -not $busy
     if ($busy) { $chkEP.Enabled = $false; $chkAccent.Enabled = $false } elseif (Get-Variable -Name dllAvailable -Scope Script -ErrorAction SilentlyContinue) { $chkEP.Enabled = $script:dllAvailable; $chkAccent.Enabled = $script:dllAvailable -and $chkEP.Checked }
     $form.UseWaitCursor = $busy
     if ($busy) { Add-Log (S 'Busy') }
@@ -250,45 +252,47 @@ $chkTheme = New-Object Windows.Forms.CheckBox; $chkTheme.Location = '14,76'; $ch
 $cmbWall = New-Object Windows.Forms.ComboBox; $cmbWall.Location = '450,74'; $cmbWall.Size = '200,24'; $cmbWall.DropDownStyle = 'DropDownList'
 [void]$cmbWall.Items.AddRange(@('Onde', 'Aurora', 'Orizzonte', 'Windows 10')); $cmbWall.SelectedIndex = 0
 $chkIcons = New-Object Windows.Forms.CheckBox; $chkIcons.Location = '14,102'; $chkIcons.Size = '700,22'; $chkIcons.Checked = $false
-$chkFast = New-Object Windows.Forms.CheckBox; $chkFast.Location = '14,206'; $chkFast.Size = '700,22'; $chkFast.Checked = $true
-$chkMenu = New-Object Windows.Forms.CheckBox; $chkMenu.Location = '14,128'; $chkMenu.Size = '700,22'; $chkMenu.Checked = $false
-$chkPerf = New-Object Windows.Forms.CheckBox; $chkPerf.Location = '14,154'; $chkPerf.Size = '700,22'; $chkPerf.Checked = $false
+# 1.3.9: the 7 icons with the OGD mark are installed ONLY if this is ticked (off by default).
+$chkOgdIcons = New-Object Windows.Forms.CheckBox; $chkOgdIcons.Location = '34,128'; $chkOgdIcons.Size = '680,22'; $chkOgdIcons.Checked = $false; $chkOgdIcons.Enabled = $false
+$chkFast = New-Object Windows.Forms.CheckBox; $chkFast.Location = '14,232'; $chkFast.Size = '700,22'; $chkFast.Checked = $true
+$chkMenu = New-Object Windows.Forms.CheckBox; $chkMenu.Location = '14,154'; $chkMenu.Size = '700,22'; $chkMenu.Checked = $false
+$chkPerf = New-Object Windows.Forms.CheckBox; $chkPerf.Location = '14,180'; $chkPerf.Size = '700,22'; $chkPerf.Checked = $false
 $lblStyle = New-Object Windows.Forms.Label; $lblStyle.Location = '16,52'; $lblStyle.Size = '300,22'
 $rbStyleNone = New-Object Windows.Forms.RadioButton; $rbStyleNone.Location = '320,50'; $rbStyleNone.Size = '130,22'; $rbStyleNone.Checked = $true
 $rbStyleLight = New-Object Windows.Forms.RadioButton; $rbStyleLight.Location = '455,50'; $rbStyleLight.Size = '120,22'
 $rbStyleDark = New-Object Windows.Forms.RadioButton; $rbStyleDark.Location = '580,50'; $rbStyleDark.Size = '130,22'
-$chkEP = New-Object Windows.Forms.CheckBox; $chkEP.Location = '14,180'; $chkEP.Size = '520,22'; $chkEP.Checked = $false; $chkEP.Enabled = $false
-$chkAccent = New-Object Windows.Forms.CheckBox; $chkAccent.Location = '540,180'; $chkAccent.Size = '185,22'; $chkAccent.Checked = $false; $chkAccent.Enabled = $false
+$chkEP = New-Object Windows.Forms.CheckBox; $chkEP.Location = '14,206'; $chkEP.Size = '520,22'; $chkEP.Checked = $false; $chkEP.Enabled = $false
+$chkAccent = New-Object Windows.Forms.CheckBox; $chkAccent.Location = '540,206'; $chkAccent.Size = '185,22'; $chkAccent.Checked = $false; $chkAccent.Enabled = $false
 $chkEP.Add_CheckedChanged({ $chkAccent.Enabled = $chkEP.Checked -and $chkEP.Enabled })
-$chkRestore = New-Object Windows.Forms.CheckBox; $chkRestore.Location = '14,232'; $chkRestore.Size = '700,22'; $chkRestore.Checked = $true; $chkRestore.Enabled = $false
-$grpOpt.Size = '732,264'
-$grpOpt.Controls.AddRange(@($chkFlat, $chkTheme, $cmbWall, $chkIcons, $chkFast, $chkMenu, $chkPerf, $lblStyle, $rbStyleNone, $rbStyleLight, $rbStyleDark, $chkEP, $chkAccent, $chkRestore))
+$chkRestore = New-Object Windows.Forms.CheckBox; $chkRestore.Location = '14,258'; $chkRestore.Size = '700,22'; $chkRestore.Checked = $true; $chkRestore.Enabled = $false
+$grpOpt.Size = '732,290'
+$grpOpt.Controls.AddRange(@($chkFlat, $chkTheme, $cmbWall, $chkIcons, $chkOgdIcons, $chkFast, $chkMenu, $chkPerf, $lblStyle, $rbStyleNone, $rbStyleLight, $rbStyleDark, $chkEP, $chkAccent, $chkRestore))
 
-$btnCheck = New-Object Windows.Forms.Button; $btnCheck.Location = '16,492'; $btnCheck.Size = '110,32'
-$btnApply = New-Object Windows.Forms.Button; $btnApply.Location = '134,492'; $btnApply.Size = '110,32'; $btnApply.Font = New-Object Drawing.Font('Segoe UI Semibold', 9.5)
-$btnRemove = New-Object Windows.Forms.Button; $btnRemove.Location = '252,492'; $btnRemove.Size = '130,32'
-$btnMeasure = New-Object Windows.Forms.Button; $btnMeasure.Location = '390,492'; $btnMeasure.Size = '110,32'
-$btnReports = New-Object Windows.Forms.Button; $btnReports.Location = '508,492'; $btnReports.Size = '110,32'
-$btnClose = New-Object Windows.Forms.Button; $btnClose.Location = '638,492'; $btnClose.Size = '110,32'
+$btnCheck = New-Object Windows.Forms.Button; $btnCheck.Location = '16,518'; $btnCheck.Size = '110,32'
+$btnApply = New-Object Windows.Forms.Button; $btnApply.Location = '134,518'; $btnApply.Size = '110,32'; $btnApply.Font = New-Object Drawing.Font('Segoe UI Semibold', 9.5)
+$btnRemove = New-Object Windows.Forms.Button; $btnRemove.Location = '252,518'; $btnRemove.Size = '130,32'
+$btnMeasure = New-Object Windows.Forms.Button; $btnMeasure.Location = '390,518'; $btnMeasure.Size = '110,32'
+$btnReports = New-Object Windows.Forms.Button; $btnReports.Location = '508,518'; $btnReports.Size = '110,32'
+$btnClose = New-Object Windows.Forms.Button; $btnClose.Location = '638,518'; $btnClose.Size = '110,32'
 
-$grpLog = New-Object Windows.Forms.GroupBox; $grpLog.Location = '16,532'; $grpLog.Size = '732,150'
+$grpLog = New-Object Windows.Forms.GroupBox; $grpLog.Location = '16,558'; $grpLog.Size = '732,150'
 $log = New-Object Windows.Forms.TextBox; $log.Multiline = $true; $log.ReadOnly = $true; $log.ScrollBars = 'Vertical'; $log.Location = '10,22'; $log.Size = '712,118'; $log.Font = New-Object Drawing.Font('Consolas', 9)
 $grpLog.Controls.Add($log)
 
 # Verbose panel: every line produced by the modules, live (also saved to verbose-*.log in the reports folder).
-$grpVerbose = New-Object Windows.Forms.GroupBox; $grpVerbose.Location = '16,688'; $grpVerbose.Size = '732,250'
+$grpVerbose = New-Object Windows.Forms.GroupBox; $grpVerbose.Location = '16,714'; $grpVerbose.Size = '732,250'
 $script:verboseBox = New-Object Windows.Forms.TextBox; $verboseBox.Multiline = $true; $verboseBox.ReadOnly = $true; $verboseBox.ScrollBars = 'Both'; $verboseBox.WordWrap = $false
 $verboseBox.Location = '10,22'; $verboseBox.Size = '712,218'; $verboseBox.Font = New-Object Drawing.Font('Consolas', 8.5)
 $verboseBox.BackColor = [Drawing.Color]::FromArgb(20, 20, 20); $verboseBox.ForeColor = [Drawing.Color]::FromArgb(200, 220, 200)
 $grpVerbose.Controls.Add($verboseBox)
-$form.Size = New-Object Drawing.Size(780, 994); $form.MinimumSize = $form.Size
+$form.Size = New-Object Drawing.Size(780, 1020); $form.MinimumSize = $form.Size
 
 $form.Controls.AddRange(@($lblTitle, $btnCredits, $lblLang, $cmbLang, $lblSub, $grpStatus, $grpOpt, $btnCheck, $btnApply, $btnRemove, $btnMeasure, $btnReports, $btnClose, $grpLog, $grpVerbose))
 
 function Update-Texts {
     $form.Text = (S 'Title') + ' - #OGD Productions'; $lblTitle.Text = S 'Title'; $btnCredits.Text = S 'Credits'; $lblLang.Text = S 'Lang'; $lblSub.Text = S 'Subtitle'
     $grpStatus.Text = S 'Status'; $grpOpt.Text = S 'Options'; $grpLog.Text = S 'Log'; $grpVerbose.Text = S 'Verbose'
-    $chkFlat.Text = S 'OptFlat'; $chkTheme.Text = S 'OptTheme'; $chkIcons.Text = S 'OptIcons'; $chkFast.Text = S 'OptFast'; $chkMenu.Text = S 'OptMenu'; $chkPerf.Text = S 'OptPerf'; $chkRestore.Text = S 'OptRestore'
+    $chkFlat.Text = S 'OptFlat'; $chkTheme.Text = S 'OptTheme'; $chkIcons.Text = S 'OptIcons'; $chkOgdIcons.Text = S 'OptOgdIcons'; $chkFast.Text = S 'OptFast'; $chkMenu.Text = S 'OptMenu'; $chkPerf.Text = S 'OptPerf'; $chkRestore.Text = S 'OptRestore'
     $lblStyle.Text = S 'FlatMode'; $rbStyleNone.Text = S 'StyleNone'; $rbStyleLight.Text = S 'StyleLight'; $rbStyleDark.Text = S 'StyleDark'
     $chkEP.Text = S 'OptEP'; $chkAccent.Text = S 'OptAccent'
     $btnCheck.Text = S 'BtnCheck'; $btnApply.Text = S 'BtnApply'; $btnRemove.Text = S 'BtnRemove'; $btnMeasure.Text = S 'BtnMeasure'; $btnReports.Text = S 'BtnReports'; $btnClose.Text = S 'BtnClose'
@@ -353,6 +357,7 @@ $btnApply.Add_Click({
     if ($chkFlat.Checked) { $what += ' - ' + (S 'OptFlat') + $(if ($flatMode -eq 'Light') { ' (' + (S 'ModeLight') + ')' } elseif ($flatMode -eq 'Dark') { ' (' + (S 'ModeDark') + ')' } else { '' }) }
     if ($chkTheme.Checked) { $what += ' - ' + (S 'OptTheme') + ' ' + $cmbWall.SelectedItem }
     if ($chkIcons.Checked) { $what += ' - ' + (S 'OptIcons') }
+    if ($chkIcons.Checked -and $chkOgdIcons.Checked) { $what += ' - ' + (S 'OptOgdIcons') }
     if ($chkFast.Checked) { $what += ' - ' + (S 'OptFast') }
     if ($chkMenu.Checked) { $what += ' - ' + (S 'OptMenu') }; if ($chkPerf.Checked) { $what += ' - ' + (S 'OptPerf') }
     if ($chkEP.Checked) {
@@ -386,7 +391,9 @@ $btnApply.Add_Click({
         }
         if ($chkIcons.Checked) {
             Add-Log ((S 'OptIcons') + ' ' + (S 'Uac'))
-            $icr = Invoke-Module 'Win10Icons.ps1' @('-Action', 'Apply', '-ReportPath', (Join-Path $reports 'icons-apply.json'))
+            $iconArgs = @('-Action', 'Apply', '-ReportPath', (Join-Path $reports 'icons-apply.json'))
+            if ($chkOgdIcons.Checked) { $iconArgs += '-IncludeOgdBranded' }
+            $icr = Invoke-Module 'Win10Icons.ps1' $iconArgs
             if ($icr.Code -eq 0) { Add-Log (S 'IconsApplied') } else { Add-Log ((S 'Failed') -f 'Win10Icons.ps1') }
         }
         if ($chkMenu.Checked) {
@@ -482,6 +489,7 @@ $btnMeasure.Add_Click({
 })
 
 $btnReports.Add_Click({ Start-Process explorer.exe $reports })
+$chkIcons.Add_CheckedChanged({ $chkOgdIcons.Enabled = $chkIcons.Checked; if (-not $chkIcons.Checked) { $chkOgdIcons.Checked = $false } })
 $btnCredits.Add_Click({ Show-OgdCredits $version $here $script:lang })
 $btnClose.Add_Click({ $form.Close() })
 $cmbLang.Add_SelectedIndexChanged({
@@ -502,7 +510,7 @@ $form.Add_Shown({
     # Self-test (read-only): OGD_LAUNCHER_SELFTEST=<file> dumps what the window shows, then closes.
     if ($env:OGD_LAUNCHER_SELFTEST) {
         $buttons = (@($btnCheck, $btnApply, $btnRemove, $btnMeasure, $btnReports, $btnClose) | ForEach-Object { $_.Text }) -join ' | '
-        $dump = @($form.Text, $lblSub.Text, '--', $lblStatus.Text, '--', $chkFlat.Text, $chkTheme.Text, $chkIcons.Text, $chkFast.Text, $chkMenu.Text, $chkPerf.Text, $chkRestore.Text, '--', $buttons, '--', $log.Text)
+        $dump = @($form.Text, $lblSub.Text, '--', $lblStatus.Text, '--', $chkFlat.Text, $chkTheme.Text, $chkIcons.Text, $chkOgdIcons.Text, $chkFast.Text, $chkMenu.Text, $chkPerf.Text, $chkRestore.Text, '--', $buttons, '--', $log.Text)
         [IO.File]::WriteAllText($env:OGD_LAUNCHER_SELFTEST, ($dump -join [Environment]::NewLine), (New-Object Text.UTF8Encoding($false)))
         $form.Close()
     }
