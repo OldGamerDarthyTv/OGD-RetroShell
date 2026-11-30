@@ -1,4 +1,4 @@
-# OGD RetroShell 1.3.9 PRE-ALPHA - misure e riavvio di Explorer (30/11/2026)
+# OGD RetroShell 1.4.0 PRE-ALPHA - misure e riavvio di Explorer (30/11/2026)
 
 Base: 1.3.8 PRE-ALPHA, dopo la prova sul PC delle 01:38 (DLL installata e caricata: Smart App Control risulta Off).
 

@@ -23,7 +23,7 @@ param(
     [string]$ReportPath
 )
 $ErrorActionPreference = 'Stop'
-$version = '1.3.9 PRE-ALPHA'
+$version = '1.4.0 PRE-ALPHA'
 $src = Join-Path $PSScriptRoot 'Assets\Win10Modern'
 $userDir = Join-Path $env:LOCALAPPDATA 'OGD\RetroShell\Icons'
 $machineDir = Join-Path $env:ProgramData 'OGD\RetroShell\Icons'
@@ -107,7 +107,14 @@ function Set-RegString($path, $name, $value) {
 }
 function Remove-RegValue($path, $name) {
     if (-not (Test-Path -LiteralPath $path)) { return }
-    Remove-ItemProperty -LiteralPath $path -Name $name -ErrorAction SilentlyContinue   # '(default)' removes the default value
+    if ($name -ne '(default)') { Remove-ItemProperty -LiteralPath $path -Name $name -ErrorAction SilentlyContinue; return }
+    # Remove-ItemProperty cannot delete a key's default value: go through the .NET registry API.
+    $p = [string]$path
+    $hive = if ($p -like 'HKCU:*') { [Microsoft.Win32.Registry]::CurrentUser } elseif ($p -like 'HKLM:*') { [Microsoft.Win32.Registry]::LocalMachine } else { $null }
+    if (-not $hive) { return }
+    $sub = $p.Substring(6).TrimStart('\')
+    $k = $hive.OpenSubKey($sub, $true)
+    if ($k) { try { $k.DeleteValue('', $false) } finally { $k.Close() } }
 }
 # Windows PowerShell 5.1 returns a JSON array from ConvertFrom-Json as ONE object: iterating it gave the whole
 # list as a single entry (wrong values written on rollback), and 1.3.6-1.3.9 saved the backup nested

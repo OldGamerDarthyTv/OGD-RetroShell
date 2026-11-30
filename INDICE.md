@@ -1,4 +1,4 @@
-# OGD RetroShell 1.3.9 PRE-ALPHA - indice cartella
+# OGD RetroShell 1.4.0 PRE-ALPHA - indice cartella
 
 | Cartella | Contenuto |
 |---|---|

@@ -30,7 +30,7 @@ param(
     [string]$ReportPath
 )
 $ErrorActionPreference = 'Stop'
-$version = '1.3.9 PRE-ALPHA'
+$version = '1.4.0 PRE-ALPHA'
 $settingsKey = 'HKCU:\Software\OGD\RetroShell\Shell'
 $sourceDll = Join-Path $PSScriptRoot 'Shell\dxgi.dll'
 $sourceManifest = Join-Path $PSScriptRoot 'Shell\shell-manifest.json'
@@ -151,8 +151,9 @@ function Get-Inspection {
     }
     if (-not $sourceOk) { $blockers += 'Shell\dxgi.dll mancante o diversa dal manifest.' }
     # The flat windows need the 1.3.0 DLL: an older binary would install but do nothing.
-    $wantSeries = (($version.Split(' ')[0]).Split('.')[0..1] -join '.') + '.'   # e.g. '1.3.': any 1.3.x DLL has the flat windows
-    if ($manifest -and -not ([string]$manifest.Version).StartsWith($wantSeries)) { $blockers += "DLL del pacchetto non aggiornata ($($manifest.Version)): eseguire Shell\BUILD-E-AGGIORNA.cmd per compilare la $version." }
+    # Flat windows exist since the 1.3.0 DLL: any DLL from 1.3.0 on is fine (no rebuild needed for every app version).
+    $dllVer = $null; if ($manifest) { [void][version]::TryParse(([string]$manifest.Version).Split(' ')[0], [ref]$dllVer) }
+    if ($manifest -and (-not $dllVer -or $dllVer -lt [version]'1.3.0')) { $blockers += "DLL del pacchetto troppo vecchia ($($manifest.Version)): eseguire Shell\BUILD-E-AGGIORNA.cmd per compilare la $version." }
     if (-not $exportsMatch) { $blockers += 'Le funzioni esportate da System32\dxgi.dll non corrispondono a quelle previste (aggiornamento di Windows?).' }
     if ($state -eq 'ForeignFile') { $blockers += "$targetDll appartiene a un altro programma: rimuoverlo prima." }
     if ($state -eq 'ExplorerPatcher') { $blockers += "ExplorerPatcher e installato e usa lo stesso file ($targetDll): disinstallalo da Impostazioni > App > App installate > ExplorerPatcher, riavvia, poi installa il livello RetroShell." }
