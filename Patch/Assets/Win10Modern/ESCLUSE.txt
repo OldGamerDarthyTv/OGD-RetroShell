@@ -1,6 +1,0 @@
-Icone escluse dal repository pubblico (30/11/2026)
-Contengono il logo di Windows o somigliano al logo di OneDrive (marchi Microsoft):
-Cartelle/Applicazione.ico, Cartelle/Desktop.ico, Cartelle/OneDrive.ico,
-Comandi/Start.ico, Comandi/Sicurezza-di-Windows.ico,
-Dispositivi/Questo-PC.ico, Dispositivi/Rete.ico.
-Sono presenti solo nei pacchetti personali di #OGD Productions. Win10Icons.ps1 salta le icone mancanti.

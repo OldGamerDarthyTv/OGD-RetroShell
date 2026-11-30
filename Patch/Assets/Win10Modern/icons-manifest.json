@@ -1,5 +1,5 @@
 {
- "Name": "Icone stile Windows 10 modernizzato - generate con ChatGPT (OpenAI) per #OGD Productions, 30/11/2026",
+ "Name": "Icone stile Windows 10 modernizzato - generate con ChatGPT (OpenAI) per #OGD Productions; 7 rifatte piatte con marchio OGD il 30/11/2026",
  "Sizes": [
   16,
   24,
@@ -48,11 +48,13 @@
   },
   {
    "File": "Dispositivi/Questo-PC.ico",
-   "OriginalName": "Desktop e dispositivi/Questo PC.ico"
+   "OriginalName": "Desktop e dispositivi/Questo PC.ico",
+   "Note": "rifatta 30/11/2026: piatta, marchio OGD (sorgente in sorgenti-png)"
   },
   {
    "File": "Dispositivi/Rete.ico",
-   "OriginalName": "Desktop e dispositivi/Rete.ico"
+   "OriginalName": "Desktop e dispositivi/Rete.ico",
+   "Note": "rifatta 30/11/2026: piatta, marchio OGD (sorgente in sorgenti-png)"
   },
   {
    "File": "Dispositivi/Schermo.ico",
@@ -68,7 +70,7 @@
   },
   {
    "File": "Dispositivi/Unita-ottica.ico",
-   "OriginalName": "Desktop e dispositivi/Unit\u00e0 ottica.ico"
+   "OriginalName": "Desktop e dispositivi/Unità ottica.ico"
   },
   {
    "File": "Dispositivi/Wi-Fi.ico",
@@ -76,7 +78,8 @@
   },
   {
    "File": "Cartelle/Applicazione.ico",
-   "OriginalName": "Cartelle e file/Applicazione.ico"
+   "OriginalName": "Cartelle e file/Applicazione.ico",
+   "Note": "rifatta 30/11/2026: piatta, marchio OGD (sorgente in sorgenti-png)"
   },
   {
    "File": "Cartelle/Archivio-ZIP.ico",
@@ -96,7 +99,8 @@
   },
   {
    "File": "Cartelle/Desktop.ico",
-   "OriginalName": "Cartelle e file/Desktop.ico"
+   "OriginalName": "Cartelle e file/Desktop.ico",
+   "Note": "rifatta 30/11/2026: piatta, marchio OGD (sorgente in sorgenti-png)"
   },
   {
    "File": "Cartelle/Documenti.ico",
@@ -124,7 +128,8 @@
   },
   {
    "File": "Cartelle/OneDrive.ico",
-   "OriginalName": "Cartelle e file/OneDrive.ico"
+   "OriginalName": "Cartelle e file/OneDrive.ico",
+   "Note": "rifatta 30/11/2026: piatta, marchio OGD (sorgente in sorgenti-png)"
   },
   {
    "File": "Cartelle/PDF.ico",
@@ -172,7 +177,7 @@
   },
   {
    "File": "Stati/Modalita-aereo.ico",
-   "OriginalName": "Stati di sistema/Modalit\u00e0 aereo.ico"
+   "OriginalName": "Stati di sistema/Modalità aereo.ico"
   },
   {
    "File": "Stati/Non-disturbare.ico",
@@ -224,7 +229,7 @@
   },
   {
    "File": "Comandi/Gestione-attivita.ico",
-   "OriginalName": "Comandi e app di sistema/Gestione attivit\u00e0.ico"
+   "OriginalName": "Comandi e app di sistema/Gestione attività.ico"
   },
   {
    "File": "Comandi/Impostazioni.ico",
@@ -244,11 +249,13 @@
   },
   {
    "File": "Comandi/Sicurezza-di-Windows.ico",
-   "OriginalName": "Comandi e app di sistema/Sicurezza di Windows.ico"
+   "OriginalName": "Comandi e app di sistema/Sicurezza di Windows.ico",
+   "Note": "rifatta 30/11/2026: piatta, marchio OGD (sorgente in sorgenti-png)"
   },
   {
    "File": "Comandi/Start.ico",
-   "OriginalName": "Comandi e app di sistema/Start.ico"
+   "OriginalName": "Comandi e app di sistema/Start.ico",
+   "Note": "rifatta 30/11/2026: piatta, marchio OGD (sorgente in sorgenti-png)"
   },
   {
    "File": "Comandi/Strumento-di-cattura.ico",
@@ -260,7 +267,7 @@
   },
   {
    "File": "Comandi/Visualizzazione-attivita.ico",
-   "OriginalName": "Comandi e app di sistema/Visualizzazione attivit\u00e0.ico"
+   "OriginalName": "Comandi e app di sistema/Visualizzazione attività.ico"
   },
   {
    "File": "Comandi/Volume.ico",

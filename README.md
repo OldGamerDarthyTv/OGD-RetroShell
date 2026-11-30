@@ -37,7 +37,7 @@ Requisiti: Visual Studio con "Sviluppo di applicazioni desktop C++" (CMake, Ninj
 |---|---|
 | `Patch/` | launcher (WinForms IT/EN) e moduli PowerShell |
 | `Patch/Assets/OGD-Wallpapers/` | sfondi originali #OGD e generatore |
-| `Patch/Assets/Win10Modern/` | 57 icone stile Windows 10 modernizzato (le 7 con loghi Microsoft sono escluse, vedi ESCLUSE.txt), generate con ChatGPT (OpenAI) per #OGD Productions |
+| `Patch/Assets/Win10Modern/` | 64 icone stile Windows 10 modernizzato per #OGD Productions (generate con ChatGPT; 7 rifatte piatte con il marchio OGD, sorgenti PNG in `sorgenti-png`) |
 | `Shell/` | sorgenti C++ del livello DLL (proxy `dxgi.dll`) |
 | `Tools/` | cartella condivisa con le macchine virtuali di prova |
 | `Docs/` | changelog di ogni versione |

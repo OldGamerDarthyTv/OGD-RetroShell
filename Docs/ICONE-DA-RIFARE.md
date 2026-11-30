@@ -1,5 +1,7 @@
 # Icone da rifare - resoconto e consigli (30/11/2026)
 
+**Stato (30/11, 01:52): le 7 icone problematiche sono state rifatte dall'utente** (piatte, marchio OGD al posto dei loghi Microsoft, PNG 1024x1024 trasparenti in `Patch/Assets/Win10Modern/sorgenti-png`, convertite in .ico 16-256 px) e sono ora pubblicate. Le altre 57 restano 3D lucide: consigliato rifarle nello stesso stile piatto.
+
 Set attuale: 64 icone "Windows 10 modernizzato" generate con ChatGPT (OpenAI) per #OGD Productions.
 
 ## Le 7 problematiche (escluse dal repository pubblico)

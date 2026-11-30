@@ -11,11 +11,3 @@ Patch/Assets/Win10/
 # compiled DLL goes to GitHub Releases, not to the repository
 Patch/Shell/dxgi.dll
 
-# icons with Microsoft logos (personal packages only)
-Patch/Assets/Win10Modern/Cartelle/Applicazione.ico
-Patch/Assets/Win10Modern/Cartelle/Desktop.ico
-Patch/Assets/Win10Modern/Cartelle/OneDrive.ico
-Patch/Assets/Win10Modern/Comandi/Start.ico
-Patch/Assets/Win10Modern/Comandi/Sicurezza-di-Windows.ico
-Patch/Assets/Win10Modern/Dispositivi/Questo-PC.ico
-Patch/Assets/Win10Modern/Dispositivi/Rete.ico
