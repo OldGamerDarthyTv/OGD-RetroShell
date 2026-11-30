@@ -21,6 +21,9 @@ namespace ogd {
 //   SafeMode            DWORD  written by the DLL after repeated crashes
 //   FlatWindows         DWORD  0/1  Explorer windows, dialogs, menus: square corners, no Mica (1.3.0)
 //   FlatBorderAccent    DWORD  0/1  1 px accent-coloured border on Explorer windows, as in Windows 10
+//   InstantWindows      DWORD  0/1  (1.4.2) no open/close/minimise animation on Explorer windows
+//   AccentTitleBar      DWORD  0/1  (1.4.2) active Explorer window: title bar in the accent colour
+//   FlatEverywhere      DWORD  0/1  (1.4.2) flat look on every captioned window of explorer.exe
 constexpr wchar_t kSettingsKey[] = L"Software\\OGD\\RetroShell\\Shell";
 
 enum class CommandUI : DWORD { Windows11 = 0, Ribbon = 1 };
@@ -33,6 +36,9 @@ struct Settings {
     bool safeMode = false;
     bool flatWindows = false;
     bool flatBorderAccent = false;
+    bool instantWindows = false;
+    bool accentTitleBar = false;
+    bool flatEverywhere = false;
     bool trace = false;  // HKCU\...\Shell\Trace=1: log COM requests (diagnostics only)
 };
 

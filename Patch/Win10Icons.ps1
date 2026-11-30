@@ -23,7 +23,7 @@ param(
     [string]$ReportPath
 )
 $ErrorActionPreference = 'Stop'
-$version = '1.4.1 PRE-ALPHA'
+$version = '1.4.2 PRE-ALPHA'
 $src = Join-Path $PSScriptRoot 'Assets\Win10Modern'
 $userDir = Join-Path $env:LOCALAPPDATA 'OGD\RetroShell\Icons'
 $machineDir = Join-Path $env:ProgramData 'OGD\RetroShell\Icons'

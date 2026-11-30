@@ -24,13 +24,16 @@ param(
     [ValidateSet('Inspect', 'Install', 'Configure', 'Uninstall', 'Verify')][string]$Action = 'Inspect',
     [ValidateSet('Windows11', 'Windows10', 'Flat')][string]$Profile = 'Flat',
     [switch]$AccentBorder,
+    [switch]$InstantWindows,   # 1.4.2: no open/close animation on Explorer windows
+    [switch]$AccentTitleBar,   # 1.4.2: active Explorer window title bar in the accent colour
+    [switch]$FlatEverywhere,   # 1.4.2: flat look on every captioned window of explorer.exe
     [switch]$RestartExplorer,
     [switch]$Elevated,
     [string]$Since,
     [string]$ReportPath
 )
 $ErrorActionPreference = 'Stop'
-$version = '1.4.1 PRE-ALPHA'
+$version = '1.4.2 PRE-ALPHA'
 $settingsKey = 'HKCU:\Software\OGD\RetroShell\Shell'
 $sourceDll = Join-Path $PSScriptRoot 'Shell\dxgi.dll'
 $sourceManifest = Join-Path $PSScriptRoot 'Shell\shell-manifest.json'
@@ -41,11 +44,11 @@ $logFile = Join-Path $env:LOCALAPPDATA 'OGD\RetroShell\Shell\ogdshell.log'
 
 # Profile -> registry values. Older Windows profiles will be added here.
 $profiles = @{
-    Windows11 = [ordered]@{ Enabled = 0; ExplorerCommandUI = 0; ClassicContextMenu = 0; FlatWindows = 0; FlatBorderAccent = 0 }
+    Windows11 = [ordered]@{ Enabled = 0; ExplorerCommandUI = 0; ClassicContextMenu = 0; FlatWindows = 0; FlatBorderAccent = 0; InstantWindows = 0; AccentTitleBar = 0; FlatEverywhere = 0 }
     # 1.3.0: the Windows 10 look without moving anything (menus stay those of Windows 11).
-    Flat      = [ordered]@{ Enabled = 1; ExplorerCommandUI = 0; ClassicContextMenu = 0; FlatWindows = 1; FlatBorderAccent = 0 }
+    Flat      = [ordered]@{ Enabled = 1; ExplorerCommandUI = 0; ClassicContextMenu = 0; FlatWindows = 1; FlatBorderAccent = 0; InstantWindows = 0; AccentTitleBar = 0; FlatEverywhere = 0 }
     # Ribbon (ExplorerCommandUI=1) disabled: on build 26300 Explorer windows no longer open with it (verified in VM, 20/11/2026).
-    Windows10 = [ordered]@{ Enabled = 1; ExplorerCommandUI = 0; ClassicContextMenu = 1; FlatWindows = 1; FlatBorderAccent = 0 }
+    Windows10 = [ordered]@{ Enabled = 1; ExplorerCommandUI = 0; ClassicContextMenu = 1; FlatWindows = 1; FlatBorderAccent = 0; InstantWindows = 0; AccentTitleBar = 0; FlatEverywhere = 0 }
 }
 
 function Get-SHA256([string]$Path) {
@@ -171,7 +174,7 @@ function Get-Inspection {
         Signature          = $trust
         InstalledState     = $state
         InstalledSHA256    = if ($state -ne 'NotInstalled') { Get-SHA256 $targetDll } else { $null }
-        Settings           = if ($settings) { [ordered]@{ Enabled = $settings.Enabled; ExplorerCommandUI = $settings.ExplorerCommandUI; ClassicContextMenu = $settings.ClassicContextMenu; FlatWindows = $settings.FlatWindows; FlatBorderAccent = $settings.FlatBorderAccent; CrashCount = $settings.CrashCount; SafeMode = $settings.SafeMode } } else { $null }
+        Settings           = if ($settings) { [ordered]@{ Enabled = $settings.Enabled; ExplorerCommandUI = $settings.ExplorerCommandUI; ClassicContextMenu = $settings.ClassicContextMenu; FlatWindows = $settings.FlatWindows; FlatBorderAccent = $settings.FlatBorderAccent; InstantWindows = $settings.InstantWindows; AccentTitleBar = $settings.AccentTitleBar; FlatEverywhere = $settings.FlatEverywhere; CrashCount = $settings.CrashCount; SafeMode = $settings.SafeMode } } else { $null }
         CanInstall         = ($blockers.Count -eq 0)
         Blockers           = $blockers
         Warnings           = $warnings
@@ -261,6 +264,9 @@ switch ($Action) {
         foreach ($entry in $profiles[$Profile].GetEnumerator()) {
             $value = $entry.Value
             if ($entry.Key -eq 'FlatBorderAccent' -and $AccentBorder -and $Profile -ne 'Windows11') { $value = 1 }
+            if ($entry.Key -eq 'InstantWindows' -and $InstantWindows -and $Profile -ne 'Windows11') { $value = 1 }
+            if ($entry.Key -eq 'AccentTitleBar' -and $AccentTitleBar -and $Profile -ne 'Windows11') { $value = 1 }
+            if ($entry.Key -eq 'FlatEverywhere' -and $FlatEverywhere -and $Profile -ne 'Windows11') { $value = 1 }
             New-ItemProperty -LiteralPath $settingsKey -Name $entry.Key -Value $value -PropertyType DWord -Force | Out-Null
         }
         New-ItemProperty -LiteralPath $settingsKey -Name CrashCount -Value 0 -PropertyType DWord -Force | Out-Null

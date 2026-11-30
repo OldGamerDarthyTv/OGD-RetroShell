@@ -1,5 +1,5 @@
 #requires -Version 5.1
-# OGD RetroShell 1.4.1 PRE-ALPHA - graphical launcher (WinForms, Italiano / English)
+# OGD RetroShell 1.4.2 PRE-ALPHA - graphical launcher (WinForms, Italiano / English)
 # Copyright (C) 2026 #OGD Productions (Luigi Sestili Spurio)
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Start with AVVIA.cmd (STA) next to this folder's scripts. Every change goes through the module scripts next to this file,
@@ -9,7 +9,7 @@ $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing
 [Windows.Forms.Application]::EnableVisualStyles()
 
-$version = '1.4.1 PRE-ALPHA'
+$version = '1.4.2 PRE-ALPHA'
 $here = $PSScriptRoot
 $psExe = Join-Path $env:WINDIR 'System32\WindowsPowerShell\v1.0\powershell.exe'
 $reports = if ($ReportsFolder) { $ReportsFolder } else { Join-Path ([Environment]::GetFolderPath('Desktop')) 'OGD-RetroShell-reports' }
@@ -39,7 +39,7 @@ $T = @{
         StyleDev = 'Disattivato: nella prova in VM del 21/11 (build 26300) lo stile originale di Windows 10 impediva a Esplora file di aprire le cartelle, sia in Chiaro sia in Scuro. In arrivo un tema ibrido su base Windows 11.'
         StStyleOn = 'Stile finestre: Windows 10 ATTIVO'; StStyleOff = 'Stile finestre: {0}'; StStyleRes = 'risorse stile Windows 10 installate: {0}'
         StyleApplied = 'Stile finestre Windows 10 applicato e verificato.'; StyleRemoved = 'Tema precedente ripristinato.'
-        OptEP = 'Finestre di Esplora file, dialoghi e menu squadrati e senza Mica (livello DLL, UAC)'; OptAccent = 'bordo col colore d''accento'
+        OptEP = 'Finestre di Esplora file, dialoghi e menu squadrati e senza Mica (livello DLL, UAC)'; OptAccent = 'bordo col colore d''accento'; OptInstant = 'finestre istantanee'; OptTitle = 'barra del titolo col colore d''accento'; OptEverywhere = 'piatto in tutte le finestre'
         StDllOn = 'Livello DLL RetroShell: installato, finestre piatte {0}'; StDllEP = 'ExplorerPatcher installato: per il livello DLL va disinstallato (Impostazioni > App)'
         StDllNo = 'Livello DLL non installabile: {0}'; DllApplied = 'Livello DLL attivo: finestre piatte (effetto dopo il riavvio di Esplora risorse).'
         DllCheck = 'Controllo che Windows non abbia bloccato la DLL...'; DllOk = 'DLL caricata correttamente in Esplora risorse.'; DllBlocked = 'Windows ha bloccato la DLL (Smart App Control): rimossa in automatico, il PC resta com era. Serve una DLL firmata (Shell\FIRMA-LEGGIMI.txt).'; DllUnknown = 'Nessun blocco registrato; il caricamento sara visibile dopo il prossimo riavvio di Esplora risorse.'
@@ -56,7 +56,7 @@ $T = @{
         StBackup = 'Backup per il ripristino: menu {0}, prestazioni {1}'; Yes = 'si'; No = 'no'
         Busy = 'Operazione in corso, attendi...'; Done = 'Fatto.'; Failed = 'ERRORE: {0}'
         NothingSelected = 'Seleziona almeno una voce.'
-        MissingFiles = "Cartella incompleta: mancano questi file accanto al launcher:`n`n{0}`n`nCopia l'intera cartella OGD_RetroShell_1.4.1_PRE-ALPHA (non solo alcuni file). Applica e Rimuovi restano bloccati finche mancano."
+        MissingFiles = "Cartella incompleta: mancano questi file accanto al launcher:`n`n{0}`n`nCopia l'intera cartella OGD_RetroShell_1.4.2_PRE-ALPHA (non solo alcuni file). Applica e Rimuovi restano bloccati finche mancano."
         ConfirmApply = "Verra creato un punto di ripristino e poi applicato:`n{0}`nEsplora risorse verra riavviato. Continuare?"
         ConfirmRemove = "Tutte le impostazioni modificate verranno riportate allo stato originale salvato.`nEsplora risorse verra riavviato. Continuare?"
         RestoreFail = 'Punto di ripristino NON verificato: nessuna modifica eseguita. Dettagli in punto-ripristino.json.'
@@ -86,7 +86,7 @@ $T = @{
         StyleDev = 'Disabled: in the 21/11 VM test (build 26300) the original Windows 10 style stopped File Explorer from opening folders, in both Light and Dark. A hybrid theme based on Windows 11 is on the way.'
         StStyleOn = 'Window style: Windows 10 ACTIVE'; StStyleOff = 'Window style: {0}'; StStyleRes = 'Windows 10 style resources installed: {0}'
         StyleApplied = 'Windows 10 window style applied and verified.'; StyleRemoved = 'Previous theme restored.'
-        OptEP = 'File Explorer windows, dialogs and menus square and without Mica (DLL layer, UAC)'; OptAccent = 'accent-coloured border'
+        OptEP = 'File Explorer windows, dialogs and menus square and without Mica (DLL layer, UAC)'; OptAccent = 'accent-coloured border'; OptInstant = 'instant windows'; OptTitle = 'accent colour title bar'; OptEverywhere = 'flat in every Explorer window'
         StDllOn = 'RetroShell DLL layer: installed, flat windows {0}'; StDllEP = 'ExplorerPatcher installed: uninstall it to use the DLL layer (Settings > Apps)'
         StDllNo = 'DLL layer cannot be installed: {0}'; DllApplied = 'DLL layer active: flat windows (visible after File Explorer restarts).'
         DllCheck = 'Checking that Windows did not block the DLL...'; DllOk = 'DLL loaded in File Explorer.'; DllBlocked = 'Windows blocked the DLL (Smart App Control): removed automatically, nothing changed. A signed DLL is needed (Shell\FIRMA-LEGGIMI.txt).'; DllUnknown = 'No block logged; loading will show after the next File Explorer restart.'
@@ -103,7 +103,7 @@ $T = @{
         StBackup = 'Restore backups: menu {0}, performance {1}'; Yes = 'yes'; No = 'no'
         Busy = 'Working, please wait...'; Done = 'Done.'; Failed = 'ERROR: {0}'
         NothingSelected = 'Select at least one item.'
-        MissingFiles = "Incomplete folder: these files are missing next to the launcher:`n`n{0}`n`nCopy the whole OGD_RetroShell_1.4.1_PRE-ALPHA folder (not just some files). Apply and Remove stay locked while they are missing."
+        MissingFiles = "Incomplete folder: these files are missing next to the launcher:`n`n{0}`n`nCopy the whole OGD_RetroShell_1.4.2_PRE-ALPHA folder (not just some files). Apply and Remove stay locked while they are missing."
         ConfirmApply = "A restore point will be created, then this will be applied:`n{0}`nFile Explorer will restart. Continue?"
         ConfirmRemove = "Every changed setting will be restored to the saved original state.`nFile Explorer will restart. Continue?"
         RestoreFail = 'Restore point NOT verified: nothing was changed. Details in punto-ripristino.json.'
@@ -209,7 +209,7 @@ function Set-Busy([bool]$busy) {
     # The radio buttons choose Light/Dark for the flat look (the original Windows 10 msstyles stays disabled, see StyleDev).
     foreach ($b in @($rbStyleNone, $rbStyleLight, $rbStyleDark)) { $b.Enabled = (-not $busy) -and $chkFlat.Checked }
     $chkFlat.Enabled = -not $busy; $chkTheme.Enabled = -not $busy; $cmbWall.Enabled = -not $busy; $chkIcons.Enabled = -not $busy; $chkOgdIcons.Enabled = (-not $busy) -and $chkIcons.Checked; $chkFast.Enabled = -not $busy
-    if ($busy) { $chkEP.Enabled = $false; $chkAccent.Enabled = $false } elseif (Get-Variable -Name dllAvailable -Scope Script -ErrorAction SilentlyContinue) { $chkEP.Enabled = $script:dllAvailable; $chkAccent.Enabled = $script:dllAvailable -and $chkEP.Checked }
+    if ($busy) { $chkEP.Enabled = $false; $chkAccent.Enabled = $false; $chkInstant.Enabled = $false; $chkTitle.Enabled = $false; $chkEverywhere.Enabled = $false } elseif (Get-Variable -Name dllAvailable -Scope Script -ErrorAction SilentlyContinue) { $chkEP.Enabled = $script:dllAvailable; $sub = $script:dllAvailable -and $chkEP.Checked; $chkAccent.Enabled = $sub; $chkInstant.Enabled = $sub; $chkTitle.Enabled = $sub; $chkEverywhere.Enabled = $sub }
     $form.UseWaitCursor = $busy
     if ($busy) { Add-Log (S 'Busy') }
 }
@@ -254,7 +254,7 @@ $cmbWall = New-Object Windows.Forms.ComboBox; $cmbWall.Location = '450,74'; $cmb
 $chkIcons = New-Object Windows.Forms.CheckBox; $chkIcons.Location = '14,102'; $chkIcons.Size = '700,22'; $chkIcons.Checked = $false
 # 1.3.9: the 7 icons with the OGD mark are installed ONLY if this is ticked (off by default).
 $chkOgdIcons = New-Object Windows.Forms.CheckBox; $chkOgdIcons.Location = '34,128'; $chkOgdIcons.Size = '680,22'; $chkOgdIcons.Checked = $false; $chkOgdIcons.Enabled = $false
-$chkFast = New-Object Windows.Forms.CheckBox; $chkFast.Location = '14,232'; $chkFast.Size = '700,22'; $chkFast.Checked = $true
+$chkFast = New-Object Windows.Forms.CheckBox; $chkFast.Location = '14,258'; $chkFast.Size = '700,22'; $chkFast.Checked = $true
 $chkMenu = New-Object Windows.Forms.CheckBox; $chkMenu.Location = '14,154'; $chkMenu.Size = '700,22'; $chkMenu.Checked = $false
 $chkPerf = New-Object Windows.Forms.CheckBox; $chkPerf.Location = '14,180'; $chkPerf.Size = '700,22'; $chkPerf.Checked = $false
 $lblStyle = New-Object Windows.Forms.Label; $lblStyle.Location = '16,52'; $lblStyle.Size = '300,22'
@@ -263,29 +263,33 @@ $rbStyleLight = New-Object Windows.Forms.RadioButton; $rbStyleLight.Location = '
 $rbStyleDark = New-Object Windows.Forms.RadioButton; $rbStyleDark.Location = '580,50'; $rbStyleDark.Size = '130,22'
 $chkEP = New-Object Windows.Forms.CheckBox; $chkEP.Location = '14,206'; $chkEP.Size = '520,22'; $chkEP.Checked = $false; $chkEP.Enabled = $false
 $chkAccent = New-Object Windows.Forms.CheckBox; $chkAccent.Location = '540,206'; $chkAccent.Size = '185,22'; $chkAccent.Checked = $false; $chkAccent.Enabled = $false
-$chkEP.Add_CheckedChanged({ $chkAccent.Enabled = $chkEP.Checked -and $chkEP.Enabled })
-$chkRestore = New-Object Windows.Forms.CheckBox; $chkRestore.Location = '14,258'; $chkRestore.Size = '700,22'; $chkRestore.Checked = $true; $chkRestore.Enabled = $false
-$grpOpt.Size = '732,290'
-$grpOpt.Controls.AddRange(@($chkFlat, $chkTheme, $cmbWall, $chkIcons, $chkOgdIcons, $chkFast, $chkMenu, $chkPerf, $lblStyle, $rbStyleNone, $rbStyleLight, $rbStyleDark, $chkEP, $chkAccent, $chkRestore))
+# 1.4.2: DLL power-ups, on a row of their own under the DLL option.
+$chkInstant = New-Object Windows.Forms.CheckBox; $chkInstant.Location = '34,232'; $chkInstant.Size = '200,22'; $chkInstant.Checked = $true; $chkInstant.Enabled = $false
+$chkTitle = New-Object Windows.Forms.CheckBox; $chkTitle.Location = '240,232'; $chkTitle.Size = '250,22'; $chkTitle.Checked = $false; $chkTitle.Enabled = $false
+$chkEverywhere = New-Object Windows.Forms.CheckBox; $chkEverywhere.Location = '496,232'; $chkEverywhere.Size = '230,22'; $chkEverywhere.Checked = $true; $chkEverywhere.Enabled = $false
+$chkEP.Add_CheckedChanged({ $on = $chkEP.Checked -and $chkEP.Enabled; $chkAccent.Enabled = $on; $chkInstant.Enabled = $on; $chkTitle.Enabled = $on; $chkEverywhere.Enabled = $on })
+$chkRestore = New-Object Windows.Forms.CheckBox; $chkRestore.Location = '14,284'; $chkRestore.Size = '700,22'; $chkRestore.Checked = $true; $chkRestore.Enabled = $false
+$grpOpt.Size = '732,316'
+$grpOpt.Controls.AddRange(@($chkFlat, $chkTheme, $cmbWall, $chkIcons, $chkOgdIcons, $chkFast, $chkMenu, $chkPerf, $lblStyle, $rbStyleNone, $rbStyleLight, $rbStyleDark, $chkEP, $chkAccent, $chkInstant, $chkTitle, $chkEverywhere, $chkRestore))
 
-$btnCheck = New-Object Windows.Forms.Button; $btnCheck.Location = '16,518'; $btnCheck.Size = '110,32'
-$btnApply = New-Object Windows.Forms.Button; $btnApply.Location = '134,518'; $btnApply.Size = '110,32'; $btnApply.Font = New-Object Drawing.Font('Segoe UI Semibold', 9.5)
-$btnRemove = New-Object Windows.Forms.Button; $btnRemove.Location = '252,518'; $btnRemove.Size = '130,32'
-$btnMeasure = New-Object Windows.Forms.Button; $btnMeasure.Location = '390,518'; $btnMeasure.Size = '110,32'
-$btnReports = New-Object Windows.Forms.Button; $btnReports.Location = '508,518'; $btnReports.Size = '110,32'
-$btnClose = New-Object Windows.Forms.Button; $btnClose.Location = '638,518'; $btnClose.Size = '110,32'
+$btnCheck = New-Object Windows.Forms.Button; $btnCheck.Location = '16,544'; $btnCheck.Size = '110,32'
+$btnApply = New-Object Windows.Forms.Button; $btnApply.Location = '134,544'; $btnApply.Size = '110,32'; $btnApply.Font = New-Object Drawing.Font('Segoe UI Semibold', 9.5)
+$btnRemove = New-Object Windows.Forms.Button; $btnRemove.Location = '252,544'; $btnRemove.Size = '130,32'
+$btnMeasure = New-Object Windows.Forms.Button; $btnMeasure.Location = '390,544'; $btnMeasure.Size = '110,32'
+$btnReports = New-Object Windows.Forms.Button; $btnReports.Location = '508,544'; $btnReports.Size = '110,32'
+$btnClose = New-Object Windows.Forms.Button; $btnClose.Location = '638,544'; $btnClose.Size = '110,32'
 
-$grpLog = New-Object Windows.Forms.GroupBox; $grpLog.Location = '16,558'; $grpLog.Size = '732,150'
+$grpLog = New-Object Windows.Forms.GroupBox; $grpLog.Location = '16,584'; $grpLog.Size = '732,150'
 $log = New-Object Windows.Forms.TextBox; $log.Multiline = $true; $log.ReadOnly = $true; $log.ScrollBars = 'Vertical'; $log.Location = '10,22'; $log.Size = '712,118'; $log.Font = New-Object Drawing.Font('Consolas', 9)
 $grpLog.Controls.Add($log)
 
 # Verbose panel: every line produced by the modules, live (also saved to verbose-*.log in the reports folder).
-$grpVerbose = New-Object Windows.Forms.GroupBox; $grpVerbose.Location = '16,714'; $grpVerbose.Size = '732,250'
+$grpVerbose = New-Object Windows.Forms.GroupBox; $grpVerbose.Location = '16,740'; $grpVerbose.Size = '732,250'
 $script:verboseBox = New-Object Windows.Forms.TextBox; $verboseBox.Multiline = $true; $verboseBox.ReadOnly = $true; $verboseBox.ScrollBars = 'Both'; $verboseBox.WordWrap = $false
 $verboseBox.Location = '10,22'; $verboseBox.Size = '712,218'; $verboseBox.Font = New-Object Drawing.Font('Consolas', 8.5)
 $verboseBox.BackColor = [Drawing.Color]::FromArgb(20, 20, 20); $verboseBox.ForeColor = [Drawing.Color]::FromArgb(200, 220, 200)
 $grpVerbose.Controls.Add($verboseBox)
-$form.Size = New-Object Drawing.Size(780, 1020); $form.MinimumSize = $form.Size
+$form.Size = New-Object Drawing.Size(780, 1046); $form.MinimumSize = $form.Size
 
 $form.Controls.AddRange(@($lblTitle, $btnCredits, $lblLang, $cmbLang, $lblSub, $grpStatus, $grpOpt, $btnCheck, $btnApply, $btnRemove, $btnMeasure, $btnReports, $btnClose, $grpLog, $grpVerbose))
 
@@ -294,7 +298,7 @@ function Update-Texts {
     $grpStatus.Text = S 'Status'; $grpOpt.Text = S 'Options'; $grpLog.Text = S 'Log'; $grpVerbose.Text = S 'Verbose'
     $chkFlat.Text = S 'OptFlat'; $chkTheme.Text = S 'OptTheme'; $chkIcons.Text = S 'OptIcons'; $chkOgdIcons.Text = S 'OptOgdIcons'; $chkFast.Text = S 'OptFast'; $chkMenu.Text = S 'OptMenu'; $chkPerf.Text = S 'OptPerf'; $chkRestore.Text = S 'OptRestore'
     $lblStyle.Text = S 'FlatMode'; $rbStyleNone.Text = S 'StyleNone'; $rbStyleLight.Text = S 'StyleLight'; $rbStyleDark.Text = S 'StyleDark'
-    $chkEP.Text = S 'OptEP'; $chkAccent.Text = S 'OptAccent'
+    $chkEP.Text = S 'OptEP'; $chkAccent.Text = S 'OptAccent'; $chkInstant.Text = S 'OptInstant'; $chkTitle.Text = S 'OptTitle'; $chkEverywhere.Text = S 'OptEverywhere'
     $btnCheck.Text = S 'BtnCheck'; $btnApply.Text = S 'BtnApply'; $btnRemove.Text = S 'BtnRemove'; $btnMeasure.Text = S 'BtnMeasure'; $btnReports.Text = S 'BtnReports'; $btnClose.Text = S 'BtnClose'
 }
 
@@ -348,7 +352,7 @@ function Update-Status {
     $script:sacState = $sacText
     $chkEP.Enabled = $script:dllAvailable
     if (-not $script:dllAvailable) { $chkEP.Checked = $false }
-    $chkAccent.Enabled = $script:dllAvailable -and $chkEP.Checked
+    $chkAccent.Enabled = $script:dllAvailable -and $chkEP.Checked; $chkInstant.Enabled = $chkAccent.Enabled; $chkTitle.Enabled = $chkAccent.Enabled; $chkEverywhere.Enabled = $chkAccent.Enabled
     $yn = { param($v) if ($v) { S 'Yes' } else { S 'No' } }
     $lines += ((S 'StBackup') -f (& $yn ($m -and $m.BackupPresent)), (& $yn ($p -and $p.UserBackupPresent)))
     $lblStatus.Text = $lines -join [Environment]::NewLine
@@ -371,7 +375,7 @@ $btnApply.Add_Click({
     if ($chkFast.Checked) { $what += ' - ' + (S 'OptFast') }
     if ($chkMenu.Checked) { $what += ' - ' + (S 'OptMenu') }; if ($chkPerf.Checked) { $what += ' - ' + (S 'OptPerf') }
     if ($chkEP.Checked) {
-        $what += ' - ' + (S 'OptEP') + $(if ($chkAccent.Checked) { ' + ' + (S 'OptAccent') } else { '' })
+        $what += ' - ' + (S 'OptEP') + $(if ($chkAccent.Checked) { ' + ' + (S 'OptAccent') } else { '' }) + $(if ($chkInstant.Checked) { ' + ' + (S 'OptInstant') } else { '' }) + $(if ($chkTitle.Checked) { ' + ' + (S 'OptTitle') } else { '' }) + $(if ($chkEverywhere.Checked) { ' + ' + (S 'OptEverywhere') } else { '' })
         if ($script:sacState -in @('On', 'Evaluation') -and [Windows.Forms.MessageBox]::Show(((S 'DllConfirmSac') -f $script:sacState), (S 'Title'), 'YesNo', 'Warning') -ne 'Yes') { return }
     }
     if ([Windows.Forms.MessageBox]::Show(((S 'ConfirmApply') -f ($what -join "`n")), (S 'Title'), 'YesNo', 'Question') -ne 'Yes') { return }
@@ -422,6 +426,9 @@ $btnApply.Add_Click({
             if ($ir.Code -eq 0) {
                 $cfg = @('-Action', 'Configure', '-Profile', 'Flat', '-ReportPath', (Join-Path $reports 'shell-configure.json'))
                 if ($chkAccent.Checked) { $cfg += '-AccentBorder' }
+                if ($chkInstant.Checked) { $cfg += '-InstantWindows' }
+                if ($chkTitle.Checked) { $cfg += '-AccentTitleBar' }
+                if ($chkEverywhere.Checked) { $cfg += '-FlatEverywhere' }
                 $cr = Invoke-Module 'Shell-Patch.ps1' $cfg
                 if ($cr.Code -eq 0) { Add-Log (S 'DllApplied'); $dllToVerify = $true } else { Add-Log ((S 'Failed') -f 'Shell-Patch.ps1 Configure') }
             } else { Add-Log ((S 'Failed') -f 'Shell-Patch.ps1 Install') }

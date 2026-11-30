@@ -134,6 +134,15 @@ Check 'Prestazioni: file recenti nello Start spenti' ((Reg $adv 'Start_TrackDocs
 $r = Run 'Performance-Patch.ps1' @('-Action', 'Rollback', '-Scope', 'User', '-ReportPath', (Rep 'perf-rollback')); Code 'Prestazioni Rollback utente' $r @(0, 2)
 Check 'Prestazioni: valore originale' ((Reg $adv 'Start_TrackDocs') -eq $track) "(prima $track, ora $(Reg $adv 'Start_TrackDocs'))"
 
+# --- DLL settings (1.4.2): power-ups written only when asked, all reset by the Windows11 profile ---
+$shellKey = 'HKCU:\Software\OGD\RetroShell\Shell'
+$r = Run 'Shell-Patch.ps1' @('-Action', 'Configure', '-Profile', 'Flat', '-InstantWindows', '-FlatEverywhere', '-ReportPath', (Rep 'shell-configure')); Code 'DLL Configure con potenziamenti' $r
+Check 'DLL: finestre istantanee = 1' ((Reg $shellKey 'InstantWindows') -eq 1)
+Check 'DLL: piatto ovunque = 1' ((Reg $shellKey 'FlatEverywhere') -eq 1)
+Check 'DLL: barra titolo accento = 0 (non chiesta)' ((Reg $shellKey 'AccentTitleBar') -eq 0)
+$r = Run 'Shell-Patch.ps1' @('-Action', 'Configure', '-Profile', 'Windows11', '-ReportPath', (Rep 'shell-configure-off')); Code 'DLL Configure Windows11' $r
+Check 'DLL: potenziamenti spenti dal profilo Windows11' ((Reg $shellKey 'InstantWindows') -eq 0 -and (Reg $shellKey 'FlatEverywhere') -eq 0 -and (Reg $shellKey 'Enabled') -eq 0)
+
 # --- Start-up windows: disclaimer acceptance ---------------------------------------------------
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing
 . (Join-Path $patch 'Startup-UI.ps1')

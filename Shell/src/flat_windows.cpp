@@ -7,8 +7,13 @@
 //   - square corners      DWMWA_WINDOW_CORNER_PREFERENCE = DWMWCP_DONOTROUND
 //   - no Mica backdrop    DWMWA_SYSTEMBACKDROP_TYPE      = DWMSBT_NONE      (File Explorer, dialogs)
 //   - optional 1 px accent border, as in Windows 10      DWMWA_BORDER_COLOR (FlatBorderAccent=1)
-// Only an allow-list of window classes is touched: the taskbar, the desktop and XAML hosts keep
-// what Windows gives them. A process-local WinEvent hook (out of context, own message loop)
+//   - 1.4.2 InstantWindows: no open/close/minimise animation  DWMWA_TRANSITIONS_FORCEDISABLED
+//   - 1.4.2 AccentTitleBar: title bar of the ACTIVE window in the accent colour, as Windows 10 with
+//     "show accent colour on title bars"; inactive windows get the default colours back
+//     (DWMWA_CAPTION_COLOR / DWMWA_TEXT_COLOR, tracked with EVENT_SYSTEM_FOREGROUND)
+//   - 1.4.2 FlatEverywhere: besides the allow-list, every other captioned top-level window of
+//     explorer.exe (unknown dialogs, property sheets of shell extensions...)
+// The taskbar, the desktop and XAML/composition hosts are never touched (deny-list + style checks). A process-local WinEvent hook (out of context, own message loop)
 // catches every new top-level window or menu of this process the moment it is created/shown.
 
 #include "common.h"
@@ -25,6 +30,10 @@ namespace {
 constexpr DWORD kAttrCornerPreference = 33;  // DWMWA_WINDOW_CORNER_PREFERENCE
 constexpr DWORD kAttrBorderColor = 34;       // DWMWA_BORDER_COLOR
 constexpr DWORD kAttrSystemBackdrop = 38;    // DWMWA_SYSTEMBACKDROP_TYPE
+constexpr DWORD kAttrTransitionsOff = 3;     // DWMWA_TRANSITIONS_FORCEDISABLED
+constexpr DWORD kAttrCaptionColor = 35;      // DWMWA_CAPTION_COLOR
+constexpr DWORD kAttrTextColor = 36;         // DWMWA_TEXT_COLOR
+constexpr DWORD kColorDefault = 0xFFFFFFFF;  // DWMWA_COLOR_DEFAULT
 constexpr int kCornerDoNotRound = 1;         // DWMWCP_DONOTROUND
 constexpr int kBackdropNone = 1;             // DWMSBT_NONE
 
@@ -45,7 +54,17 @@ constexpr ClassRule kRules[] = {
     {L"#32768", Kind::Popup},                  // Win32 menus (classic context menu included)
     {L"tooltips_class32", Kind::Popup},        // tooltips
     {L"DropDown", Kind::Popup},                // address bar / search drop-downs
+    {L"ComboLBox", Kind::Popup},               // 1.4.2: lists of combo boxes in dialogs
+    {L"Auto-Suggest Dropdown", Kind::Popup},   // 1.4.2: address bar auto-complete
 };
+
+// Never touched, even with FlatEverywhere: shell surfaces and XAML/composition hosts.
+constexpr const wchar_t* kDenyExact[] = {
+    L"Shell_TrayWnd", L"Shell_SecondaryTrayWnd", L"Progman", L"WorkerW", L"NotifyIconOverflowWindow",
+    L"TaskListThumbnailWnd", L"MultitaskingViewFrame", L"ForegroundStaging", L"Shell_InputSwitchTopLevelWindow",
+    L"ApplicationFrameWindow", L"TopLevelWindowForOverflowXamlIsland", L"XamlExplorerHostIslandWindow",
+};
+constexpr const wchar_t* kDenyContains[] = { L"Xaml", L"Windows.UI.", L"DesktopWindowContentBridge", L"CoreWindow" };
 
 Settings g_settings;
 LONG g_applied = 0;
@@ -64,9 +83,22 @@ DWORD AccentAsColorRef() {
     return RGB(r, g, b);
 }
 
+bool IsDenied(const wchar_t* name) {
+    for (const wchar_t* d : kDenyExact) {
+        if (wcscmp(name, d) == 0) return true;
+    }
+    for (const wchar_t* d : kDenyContains) {
+        if (wcsstr(name, d) != nullptr) return true;
+    }
+    return false;
+}
+
 Kind ClassifyWindow(HWND window) {
-    wchar_t name[64] = {};
+    wchar_t name[128] = {};
     if (GetClassNameW(window, name, static_cast<int>(std::size(name))) == 0) {
+        return Kind::Ignore;
+    }
+    if (IsDenied(name)) {
         return Kind::Ignore;
     }
     for (const ClassRule& rule : kRules) {
@@ -74,7 +106,51 @@ Kind ClassifyWindow(HWND window) {
             return rule.kind;
         }
     }
+    if (g_settings.flatEverywhere) {
+        // Any other real window of explorer.exe: full caption (title bar), not a composition surface.
+        const LONG_PTR style = GetWindowLongPtrW(window, GWL_STYLE);
+        const LONG_PTR exStyle = GetWindowLongPtrW(window, GWL_EXSTYLE);
+        if ((style & WS_CAPTION) == WS_CAPTION && (style & WS_CHILD) == 0 && (exStyle & WS_EX_NOREDIRECTIONBITMAP) == 0) {
+            return Kind::Frame;
+        }
+    }
     return Kind::Ignore;
+}
+
+// Title bar colour of the active window (Windows 10 with accent colour on title bars): text white
+// or black, whichever reads better on the accent (same luminance rule Windows uses).
+HWND g_accented = nullptr;
+void SetTitleColors(HWND window, bool accent) {
+    DWORD caption = kColorDefault;
+    DWORD text = kColorDefault;
+    if (accent) {
+        caption = AccentAsColorRef();
+        if (caption != kColorDefault) {
+            const double luma = 0.299 * GetRValue(caption) + 0.587 * GetGValue(caption) + 0.114 * GetBValue(caption);
+            text = luma > 150.0 ? RGB(0, 0, 0) : RGB(255, 255, 255);
+        }
+    }
+    DwmSetWindowAttribute(window, kAttrCaptionColor, &caption, sizeof(caption));
+    DwmSetWindowAttribute(window, kAttrTextColor, &text, sizeof(text));
+}
+
+bool IsOurFrame(HWND window) {
+    if (window == nullptr || !IsWindow(window) || GetAncestor(window, GA_ROOT) != window) return false;
+    DWORD pid = 0;
+    GetWindowThreadProcessId(window, &pid);
+    return pid == GetCurrentProcessId() && ClassifyWindow(window) == Kind::Frame;
+}
+
+void OnForeground(HWND window) {
+    if (!g_settings.accentTitleBar) return;
+    if (g_accented != nullptr && g_accented != window && IsWindow(g_accented)) {
+        SetTitleColors(g_accented, false);  // the previous window goes back to the inactive look
+    }
+    g_accented = nullptr;
+    if (IsOurFrame(window)) {
+        SetTitleColors(window, true);
+        g_accented = window;
+    }
 }
 
 void ApplyFlat(HWND window) {
@@ -103,11 +179,19 @@ void ApplyFlat(HWND window) {
             const DWORD border = AccentAsColorRef();
             DwmSetWindowAttribute(window, kAttrBorderColor, &border, sizeof(border));
         }
+        if (g_settings.instantWindows) {
+            const BOOL off = TRUE;  // open/close/minimise without animation: the window is there at once
+            DwmSetWindowAttribute(window, kAttrTransitionsOff, &off, sizeof(off));
+        }
+        if (g_settings.accentTitleBar && window == GetForegroundWindow()) {
+            SetTitleColors(window, true);
+            g_accented = window;
+        }
     }
     if (InterlockedIncrement(&g_applied) <= 20) {  // log the first ones only
         wchar_t name[64] = {};
         GetClassNameW(window, name, static_cast<int>(std::size(name)));
-        Log(L"FlatWindows: %s %p", name, window);
+        Log(L"FlatWindows: %s %p%s", name, window, kind == Kind::Popup ? L" (popup)" : L"");
     }
 }
 
@@ -117,6 +201,8 @@ void CALLBACK OnWinEvent(HWINEVENTHOOK, DWORD event, HWND window, LONG objectId,
     }
     if (event == EVENT_OBJECT_CREATE || event == EVENT_OBJECT_SHOW) {
         ApplyFlat(window);
+    } else if (event == EVENT_SYSTEM_FOREGROUND) {
+        OnForeground(window);
     }
 }
 
@@ -133,14 +219,25 @@ DWORD WINAPI FlatThread(void*) {
         Log(L"FlatWindows: SetWinEventHook failed (%lu), nothing applied", GetLastError());
         return 0;
     }
+    // Foreground changes come from any process (a window of another app taking the focus must turn
+    // ours back to the inactive colours), so this second hook is not limited to explorer.exe.
+    HWINEVENTHOOK foregroundHook = nullptr;
+    if (g_settings.accentTitleBar) {
+        foregroundHook = SetWinEventHook(EVENT_SYSTEM_FOREGROUND, EVENT_SYSTEM_FOREGROUND, nullptr, OnWinEvent,
+                                         0, 0, WINEVENT_OUTOFCONTEXT | WINEVENT_SKIPOWNTHREAD);
+        if (foregroundHook == nullptr) Log(L"FlatWindows: foreground hook failed (%lu), title bars not coloured", GetLastError());
+    }
     EnumWindows(OnExistingWindow, 0);  // windows that existed before the hook
-    Log(L"FlatWindows: active (border accent=%d)", g_settings.flatBorderAccent ? 1 : 0);
+    Log(L"FlatWindows: active (border accent=%d, instant=%d, accent title bar=%d, everywhere=%d)",
+        g_settings.flatBorderAccent ? 1 : 0, g_settings.instantWindows ? 1 : 0, g_settings.accentTitleBar ? 1 : 0,
+        g_settings.flatEverywhere ? 1 : 0);
 
     MSG message;
     while (GetMessageW(&message, nullptr, 0, 0) > 0) {
         TranslateMessage(&message);
         DispatchMessageW(&message);
     }
+    if (foregroundHook != nullptr) UnhookWinEvent(foregroundHook);
     UnhookWinEvent(hook);
     return 0;
 }

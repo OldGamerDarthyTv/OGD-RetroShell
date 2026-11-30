@@ -96,6 +96,9 @@ Settings LoadSettings() {
     settings.safeMode = ReadDword(key, L"SafeMode", 0) != 0;
     settings.flatWindows = ReadDword(key, L"FlatWindows", 0) != 0;
     settings.flatBorderAccent = ReadDword(key, L"FlatBorderAccent", 0) != 0;
+    settings.instantWindows = ReadDword(key, L"InstantWindows", 0) != 0;
+    settings.accentTitleBar = ReadDword(key, L"AccentTitleBar", 0) != 0;
+    settings.flatEverywhere = ReadDword(key, L"FlatEverywhere", 0) != 0;
     settings.trace = ReadDword(key, L"Trace", 0) != 0;
     RegCloseKey(key);
     return settings;
@@ -198,7 +201,7 @@ DWORD WINAPI StartupThread(void*) {
 
     // Counts as a failed start unless Explorer survives kStableAfterMs.
     WriteSettingDword(L"CrashCount", settings.crashCount + 1);
-    Log(L"Startup: OGD RetroShell Shell 1.4.1 PRE-ALPHA in explorer.exe, attempt %lu", settings.crashCount + 1);
+    Log(L"Startup: OGD RetroShell Shell 1.4.2 PRE-ALPHA in explorer.exe, attempt %lu", settings.crashCount + 1);
 
     InstallExplorerUiHooks(settings);
     StartFlatWindows(settings);
