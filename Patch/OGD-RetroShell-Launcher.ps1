@@ -52,7 +52,7 @@ $T = @{
         BtnCheck = 'Verifica'; BtnApply = 'Applica'; BtnRemove = 'Rimuovi tutto'; BtnMeasure = 'Misura'; BtnReports = 'Rapporti'; BtnClose = 'Chiudi'
         StMenuOn = 'Menu classico: ATTIVO'; StMenuOff = 'Menu classico: non attivo (menu Windows 11)'
         StPerf = 'Prestazioni: {0} impostazioni su {1} gia come nel profilo'
-        StSac = 'Smart App Control: {0} (non serve disattivarlo)'; StDllOld = 'Livello DLL RetroShell installato in C:\Windows (si toglie con "Rimuovi tutto")'; StDllNone = 'Nessun file aggiunto in C:\Windows'
+        StSac = 'Smart App Control: {0} (con On o Valutazione la DLL serve firmata)'; StLook = 'Tema: {0}  -  Icone: {1}  -  Viste cartelle: {2}'; StNotOgd = 'non OGD'; StIconsOn = 'attive (marchio OGD: {0})'; StIconsOff = 'originali'; StViewsOn = 'azzerate (backup salvato)'; StViewsOff = 'originali'; StDllOld = 'Livello DLL RetroShell installato in C:\Windows (si toglie con "Rimuovi tutto")'; StDllNone = 'Nessun file aggiunto in C:\Windows'
         StBackup = 'Backup per il ripristino: menu {0}, prestazioni {1}'; Yes = 'si'; No = 'no'
         Busy = 'Operazione in corso, attendi...'; Done = 'Fatto.'; Failed = 'ERRORE: {0}'
         NothingSelected = 'Seleziona almeno una voce.'
@@ -99,7 +99,7 @@ $T = @{
         BtnCheck = 'Check'; BtnApply = 'Apply'; BtnRemove = 'Remove all'; BtnMeasure = 'Measure'; BtnReports = 'Reports'; BtnClose = 'Close'
         StMenuOn = 'Classic menu: ACTIVE'; StMenuOff = 'Classic menu: not active (Windows 11 menu)'
         StPerf = 'Performance: {0} of {1} settings already match the profile'
-        StSac = 'Smart App Control: {0} (no need to turn it off)'; StDllOld = 'RetroShell DLL layer installed in C:\Windows (removed by "Remove all")'; StDllNone = 'No files added to C:\Windows'
+        StSac = 'Smart App Control: {0} (On or Evaluation: the DLL must be signed)'; StLook = 'Theme: {0}  -  Icons: {1}  -  Folder views: {2}'; StNotOgd = 'not OGD'; StIconsOn = 'active (OGD mark: {0})'; StIconsOff = 'original'; StViewsOn = 'reset (backup saved)'; StViewsOff = 'original'; StDllOld = 'RetroShell DLL layer installed in C:\Windows (removed by "Remove all")'; StDllNone = 'No files added to C:\Windows'
         StBackup = 'Restore backups: menu {0}, performance {1}'; Yes = 'yes'; No = 'no'
         Busy = 'Working, please wait...'; Done = 'Done.'; Failed = 'ERROR: {0}'
         NothingSelected = 'Select at least one item.'
@@ -333,8 +333,18 @@ function Update-Status {
     if ($st) {
         $styleName = [IO.Path]::GetFileName([string]$st.ActiveStyle)
         $styleLine = $(if ($st.Win10StyleActive) { S 'StStyleOn' } else { (S 'StStyleOff') -f $styleName })
-        $lines += $styleLine + '   (' + ((S 'StStyleRes') -f $(if ($st.ResourcesInstalled) { S 'Yes' } else { S 'No' })) + ')'
+        # 1.4.0: the Windows 10 style is disabled, so its line is shown only when it is really active.
+        if ($st.Win10StyleActive) { $lines += $styleLine + '   (' + ((S 'StStyleRes') -f $(if ($st.ResourcesInstalled) { S 'Yes' } else { S 'No' })) + ')' }
     }
+    # 1.4.0: theme, icons and folder views in one line (read directly, no module call: fast).
+    $ogdData = Join-Path $env:LOCALAPPDATA 'OGD\RetroShell'
+    $curTheme = (Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes' -Name CurrentTheme -ErrorAction SilentlyContinue).CurrentTheme
+    $themeText = if ("$curTheme" -like '*\OGD RetroShell\*') { [IO.Path]::GetFileNameWithoutExtension($curTheme) -replace '^OGD RetroShell - ', '' } else { S 'StNotOgd' }
+    $iconsOn = Test-Path (Join-Path $ogdData 'Icons\original-state.json')
+    $pcIcon = (Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\CLSID\{20D04FE0-3AEA-1069-A2D8-08002B30309D}\DefaultIcon' -ErrorAction SilentlyContinue).'(default)'
+    $ogdIconsOn = "$pcIcon" -like '*OGD\RetroShell\Icons*'
+    $viewsOn = Test-Path (Join-Path $ogdData 'FolderViews\original-state.json')
+    $lines += ((S 'StLook') -f $themeText, $(if ($iconsOn) { (S 'StIconsOn') -f $(if ($ogdIconsOn) { S 'Yes' } else { S 'No' }) } else { S 'StIconsOff' }), $(if ($viewsOn) { S 'StViewsOn' } else { S 'StViewsOff' }))
     $script:sacState = $sacText
     $chkEP.Enabled = $script:dllAvailable
     if (-not $script:dllAvailable) { $chkEP.Checked = $false }
@@ -484,7 +494,14 @@ $btnMeasure.Add_Click({
     try {
         Add-Log (S 'Measuring')
         $mr = Invoke-Module 'Measure-Responsiveness.ps1' @('-Label', $label, '-OutFolder', $reports)
-        if ($mr.Code -eq 0) { Add-Log ((S 'MeasureDone') -f $reports) } else { Add-Log ((S 'Failed') -f 'Measure-Responsiveness.ps1') }
+        if ($mr.Code -eq 0) {
+            Add-Log ((S 'MeasureDone') -f $reports)
+            # 1.4.0: after a "dopo" measurement, compare it at once with the latest "prima" one.
+            if ($label -like 'dopo*' -and (Get-ChildItem -LiteralPath $reports -Filter 'misura-prima*.json' -ErrorAction SilentlyContinue)) {
+                $cr = Invoke-Module 'Compare-Measurements.ps1' @('-Folder', $reports, '-Before', 'prima', '-After', 'dopo')
+                if ($cr.Code -eq 0) { foreach ($l in ($cr.Out -split "`r?`n")) { if ($l.Trim()) { Add-Log $l } } }
+            }
+        } else { Add-Log ((S 'Failed') -f 'Measure-Responsiveness.ps1') }
     } catch { Add-Log ((S 'Failed') -f $_.Exception.Message) } finally { Set-Busy $false }
 })
 

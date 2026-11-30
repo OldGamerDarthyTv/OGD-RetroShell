@@ -692,8 +692,8 @@ function Validate-Backup($Saved, [bool]$CurrentABISupported) {
         throw 'Current OS/UxTheme binary does not pass ABI verification for safe native rollback.'
     }
     foreach ($name in @('DllName', 'ColorName', 'SizeName', 'ThemeActive')) {
-        $matches = @($Saved.Registry | Where-Object { $_.Key -eq 'Software\Microsoft\Windows\CurrentVersion\ThemeManager' -and $_.Name -eq $name })
-        if ($matches.Count -ne 1) {
+        $themeMatches = @($Saved.Registry | Where-Object { $_.Key -eq 'Software\Microsoft\Windows\CurrentVersion\ThemeManager' -and $_.Name -eq $name })
+        if ($themeMatches.Count -ne 1) {
             throw 'Backup lacks complete original ThemeManager state; safe native rollback cannot be assumed.'
         }
     }
@@ -797,12 +797,12 @@ function Read-Cursors([string]$Reference) {
     foreach ($line in (Get-Content -LiteralPath $Reference)) {
         $text = $line.Trim()
         if ($text -match '^\[([^\]]+)\]$') {
-            $section = $matches[1]
+            $section = $Matches[1]
             continue
         }
         if ($section -ieq 'Control Panel\Cursors' -and $text -match '^([^;=]+)=(.*)$') {
-            $name = $matches[1].Trim()
-            $value = $matches[2].Trim()
+            $name = $Matches[1].Trim()
+            $value = $Matches[2].Trim()
             if ($name -eq 'DefaultValue.MUI') { continue }
             if ($name -eq 'DefaultValue') {
                 $name = ''

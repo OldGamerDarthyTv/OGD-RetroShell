@@ -15,11 +15,11 @@ if (-not $admin) {
     if ($Elevated) {
         throw 'Sono necessari privilegi amministrativi.'
     }
-    $args = '-NoProfile -ExecutionPolicy Bypass -File "' + $PSCommandPath + '" -Elevated'
+    $argText = '-NoProfile -ExecutionPolicy Bypass -File "' + $PSCommandPath + '" -Elevated'
     if ($RestoreFrequencyAfter) {
-        $args += ' -RestoreFrequencyAfter'
+        $argText += ' -RestoreFrequencyAfter'
     }
-    $process = Start-Process -FilePath "$env:WINDIR\System32\WindowsPowerShell\v1.0\powershell.exe" -ArgumentList $args -Verb RunAs -PassThru
+    $process = Start-Process -FilePath "$env:WINDIR\System32\WindowsPowerShell\v1.0\powershell.exe" -ArgumentList $argText -Verb RunAs -PassThru
     [pscustomobject]@{
         Status    = 'ElevatedProcessStarted'
         ProcessId = $process.Id

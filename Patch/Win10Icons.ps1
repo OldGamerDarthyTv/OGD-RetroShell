@@ -127,7 +127,7 @@ function Read-State([string]$file) {
         if ($seen.ContainsKey($key)) { continue }
         $seen[$key] = $true; [void]$list.Add($o)
     }
-    return ,$list.ToArray()
+    return $list.ToArray()   # enumerated on purpose: callers collect it with @()
 }
 function Write-State([string]$file, $items) {
     New-Item -ItemType Directory -Path (Split-Path $file) -Force | Out-Null
