@@ -1,2 +1,53 @@
-# OGD-RetroShell
-Windows 11 piatto, leggero e veloce come Windows 10 senza spostare niente - #OGD Productions
+# OGD RetroShell
+
+**Windows 11 piatto, leggero e veloce come Windows 10 - senza spostare niente.**
+*Windows 11 flat, light and fast like Windows 10 - without moving anything.*
+
+Creato da **Luigi Sestili Spurio - #OGD Productions** (OldGamerDarthy) · [oldgamerdarthytv.github.io](https://oldgamerdarthytv.github.io)
+
+> ⚠️ **PRE-ALPHA.** In sviluppo e provato solo in parte. Leggi [LEGGIMI-PRIMA.txt](LEGGIMI-PRIMA.txt) ([README-FIRST.txt](README-FIRST.txt) in English) prima di usarlo: il programma lo mostra al primo avvio e non parte se non lo accetti.
+
+## Cosa fa
+
+Menu, Start, barra delle applicazioni e opzioni restano quelli di Windows 11. Cambia solo l'aspetto e il peso:
+
+- **Aspetto piatto e veloce** (chiaro o scuro): niente trasparenze Mica/Acrylic, ombre e animazioni superflue.
+- **Temi "Piatto"** con il blu di Windows 10 e sfondi originali #OGD (Onde, Aurora, Orizzonte).
+- **Icone** stile Windows 10 modernizzato per desktop, cartelle, unità e Pannello di controllo.
+- **Esplora file più veloce**: viste delle cartelle azzerate (con backup) e cache delle icone ricostruita.
+- **Extra**: menu contestuale classico, profilo Prestazioni (widget, Copilot, Recall).
+- **Livello DLL** facoltativo (`C:\Windows\dxgi.dll`): finestre di Esplora file, dialoghi e menu squadrati e senza Mica.
+
+Tutto è **reversibile**: punto di ripristino verificato prima di ogni modifica, stato originale salvato, pulsante **Rimuovi tutto**.
+
+## Come si usa
+
+1. Scarica l'ultima versione da **Releases** (contiene anche la DLL compilata e gli asset).
+2. Estrai la cartella e avvia `Patch\AVVIA.cmd`.
+3. Accetta il Leggimi, scegli cosa applicare, premi **Applica**.
+
+## Compilare la DLL
+
+Requisiti: Visual Studio con "Sviluppo di applicazioni desktop C++" (CMake, Ninja, Windows SDK).
+`Shell\BUILD-E-AGGIORNA.cmd` compila, **firma** (se c'è un certificato, vedi [Shell/FIRMA-LEGGIMI.txt](Shell/FIRMA-LEGGIMI.txt)) e aggiorna `Patch\Shell`.
+
+## Struttura
+
+| Cartella | Contenuto |
+|---|---|
+| `Patch/` | launcher (WinForms IT/EN) e moduli PowerShell |
+| `Patch/Assets/OGD-Wallpapers/` | sfondi originali #OGD e generatore |
+| `Patch/Assets/Win10Modern/` | 57 icone stile Windows 10 modernizzato (le 7 con loghi Microsoft sono escluse, vedi ESCLUSE.txt), generate con ChatGPT (OpenAI) per #OGD Productions |
+| `Shell/` | sorgenti C++ del livello DLL (proxy `dxgi.dll`) |
+| `Tools/` | cartella condivisa con le macchine virtuali di prova |
+| `Docs/` | changelog di ogni versione |
+
+## Licenza
+
+**GPL-3.0-or-later** - vedi [LICENSE](LICENSE). Fornito "così com'è", senza garanzie.
+ExplorerPatcher (valinet, GPL-2.0) è stato studiato come riferimento: nessun codice copiato.
+Windows, Windows 10 e Windows 11 sono marchi di Microsoft Corporation. Progetto indipendente, non affiliato a Microsoft. Gli asset di Windows 10 non sono inclusi in questo repository.
+
+---
+
+© 2026 #OGD Productions - Luigi Sestili Spurio

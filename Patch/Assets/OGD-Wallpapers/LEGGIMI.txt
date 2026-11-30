@@ -1,0 +1,3 @@
+Wallpaper originali #OGD Productions (30/11/2026), generati al computer con genera-wallpaper.py (Python + NumPy + Pillow).
+Non derivano da sfondi Microsoft. 3840x2160, JPG.
+Onde, Aurora, Orizzonte - versione chiara e scura.

@@ -1,0 +1,29 @@
+; OGD RetroShell - Shell layer
+; Copyright (C) 2026 #OGD Productions (Luigi Sestili Spurio)
+; SPDX-License-Identifier: GPL-3.0-or-later
+;
+; Export table of C:\Windows\System32\dxgi.dll on build 26300 (same names and
+; ordinals). Each export is a tiny stub that jumps to the real system function.
+; Patch\Shell-Patch.ps1 (Inspect/Install) refuses to install if the host dxgi.dll exports differ.
+LIBRARY dxgi
+EXPORTS
+    ApplyCompatResolutionQuirking     = OgdFwd_01 @1
+    CompatString                      = OgdFwd_02 @2
+    CompatValue                       = OgdFwd_03 @3
+    DXGIDumpJournal                   = OgdFwd_04 @4
+    PIXBeginCapture                   = OgdFwd_05 @5
+    PIXEndCapture                     = OgdFwd_06 @6
+    PIXGetCaptureState                = OgdFwd_07 @7
+    SetAppCompatStringPointer         = OgdFwd_08 @8
+    UpdateHMDEmulationStatus          = OgdFwd_09 @9
+    CreateDXGIFactory                 = OgdFwd_10 @10
+    CreateDXGIFactory1                = OgdFwd_11 @11
+    CreateDXGIFactory2                = OgdFwd_12 @12
+    DXGID3D10CreateDevice             = OgdFwd_13 @13
+    DXGID3D10CreateLayeredDevice      = OgdFwd_14 @14
+    DXGID3D10GetLayeredDeviceSize     = OgdFwd_15 @15
+    DXGID3D10RegisterLayers           = OgdFwd_16 @16
+    DXGIDeclareAdapterRemovalSupport  = OgdFwd_17 @17
+    DXGIDisableVBlankVirtualization   = OgdFwd_18 @18
+    DXGIGetDebugInterface1            = OgdFwd_19 @19
+    DXGIReportAdapterConfiguration    = OgdFwd_20 @20

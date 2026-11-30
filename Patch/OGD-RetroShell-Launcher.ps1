@@ -1,0 +1,510 @@
+#requires -Version 5.1
+# OGD RetroShell 1.3.8 PRE-ALPHA - graphical launcher (WinForms, Italiano / English)
+# Copyright (C) 2026 #OGD Productions (Luigi Sestili Spurio)
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Start with AVVIA.cmd (STA) next to this folder's scripts. Every change goes through the module scripts next to this file,
+# which save the original state and restore it exactly.
+param([string]$ReportsFolder)
+$ErrorActionPreference = 'Stop'
+Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+[Windows.Forms.Application]::EnableVisualStyles()
+
+$version = '1.3.8 PRE-ALPHA'
+$here = $PSScriptRoot
+$psExe = Join-Path $env:WINDIR 'System32\WindowsPowerShell\v1.0\powershell.exe'
+$reports = if ($ReportsFolder) { $ReportsFolder } else { Join-Path ([Environment]::GetFolderPath('Desktop')) 'OGD-RetroShell-reports' }
+$prefFile = Join-Path $env:LOCALAPPDATA 'OGD\RetroShell\launcher.json'
+New-Item -ItemType Directory -Path $reports -Force | Out-Null
+
+# ---------------------------------------------------------------------------
+# Texts
+# ---------------------------------------------------------------------------
+$T = @{
+    it = @{
+        Title = "OGD RetroShell $version"; Credits = 'Crediti'; Lang = 'Lingua:'; Subtitle = 'Windows 11 piatto e veloce come Windows 10: menu, Start e opzioni restano dove sono. Niente avvio, BIOS o file di sistema.'
+        Status = 'Stato del PC'; Options = 'Cosa applicare'; Log = 'Attivita'; Verbose = 'Dettagli completi (verbose) - salvati anche in verbose-*.log'
+        OptFlat = 'Aspetto piatto e veloce: niente trasparenze, ombre e animazioni (menu e Start restano dove sono)'
+        FlatMode = '      Chiaro o scuro:'; StFlatOn = 'Aspetto piatto: ATTIVO ({0})'; StFlatOff = 'Aspetto piatto: non attivo ({0})'
+        OptTheme = 'Tema "Piatto" (blu di Windows 10, segue Chiaro/Scuro), sfondo:'
+        OptIcons = 'Icone stile Windows 10 modernizzato: desktop, cartelle, unita, Pannello di controllo (UAC)'
+        OptFast = 'Velocizza Esplora file: azzera le viste salvate delle cartelle (con backup) e usa il tipo cartella generico'
+        IconsApplied = 'Icone applicate (alcune cambiano dopo il riavvio di Esplora risorse).'; IconsRemoved = 'Icone originali ripristinate.'
+        ThemeApplied = 'Tema "Piatto" applicato.'; ThemeRemoved = 'Tema precedente ripristinato.'
+        FlatApplied = 'Aspetto piatto applicato.'; FlatRemoved = 'Aspetto originale ripristinato.'; ModeLight = 'chiaro'; ModeDark = 'scuro'; ModeMixed = 'misto'
+        OptMenu = 'Extra - menu contestuale classico (cambia il menu del tasto destro)'
+        OptPerf = 'Extra - profilo Prestazioni (toglie widget/Copilot/Recall e cambia lo Start)'
+        OptRestore = 'Crea e verifica un punto di ripristino prima di modificare (obbligatorio)'
+        OptStyle = 'Tema finestre Windows 10 (in sviluppo):'; StyleNone = 'Lascia com''e'; StyleLight = 'Chiaro'; StyleDark = 'Scuro'
+        StyleDev = 'Disattivato: nella prova in VM del 21/11 (build 26300) lo stile originale di Windows 10 impediva a Esplora file di aprire le cartelle, sia in Chiaro sia in Scuro. In arrivo un tema ibrido su base Windows 11.'
+        StStyleOn = 'Stile finestre: Windows 10 ATTIVO'; StStyleOff = 'Stile finestre: {0}'; StStyleRes = 'risorse stile Windows 10 installate: {0}'
+        StyleApplied = 'Stile finestre Windows 10 applicato e verificato.'; StyleRemoved = 'Tema precedente ripristinato.'
+        OptEP = 'Finestre di Esplora file, dialoghi e menu squadrati e senza Mica (livello DLL, UAC)'; OptAccent = 'bordo col colore d''accento'
+        StDllOn = 'Livello DLL RetroShell: installato, finestre piatte {0}'; StDllEP = 'ExplorerPatcher installato: per il livello DLL va disinstallato (Impostazioni > App)'
+        StDllNo = 'Livello DLL non installabile: {0}'; DllApplied = 'Livello DLL attivo: finestre piatte (effetto dopo il riavvio di Esplora risorse).'
+        DllCheck = 'Controllo che Windows non abbia bloccato la DLL...'; DllOk = 'DLL caricata correttamente in Esplora risorse.'; DllBlocked = 'Windows ha bloccato la DLL (Smart App Control): rimossa in automatico, il PC resta com era. Serve una DLL firmata (Shell\FIRMA-LEGGIMI.txt).'; DllUnknown = 'Nessun blocco registrato; il caricamento sara visibile dopo il prossimo riavvio di Esplora risorse.'
+        DllConfirmSac = "Smart App Control e '{0}': blocchera la DLL non firmata e il livello DLL non verra installato."
+        StEPOn = 'ExplorerPatcher installato: {0}'; StEPOff = 'ExplorerPatcher non installato (facoltativo: github.com/valinet/ExplorerPatcher)'
+        EPWarn = "ExplorerPatcher e un programma separato (GPL-2.0) e non e firmato.`nCon Smart App Control attivo o in valutazione ({0}) Windows potrebbe bloccarlo e Explorer potrebbe non partire.`nContinuare con il profilo ExplorerPatcher?"
+        PerfPartialRemove = 'Profilo Prestazioni ripristinato, tranne alcune voci di sistema rifiutate da Windows (righe NON ripristinato nei Dettagli).'
+        PerfPartial = 'Profilo Prestazioni applicato in parte: Windows ha rifiutato alcune voci di sistema (righe NON applicato nei Dettagli).'
+        EPApplied = 'Profilo Windows 10 di ExplorerPatcher applicato.'; EPRemoved = 'Impostazioni ExplorerPatcher ripristinate.'
+        BtnCheck = 'Verifica'; BtnApply = 'Applica'; BtnRemove = 'Rimuovi tutto'; BtnMeasure = 'Misura'; BtnReports = 'Rapporti'; BtnClose = 'Chiudi'
+        StMenuOn = 'Menu classico: ATTIVO'; StMenuOff = 'Menu classico: non attivo (menu Windows 11)'
+        StPerf = 'Prestazioni: {0} impostazioni su {1} gia come nel profilo'
+        StSac = 'Smart App Control: {0} (non serve disattivarlo)'; StDllOld = 'Livello DLL RetroShell installato in C:\Windows (si toglie con "Rimuovi tutto")'; StDllNone = 'Nessun file aggiunto in C:\Windows'
+        StBackup = 'Backup per il ripristino: menu {0}, prestazioni {1}'; Yes = 'si'; No = 'no'
+        Busy = 'Operazione in corso, attendi...'; Done = 'Fatto.'; Failed = 'ERRORE: {0}'
+        NothingSelected = 'Seleziona almeno una voce.'
+        MissingFiles = "Cartella incompleta: mancano questi file accanto al launcher:`n`n{0}`n`nCopia l'intera cartella OGD_RetroShell_1.3.8_PRE-ALPHA (non solo alcuni file). Applica e Rimuovi restano bloccati finche mancano."
+        ConfirmApply = "Verra creato un punto di ripristino e poi applicato:`n{0}`nEsplora risorse verra riavviato. Continuare?"
+        ConfirmRemove = "Tutte le impostazioni modificate verranno riportate allo stato originale salvato.`nEsplora risorse verra riavviato. Continuare?"
+        RestoreFail = 'Punto di ripristino NON verificato: nessuna modifica eseguita. Dettagli in punto-ripristino.json.'
+        RestoreOk = 'Punto di ripristino creato e verificato (n. {0}).'
+        MenuApplied = 'Menu classico attivato.'; PerfApplied = 'Profilo Prestazioni applicato.'; Explorer = 'Riavvio di Esplora risorse...'
+        AfterApply = 'Controlla: clic destro sul desktop e su un file = menu classico. La rimozione di Recall puo completarsi al riavvio.'
+        Removed = 'Impostazioni originali ripristinate.'; DllRemoved = 'Livello DLL rimosso (il file sparisce al prossimo riavvio).'
+        MeasureLabel = 'Etichetta della misura (es. prima / dopo):'; Measuring = 'Misura in corso (circa 2 minuti): non usare mouse e tastiera nel PC.'
+        MeasureDone = 'Misura salvata in {0}'; Uac = '(potrebbe comparire una finestra UAC da approvare)'
+    }
+    en = @{
+        Title = "OGD RetroShell $version"; Credits = 'Credits'; Lang = 'Language:'; Subtitle = 'Windows 11 flat and fast like Windows 10: menus, Start and settings stay where they are. No boot, BIOS or system files.'
+        Status = 'PC status'; Options = 'What to apply'; Log = 'Activity'; Verbose = 'Full details (verbose) - also saved to verbose-*.log'
+        OptFlat = 'Flat and fast look: no transparency, shadows or animations (menus and Start stay where they are)'
+        FlatMode = '      Light or dark:'; StFlatOn = 'Flat look: ACTIVE ({0})'; StFlatOff = 'Flat look: not active ({0})'
+        OptTheme = '"Flat" theme (Windows 10 blue, follows Light/Dark), wallpaper:'
+        OptIcons = 'Modernized Windows 10 icons: desktop, folders, drives, Control Panel (UAC)'
+        OptFast = 'Speed up File Explorer: reset saved folder views (backed up) and use the generic folder type'
+        IconsApplied = 'Icons applied (some change after File Explorer restarts).'; IconsRemoved = 'Original icons restored.'
+        ThemeApplied = '"Flat" theme applied.'; ThemeRemoved = 'Previous theme restored.'
+        FlatApplied = 'Flat look applied.'; FlatRemoved = 'Original look restored.'; ModeLight = 'light'; ModeDark = 'dark'; ModeMixed = 'mixed'
+        OptMenu = 'Extra - classic context menu (changes the right-click menu)'
+        OptPerf = 'Extra - performance profile (removes Widgets/Copilot/Recall, changes Start)'
+        OptRestore = 'Create and verify a restore point before any change (mandatory)'
+        OptStyle = 'Windows 10 window theme (in development):'; StyleNone = 'Keep as is'; StyleLight = 'Light'; StyleDark = 'Dark'
+        StyleDev = 'Disabled: in the 21/11 VM test (build 26300) the original Windows 10 style stopped File Explorer from opening folders, in both Light and Dark. A hybrid theme based on Windows 11 is on the way.'
+        StStyleOn = 'Window style: Windows 10 ACTIVE'; StStyleOff = 'Window style: {0}'; StStyleRes = 'Windows 10 style resources installed: {0}'
+        StyleApplied = 'Windows 10 window style applied and verified.'; StyleRemoved = 'Previous theme restored.'
+        OptEP = 'File Explorer windows, dialogs and menus square and without Mica (DLL layer, UAC)'; OptAccent = 'accent-coloured border'
+        StDllOn = 'RetroShell DLL layer: installed, flat windows {0}'; StDllEP = 'ExplorerPatcher installed: uninstall it to use the DLL layer (Settings > Apps)'
+        StDllNo = 'DLL layer cannot be installed: {0}'; DllApplied = 'DLL layer active: flat windows (visible after File Explorer restarts).'
+        DllCheck = 'Checking that Windows did not block the DLL...'; DllOk = 'DLL loaded in File Explorer.'; DllBlocked = 'Windows blocked the DLL (Smart App Control): removed automatically, nothing changed. A signed DLL is needed (Shell\FIRMA-LEGGIMI.txt).'; DllUnknown = 'No block logged; loading will show after the next File Explorer restart.'
+        DllConfirmSac = "Smart App Control is '{0}': it will block the unsigned DLL, so the DLL layer will not be installed."
+        StEPOn = 'ExplorerPatcher installed: {0}'; StEPOff = 'ExplorerPatcher not installed (optional: github.com/valinet/ExplorerPatcher)'
+        EPWarn = "ExplorerPatcher is a separate program (GPL-2.0) and is not signed.`nWith Smart App Control on or in evaluation ({0}) Windows may block it and File Explorer may not start.`nContinue with the ExplorerPatcher profile?"
+        PerfPartialRemove = 'Performance profile restored, except some system values refused by Windows (NON ripristinato lines in Details).'
+        PerfPartial = 'Performance profile partly applied: Windows refused some system values (NON applicato lines in Details).'
+        EPApplied = 'ExplorerPatcher Windows 10 profile applied.'; EPRemoved = 'ExplorerPatcher settings restored.'
+        BtnCheck = 'Check'; BtnApply = 'Apply'; BtnRemove = 'Remove all'; BtnMeasure = 'Measure'; BtnReports = 'Reports'; BtnClose = 'Close'
+        StMenuOn = 'Classic menu: ACTIVE'; StMenuOff = 'Classic menu: not active (Windows 11 menu)'
+        StPerf = 'Performance: {0} of {1} settings already match the profile'
+        StSac = 'Smart App Control: {0} (no need to turn it off)'; StDllOld = 'RetroShell DLL layer installed in C:\Windows (removed by "Remove all")'; StDllNone = 'No files added to C:\Windows'
+        StBackup = 'Restore backups: menu {0}, performance {1}'; Yes = 'yes'; No = 'no'
+        Busy = 'Working, please wait...'; Done = 'Done.'; Failed = 'ERROR: {0}'
+        NothingSelected = 'Select at least one item.'
+        MissingFiles = "Incomplete folder: these files are missing next to the launcher:`n`n{0}`n`nCopy the whole OGD_RetroShell_1.3.8_PRE-ALPHA folder (not just some files). Apply and Remove stay locked while they are missing."
+        ConfirmApply = "A restore point will be created, then this will be applied:`n{0}`nFile Explorer will restart. Continue?"
+        ConfirmRemove = "Every changed setting will be restored to the saved original state.`nFile Explorer will restart. Continue?"
+        RestoreFail = 'Restore point NOT verified: nothing was changed. Details in punto-ripristino.json.'
+        RestoreOk = 'Restore point created and verified (no. {0}).'
+        MenuApplied = 'Classic menu enabled.'; PerfApplied = 'Performance profile applied.'; Explorer = 'Restarting File Explorer...'
+        AfterApply = 'Check: right-click on the desktop and on a file = classic menu. Removing Recall may finish at the next restart.'
+        Removed = 'Original settings restored.'; DllRemoved = 'DLL layer removed (the file goes away at the next restart).'
+        MeasureLabel = 'Measurement label (e.g. before / after):'; Measuring = 'Measuring (about 2 minutes): do not use mouse and keyboard on the PC.'
+        MeasureDone = 'Measurement saved in {0}'; Uac = '(a UAC window may ask for approval)'
+    }
+}
+$lang = 'it'
+try { if (Test-Path $prefFile) { $l = (Get-Content $prefFile -Raw | ConvertFrom-Json).Language; if ($l -in @('it', 'en')) { $lang = $l } } }
+catch { }
+if (-not (Test-Path $prefFile) -and [Globalization.CultureInfo]::CurrentUICulture.TwoLetterISOLanguageName -ne 'it') { $lang = 'en' }
+function S([string]$key) { $T[$lang][$key] }
+
+# ---------------------------------------------------------------------------
+# 1.3.8: splash, mandatory disclaimer (saved per user), credits - Startup-UI.ps1
+# ---------------------------------------------------------------------------
+$startupUi = Join-Path $here 'Startup-UI.ps1'
+if (-not (Test-Path -LiteralPath $startupUi)) {
+    [void][Windows.Forms.MessageBox]::Show("Startup-UI.ps1 mancante / missing: copia completa del pacchetto necessaria.", "OGD RetroShell $version", 'OK', 'Error'); exit 2
+}
+. $startupUi
+if (-not $env:OGD_LAUNCHER_SELFTEST) {
+    $alreadyAccepted = Test-OgdDisclaimerAccepted
+    Show-OgdSplash $version $here
+    if (-not $alreadyAccepted) {
+        # Not accepted -> the program closes without changing anything.
+        if (-not (Show-OgdDisclaimer $version $here $lang)) { exit 0 }
+    }
+}
+
+# ---------------------------------------------------------------------------
+# Helpers: run a module script in a child process without freezing the window
+# ---------------------------------------------------------------------------
+# Every module the launcher can call. Checked at start-up so an incomplete copy is reported once,
+# clearly, instead of every module failing with "file does not exist" and the log still saying "Done".
+$requiredModules = @('FlatLook.ps1', 'Install-FlatTheme.ps1', 'Win10Icons.ps1', 'Explorer-Restart.ps1', 'ClassicMenu.ps1', 'Performance-Patch.ps1', 'ExplorerPatcherProfile.ps1', 'Win10Style.ps1',
+    'Shell-Patch.ps1', 'New-RestorePoint.ps1', 'Measure-Responsiveness.ps1', 'Compare-Measurements.ps1', 'Get-PatchState.ps1')
+function Get-MissingModules { @($requiredModules | Where-Object { -not (Test-Path -LiteralPath (Join-Path $here $_)) }) }
+$script:missingModules = @()
+function Invoke-Module([string]$script, [string[]]$arguments) {
+    $quoted = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', ('"' + (Join-Path $here $script) + '"')) + ($arguments | ForEach-Object { if ($_ -match '\s') { '"' + $_ + '"' } else { $_ } })
+    $psi = New-Object Diagnostics.ProcessStartInfo $psExe, ($quoted -join ' ')
+    $psi.UseShellExecute = $false; $psi.CreateNoWindow = $true
+    $psi.RedirectStandardOutput = $true; $psi.RedirectStandardError = $true
+    $psi.StandardOutputEncoding = [Text.Encoding]::UTF8
+    # Started from PowerShell 7, an inherited PSModulePath hides Windows PowerShell's own modules.
+    if ($psi.EnvironmentVariables.ContainsKey('PSModulePath')) { $psi.EnvironmentVariables.Remove('PSModulePath') }
+    Add-Verbose ('> ' + $script + ' ' + ($arguments -join ' '))
+    $p = [Diagnostics.Process]::Start($psi)
+    # Stream every output line live into the verbose panel (and the verbose log file).
+    $outText = New-Object Text.StringBuilder; $errText = New-Object Text.StringBuilder
+    # Modules print their verbose lines (e.g. "[Piatto] ...") and then the JSON report: hide only the report,
+    # which starts with a line that is just "{" or "[" at column 0.
+    $inJson = $false
+    $outTask = $p.StandardOutput.ReadLineAsync(); $errTask = $p.StandardError.ReadLineAsync()
+    while ($true) {
+        $progress = $false
+        if ($outTask -and $outTask.IsCompleted) {
+            $line = $outTask.Result
+            if ($null -eq $line) { $outTask = $null } else { [void]$outText.AppendLine($line); if ($line -match '^[\{\[]\s*$') { $inJson = $true }; if (-not $inJson -and $line.Trim()) { Add-Verbose $line }; $outTask = $p.StandardOutput.ReadLineAsync() }
+            $progress = $true
+        }
+        if ($errTask -and $errTask.IsCompleted) {
+            $line = $errTask.Result
+            if ($null -eq $line) { $errTask = $null } else { [void]$errText.AppendLine($line); Add-Verbose ('ERR ' + $line); $errTask = $p.StandardError.ReadLineAsync() }
+            $progress = $true
+        }
+        if (-not $outTask -and -not $errTask) { break }
+        if (-not $progress) { [Windows.Forms.Application]::DoEvents(); Start-Sleep -Milliseconds 40 }
+    }
+    $p.WaitForExit()
+    Add-Verbose ('< ' + $script + ' exit ' + $p.ExitCode)
+    $res = [pscustomobject]@{ Code = $p.ExitCode; Out = $outText.ToString(); Err = $errText.ToString() }
+    # Never hide a failing module: show its exit code and first error lines in the activity log.
+    if ($res.Code -ne 0 -or $res.Err.Trim()) {
+        $first = (($res.Err -split "`r?`n") | Where-Object { $_.Trim() } | Select-Object -First 3) -join ' / '
+        # Performance-Patch exit 2 = partly applied/restored: the caller logs a clear sentence instead.
+        $partial = ($script -eq 'Performance-Patch.ps1' -and $res.Code -eq 2)
+        if (-not $partial -and (Get-Variable -Name log -Scope Script -ErrorAction SilentlyContinue)) { Add-Log ("{0}: exit {1} {2}" -f $script, $res.Code, $first) }
+    }
+    $res
+}
+function Read-Report([string]$name) { $f = Join-Path $reports $name; if (Test-Path $f) { Get-Content $f -Raw | ConvertFrom-Json } }
+$verboseFile = Join-Path $reports ('verbose-' + (Get-Date -Format 'yyyyMMdd-HHmmss') + '.log')
+function Add-Verbose([string]$text) {
+    $line = (Get-Date -Format 'HH:mm:ss.fff') + '  ' + $text
+    try { Add-Content -LiteralPath $verboseFile -Value $line -Encoding UTF8 } catch { }
+    if (Get-Variable -Name verboseBox -Scope Script -ErrorAction SilentlyContinue) {
+        $script:verboseBox.AppendText($line + [Environment]::NewLine)
+        [Windows.Forms.Application]::DoEvents()
+    }
+}
+function Add-Log([string]$text) { $log.AppendText((Get-Date -Format 'HH:mm:ss') + '  ' + $text + [Environment]::NewLine); Add-Verbose ('== ' + $text) }
+function Set-Busy([bool]$busy) {
+    foreach ($b in @($btnCheck, $btnApply, $btnRemove, $btnMeasure, $cmbLang)) { $b.Enabled = -not $busy }
+    if ($script:missingModules.Count) { foreach ($b in @($btnCheck, $btnApply, $btnRemove, $btnMeasure)) { $b.Enabled = $false } }
+    # Windows 10 window theme: kept visible but disabled. In the 21/11/2026 VM test (build 26300) the original
+    # Windows 10 aero.msstyles stopped File Explorer from opening folders in BOTH Light and Dark (see StyleDev).
+    # The radio buttons choose Light/Dark for the flat look (the original Windows 10 msstyles stays disabled, see StyleDev).
+    foreach ($b in @($rbStyleNone, $rbStyleLight, $rbStyleDark)) { $b.Enabled = (-not $busy) -and $chkFlat.Checked }
+    $chkFlat.Enabled = -not $busy; $chkTheme.Enabled = -not $busy; $cmbWall.Enabled = -not $busy; $chkIcons.Enabled = -not $busy; $chkFast.Enabled = -not $busy
+    if ($busy) { $chkEP.Enabled = $false; $chkAccent.Enabled = $false } elseif (Get-Variable -Name dllAvailable -Scope Script -ErrorAction SilentlyContinue) { $chkEP.Enabled = $script:dllAvailable; $chkAccent.Enabled = $script:dllAvailable -and $chkEP.Checked }
+    $form.UseWaitCursor = $busy
+    if ($busy) { Add-Log (S 'Busy') }
+}
+function Restart-Explorer([string[]]$extra = @()) {
+    # 1.3.6: clean restart through Explorer-Restart.ps1 (File Explorer closed while folder views and the
+    # icon cache are reset/restored, then always started again).
+    Add-Log (S 'Explorer')
+    if (Test-Path 'HKCU:\Software\OGD\RetroShell\Shell') { New-ItemProperty -Path 'HKCU:\Software\OGD\RetroShell\Shell' -Name CrashCount -Value 0 -PropertyType DWord -Force -ErrorAction SilentlyContinue | Out-Null }
+    $xr = Invoke-Module 'Explorer-Restart.ps1' (@('-Action', 'Restart', '-ReportPath', (Join-Path $reports 'explorer-restart.json')) + $extra)
+    # Safety net: never leave the user without a desktop.
+    $session = (Get-Process -Id $PID).SessionId
+    $t0 = Get-Date
+    while (-not (Get-Process explorer -ErrorAction SilentlyContinue | Where-Object { $_.SessionId -eq $session }) -and ((Get-Date) - $t0).TotalSeconds -lt 3) { [Windows.Forms.Application]::DoEvents(); Start-Sleep -Milliseconds 100 }
+    if (-not (Get-Process explorer -ErrorAction SilentlyContinue | Where-Object { $_.SessionId -eq $session })) { Start-Process (Join-Path $env:WINDIR 'explorer.exe'); Add-Verbose 'explorer.exe riavviato dal launcher' }
+    if ($xr.Code -ne 0) { Add-Log ((S 'Failed') -f 'Explorer-Restart.ps1') }
+}
+
+# ---------------------------------------------------------------------------
+# Window
+# ---------------------------------------------------------------------------
+$font = New-Object Drawing.Font('Segoe UI', 9.5)
+$form = New-Object Windows.Forms.Form
+$form.StartPosition = 'CenterScreen'; $form.Size = New-Object Drawing.Size(780, 640); $form.MinimumSize = $form.Size
+$form.Font = $font; $form.FormBorderStyle = 'FixedSingle'; $form.MaximizeBox = $false
+
+$lblTitle = New-Object Windows.Forms.Label; $lblTitle.Location = '16,12'; $lblTitle.Size = '410,28'; $lblTitle.Font = New-Object Drawing.Font('Segoe UI Semibold', 14)
+$btnCredits = New-Object Windows.Forms.Button; $btnCredits.Location = '436,13'; $btnCredits.Size = '110,28'; $btnCredits.FlatStyle = 'Flat'
+$lblLang = New-Object Windows.Forms.Label; $lblLang.Location = '560,18'; $lblLang.Size = '70,22'; $lblLang.TextAlign = 'MiddleRight'
+$cmbLang = New-Object Windows.Forms.ComboBox; $cmbLang.Location = '636,15'; $cmbLang.Size = '112,24'; $cmbLang.DropDownStyle = 'DropDownList'
+[void]$cmbLang.Items.AddRange(@('Italiano', 'English'))
+$lblSub = New-Object Windows.Forms.Label; $lblSub.Location = '18,44'; $lblSub.Size = '730,36'
+
+$grpStatus = New-Object Windows.Forms.GroupBox; $grpStatus.Location = '16,84'; $grpStatus.Size = '732,128'
+$lblStatus = New-Object Windows.Forms.Label; $lblStatus.Location = '12,22'; $lblStatus.Size = '708,98'; $grpStatus.Controls.Add($lblStatus)
+
+$grpOpt = New-Object Windows.Forms.GroupBox; $grpOpt.Location = '16,218'; $grpOpt.Size = '732,140'
+$chkFlat = New-Object Windows.Forms.CheckBox; $chkFlat.Location = '14,24'; $chkFlat.Size = '700,22'; $chkFlat.Checked = $true
+$chkFlat.Add_CheckedChanged({ foreach ($b in @($rbStyleNone, $rbStyleLight, $rbStyleDark)) { $b.Enabled = $chkFlat.Checked } })
+$chkTheme = New-Object Windows.Forms.CheckBox; $chkTheme.Location = '14,76'; $chkTheme.Size = '430,22'; $chkTheme.Checked = $false
+$cmbWall = New-Object Windows.Forms.ComboBox; $cmbWall.Location = '450,74'; $cmbWall.Size = '200,24'; $cmbWall.DropDownStyle = 'DropDownList'
+[void]$cmbWall.Items.AddRange(@('Onde', 'Aurora', 'Orizzonte', 'Windows 10')); $cmbWall.SelectedIndex = 0
+$chkIcons = New-Object Windows.Forms.CheckBox; $chkIcons.Location = '14,102'; $chkIcons.Size = '700,22'; $chkIcons.Checked = $false
+$chkFast = New-Object Windows.Forms.CheckBox; $chkFast.Location = '14,206'; $chkFast.Size = '700,22'; $chkFast.Checked = $true
+$chkMenu = New-Object Windows.Forms.CheckBox; $chkMenu.Location = '14,128'; $chkMenu.Size = '700,22'; $chkMenu.Checked = $false
+$chkPerf = New-Object Windows.Forms.CheckBox; $chkPerf.Location = '14,154'; $chkPerf.Size = '700,22'; $chkPerf.Checked = $false
+$lblStyle = New-Object Windows.Forms.Label; $lblStyle.Location = '16,52'; $lblStyle.Size = '300,22'
+$rbStyleNone = New-Object Windows.Forms.RadioButton; $rbStyleNone.Location = '320,50'; $rbStyleNone.Size = '130,22'; $rbStyleNone.Checked = $true
+$rbStyleLight = New-Object Windows.Forms.RadioButton; $rbStyleLight.Location = '455,50'; $rbStyleLight.Size = '120,22'
+$rbStyleDark = New-Object Windows.Forms.RadioButton; $rbStyleDark.Location = '580,50'; $rbStyleDark.Size = '130,22'
+$chkEP = New-Object Windows.Forms.CheckBox; $chkEP.Location = '14,180'; $chkEP.Size = '520,22'; $chkEP.Checked = $false; $chkEP.Enabled = $false
+$chkAccent = New-Object Windows.Forms.CheckBox; $chkAccent.Location = '540,180'; $chkAccent.Size = '185,22'; $chkAccent.Checked = $false; $chkAccent.Enabled = $false
+$chkEP.Add_CheckedChanged({ $chkAccent.Enabled = $chkEP.Checked -and $chkEP.Enabled })
+$chkRestore = New-Object Windows.Forms.CheckBox; $chkRestore.Location = '14,232'; $chkRestore.Size = '700,22'; $chkRestore.Checked = $true; $chkRestore.Enabled = $false
+$grpOpt.Size = '732,264'
+$grpOpt.Controls.AddRange(@($chkFlat, $chkTheme, $cmbWall, $chkIcons, $chkFast, $chkMenu, $chkPerf, $lblStyle, $rbStyleNone, $rbStyleLight, $rbStyleDark, $chkEP, $chkAccent, $chkRestore))
+
+$btnCheck = New-Object Windows.Forms.Button; $btnCheck.Location = '16,492'; $btnCheck.Size = '110,32'
+$btnApply = New-Object Windows.Forms.Button; $btnApply.Location = '134,492'; $btnApply.Size = '110,32'; $btnApply.Font = New-Object Drawing.Font('Segoe UI Semibold', 9.5)
+$btnRemove = New-Object Windows.Forms.Button; $btnRemove.Location = '252,492'; $btnRemove.Size = '130,32'
+$btnMeasure = New-Object Windows.Forms.Button; $btnMeasure.Location = '390,492'; $btnMeasure.Size = '110,32'
+$btnReports = New-Object Windows.Forms.Button; $btnReports.Location = '508,492'; $btnReports.Size = '110,32'
+$btnClose = New-Object Windows.Forms.Button; $btnClose.Location = '638,492'; $btnClose.Size = '110,32'
+
+$grpLog = New-Object Windows.Forms.GroupBox; $grpLog.Location = '16,532'; $grpLog.Size = '732,150'
+$log = New-Object Windows.Forms.TextBox; $log.Multiline = $true; $log.ReadOnly = $true; $log.ScrollBars = 'Vertical'; $log.Location = '10,22'; $log.Size = '712,118'; $log.Font = New-Object Drawing.Font('Consolas', 9)
+$grpLog.Controls.Add($log)
+
+# Verbose panel: every line produced by the modules, live (also saved to verbose-*.log in the reports folder).
+$grpVerbose = New-Object Windows.Forms.GroupBox; $grpVerbose.Location = '16,688'; $grpVerbose.Size = '732,250'
+$script:verboseBox = New-Object Windows.Forms.TextBox; $verboseBox.Multiline = $true; $verboseBox.ReadOnly = $true; $verboseBox.ScrollBars = 'Both'; $verboseBox.WordWrap = $false
+$verboseBox.Location = '10,22'; $verboseBox.Size = '712,218'; $verboseBox.Font = New-Object Drawing.Font('Consolas', 8.5)
+$verboseBox.BackColor = [Drawing.Color]::FromArgb(20, 20, 20); $verboseBox.ForeColor = [Drawing.Color]::FromArgb(200, 220, 200)
+$grpVerbose.Controls.Add($verboseBox)
+$form.Size = New-Object Drawing.Size(780, 994); $form.MinimumSize = $form.Size
+
+$form.Controls.AddRange(@($lblTitle, $btnCredits, $lblLang, $cmbLang, $lblSub, $grpStatus, $grpOpt, $btnCheck, $btnApply, $btnRemove, $btnMeasure, $btnReports, $btnClose, $grpLog, $grpVerbose))
+
+function Update-Texts {
+    $form.Text = (S 'Title') + ' - #OGD Productions'; $lblTitle.Text = S 'Title'; $btnCredits.Text = S 'Credits'; $lblLang.Text = S 'Lang'; $lblSub.Text = S 'Subtitle'
+    $grpStatus.Text = S 'Status'; $grpOpt.Text = S 'Options'; $grpLog.Text = S 'Log'; $grpVerbose.Text = S 'Verbose'
+    $chkFlat.Text = S 'OptFlat'; $chkTheme.Text = S 'OptTheme'; $chkIcons.Text = S 'OptIcons'; $chkFast.Text = S 'OptFast'; $chkMenu.Text = S 'OptMenu'; $chkPerf.Text = S 'OptPerf'; $chkRestore.Text = S 'OptRestore'
+    $lblStyle.Text = S 'FlatMode'; $rbStyleNone.Text = S 'StyleNone'; $rbStyleLight.Text = S 'StyleLight'; $rbStyleDark.Text = S 'StyleDark'
+    $chkEP.Text = S 'OptEP'; $chkAccent.Text = S 'OptAccent'
+    $btnCheck.Text = S 'BtnCheck'; $btnApply.Text = S 'BtnApply'; $btnRemove.Text = S 'BtnRemove'; $btnMeasure.Text = S 'BtnMeasure'; $btnReports.Text = S 'BtnReports'; $btnClose.Text = S 'BtnClose'
+}
+
+function Update-Status {
+    $lines = @()
+    [void](Invoke-Module 'FlatLook.ps1' @('-Action', 'Inspect', '-ReportPath', (Join-Path $reports 'check-flat.json')))
+    $fl = Read-Report 'check-flat.json'
+    if ($fl) {
+        $modeText = switch ([string]$fl.ModeNow) { 'Light' { S 'ModeLight' } 'Dark' { S 'ModeDark' } default { S 'ModeMixed' } }
+        $lines += $(if ($fl.FlatActive) { (S 'StFlatOn') -f $modeText } else { (S 'StFlatOff') -f $modeText })
+    }
+    [void](Invoke-Module 'ClassicMenu.ps1' @('-Action', 'Inspect', '-ReportPath', (Join-Path $reports 'check-menu.json')))
+    $m = Read-Report 'check-menu.json'
+    $lines += $(if ($m -and $m.ClassicMenuActive) { (S 'StMenuOn') + $(if ($m.ProvidedByExplorerPatcher) { ' (ExplorerPatcher)' } else { '' }) } else { S 'StMenuOff' })
+    [void](Invoke-Module 'Performance-Patch.ps1' @('-Action', 'Inspect', '-ReportPath', (Join-Path $reports 'check-performance.json')))
+    $p = Read-Report 'check-performance.json'
+    if ($p) {
+        $items = @($p.Items); $diff = @($items | Where-Object { [string]$_.Current -ne [string]$_.Target }).Count
+        $lines += ((S 'StPerf') -f ($items.Count - $diff), $items.Count)
+    }
+    $sacValue = (Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\CI\Policy' -Name VerifiedAndReputablePolicyState -ErrorAction SilentlyContinue).VerifiedAndReputablePolicyState
+    $sacText = switch ($sacValue) { 0 { 'Off' } 1 { 'On' } 2 { 'Evaluation' } default { 'n/a' } }
+    $lines += ((S 'StSac') -f $sacText)
+    $dll = Join-Path $env:WINDIR 'dxgi.dll'
+    $script:oldDll = (Test-Path $dll) -and ((Get-Item $dll).VersionInfo.ProductName -eq 'OGD RetroShell')
+    # 1.3.0: the RetroShell DLL layer replaces ExplorerPatcher (same %WINDIR%\dxgi.dll).
+    [void](Invoke-Module 'Shell-Patch.ps1' @('-Action', 'Inspect', '-ReportPath', (Join-Path $reports 'check-shell.json')))
+    $sh = Read-Report 'check-shell.json'
+    $script:dllAvailable = [bool]($sh -and ($sh.CanInstall -or $sh.InstalledState -eq 'Installed'))
+    if ($sh -and $sh.InstalledState -eq 'Installed') { $lines += ((S 'StDllOn') -f $(if ($sh.Settings -and $sh.Settings.FlatWindows -eq 1) { S 'Yes' } else { S 'No' })) }
+    elseif ($sh -and $sh.InstalledState -eq 'ExplorerPatcher') { $lines += (S 'StDllEP') }
+    elseif ($sh -and -not $sh.CanInstall) { $lines += ((S 'StDllNo') -f (@($sh.Blockers) -join ' ')) }
+    else { $lines += (S 'StDllNone') }
+    [void](Invoke-Module 'Win10Style.ps1' @('-Action', 'Inspect', '-ReportPath', (Join-Path $reports 'check-style.json')))
+    $st = Read-Report 'check-style.json'
+    if ($st) {
+        $styleName = [IO.Path]::GetFileName([string]$st.ActiveStyle)
+        $styleLine = $(if ($st.Win10StyleActive) { S 'StStyleOn' } else { (S 'StStyleOff') -f $styleName })
+        $lines += $styleLine + '   (' + ((S 'StStyleRes') -f $(if ($st.ResourcesInstalled) { S 'Yes' } else { S 'No' })) + ')'
+    }
+    $script:sacState = $sacText
+    $chkEP.Enabled = $script:dllAvailable
+    if (-not $script:dllAvailable) { $chkEP.Checked = $false }
+    $chkAccent.Enabled = $script:dllAvailable -and $chkEP.Checked
+    $yn = { param($v) if ($v) { S 'Yes' } else { S 'No' } }
+    $lines += ((S 'StBackup') -f (& $yn ($m -and $m.BackupPresent)), (& $yn ($p -and $p.UserBackupPresent)))
+    $lblStatus.Text = $lines -join [Environment]::NewLine
+}
+
+# ---------------------------------------------------------------------------
+# Actions
+# ---------------------------------------------------------------------------
+$btnCheck.Add_Click({ Set-Busy $true; try { Update-Status; Add-Log (S 'Done') } catch { Add-Log ((S 'Failed') -f $_.Exception.Message) } finally { Set-Busy $false } })
+
+$btnApply.Add_Click({
+    $dllToVerify = $false; $dllSince = $null
+    $flatMode = if ($rbStyleLight.Checked) { 'Light' } elseif ($rbStyleDark.Checked) { 'Dark' } else { 'Keep' }
+    if (-not $chkFlat.Checked -and -not $chkTheme.Checked -and -not $chkIcons.Checked -and -not $chkFast.Checked -and -not $chkMenu.Checked -and -not $chkPerf.Checked -and -not $chkEP.Checked) { [void][Windows.Forms.MessageBox]::Show((S 'NothingSelected'), (S 'Title')); return }
+    $what = @()
+    if ($chkFlat.Checked) { $what += ' - ' + (S 'OptFlat') + $(if ($flatMode -eq 'Light') { ' (' + (S 'ModeLight') + ')' } elseif ($flatMode -eq 'Dark') { ' (' + (S 'ModeDark') + ')' } else { '' }) }
+    if ($chkTheme.Checked) { $what += ' - ' + (S 'OptTheme') + ' ' + $cmbWall.SelectedItem }
+    if ($chkIcons.Checked) { $what += ' - ' + (S 'OptIcons') }
+    if ($chkFast.Checked) { $what += ' - ' + (S 'OptFast') }
+    if ($chkMenu.Checked) { $what += ' - ' + (S 'OptMenu') }; if ($chkPerf.Checked) { $what += ' - ' + (S 'OptPerf') }
+    if ($chkEP.Checked) {
+        $what += ' - ' + (S 'OptEP') + $(if ($chkAccent.Checked) { ' + ' + (S 'OptAccent') } else { '' })
+        if ($script:sacState -in @('On', 'Evaluation') -and [Windows.Forms.MessageBox]::Show(((S 'DllConfirmSac') -f $script:sacState), (S 'Title'), 'YesNo', 'Warning') -ne 'Yes') { return }
+    }
+    if ([Windows.Forms.MessageBox]::Show(((S 'ConfirmApply') -f ($what -join "`n")), (S 'Title'), 'YesNo', 'Question') -ne 'Yes') { return }
+    Set-Busy $true
+    $dllToVerify = $false; $dllSince = $null
+    try {
+        Add-Log ('Restore point ' + (S 'Uac'))
+        $r = Invoke-Module 'New-RestorePoint.ps1' @('-ReportPath', (Join-Path $reports 'punto-ripristino.json'))
+        $rp = Read-Report 'punto-ripristino.json'
+        if ($r.Code -ne 0 -or -not $rp -or $rp.Status -ne 'Verified') { Add-Log (S 'RestoreFail'); return }
+        Add-Log ((S 'RestoreOk') -f $rp.SequenceNumber)
+        # Flat look first: the other modules save their own originals after it, so "Remove all" (reverse order) ends on the true original.
+        if ($chkFlat.Checked) {
+            $fr = Invoke-Module 'FlatLook.ps1' @('-Action', 'Apply', '-Mode', $flatMode, '-ReportPath', (Join-Path $reports 'flat-apply.json'))
+            if ($fr.Code -eq 0) { Add-Log (S 'FlatApplied') } else { Add-Log ((S 'Failed') -f 'FlatLook.ps1') }
+        }
+        if ($chkTheme.Checked) {
+            # The theme follows the Light/Dark choice; "Keep" uses the mode Windows has now.
+            $themeMode = $flatMode
+            if ($themeMode -eq 'Keep') {
+                $light = (Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize' -Name AppsUseLightTheme -ErrorAction SilentlyContinue).AppsUseLightTheme
+                $themeMode = if ($light -eq 0) { 'Dark' } else { 'Light' }
+            }
+            $wallChoice = ([string]$cmbWall.SelectedItem).Replace(' ', '')
+            $tr = Invoke-Module 'Install-FlatTheme.ps1' @('-Action', 'Apply', '-Mode', $themeMode, '-Wallpaper', $wallChoice, '-ReportPath', (Join-Path $reports 'theme-apply.json'))
+            if ($tr.Code -eq 0) { Add-Log (S 'ThemeApplied') } else { Add-Log ((S 'Failed') -f 'Install-FlatTheme.ps1') }
+        }
+        if ($chkIcons.Checked) {
+            Add-Log ((S 'OptIcons') + ' ' + (S 'Uac'))
+            $icr = Invoke-Module 'Win10Icons.ps1' @('-Action', 'Apply', '-ReportPath', (Join-Path $reports 'icons-apply.json'))
+            if ($icr.Code -eq 0) { Add-Log (S 'IconsApplied') } else { Add-Log ((S 'Failed') -f 'Win10Icons.ps1') }
+        }
+        if ($chkMenu.Checked) {
+            $mr = Invoke-Module 'ClassicMenu.ps1' @('-Action', 'Apply', '-ReportPath', (Join-Path $reports 'menu-apply.json'))
+            if ($mr.Code -eq 0) { Add-Log (S 'MenuApplied') } else { Add-Log ((S 'Failed') -f 'ClassicMenu.ps1') }
+        }
+        if ($chkPerf.Checked) {
+            Add-Log ('Performance ' + (S 'Uac'))
+            $pr = Invoke-Module 'Performance-Patch.ps1' @('-Action', 'Apply', '-ReportPath', (Join-Path $reports 'performance-apply.json'))
+            if ($pr.Code -eq 0) { Add-Log (S 'PerfApplied') } elseif ($pr.Code -eq 2) { Add-Log (S 'PerfPartial') } else { Add-Log ((S 'Failed') -f 'Performance-Patch.ps1') }
+        }
+        if ($chkEP.Checked) {
+            Add-Log ('DLL ' + (S 'Uac'))
+            $dllSince = (Get-Date).ToString('o')
+            $ir = Invoke-Module 'Shell-Patch.ps1' @('-Action', 'Install', '-ReportPath', (Join-Path $reports 'shell-install.json'))
+            if ($ir.Code -eq 0) {
+                $cfg = @('-Action', 'Configure', '-Profile', 'Flat', '-ReportPath', (Join-Path $reports 'shell-configure.json'))
+                if ($chkAccent.Checked) { $cfg += '-AccentBorder' }
+                $cr = Invoke-Module 'Shell-Patch.ps1' $cfg
+                if ($cr.Code -eq 0) { Add-Log (S 'DllApplied'); $dllToVerify = $true } else { Add-Log ((S 'Failed') -f 'Shell-Patch.ps1 Configure') }
+            } else { Add-Log ((S 'Failed') -f 'Shell-Patch.ps1 Install') }
+        }
+        $rx = @()
+        if ($chkFast.Checked) { $rx += '-ResetViews' }
+        if ($chkIcons.Checked) { $rx += '-RebuildIconCache' }
+        Restart-Explorer $rx
+        if ($dllToVerify) {
+            # 1.3.7: if Smart App Control / Code Integrity refused the DLL, take it away at once.
+            Add-Log (S 'DllCheck')
+            $t0 = Get-Date
+            while (((Get-Date) - $t0).TotalSeconds -lt 6) { [Windows.Forms.Application]::DoEvents(); Start-Sleep -Milliseconds 100 }
+            $vr = Invoke-Module 'Shell-Patch.ps1' @('-Action', 'Verify', '-Since', $dllSince, '-ReportPath', (Join-Path $reports 'shell-verify.json'))
+            if ($vr.Code -eq 4) {
+                Add-Log (S 'DllBlocked')
+                [void](Invoke-Module 'Shell-Patch.ps1' @('-Action', 'Configure', '-Profile', 'Windows11'))
+                [void](Invoke-Module 'Shell-Patch.ps1' @('-Action', 'Uninstall', '-ReportPath', (Join-Path $reports 'shell-uninstall-blocked.json')))
+                Restart-Explorer
+            } else {
+                $vj = Read-Report 'shell-verify.json'
+                if ($vj -and $vj.Loaded) { Add-Log (S 'DllOk') } else { Add-Log (S 'DllUnknown') }
+            }
+        }
+        Add-Log (S 'AfterApply')
+        Update-Status
+    } catch { Add-Log ((S 'Failed') -f $_.Exception.Message) } finally { Set-Busy $false }
+})
+
+$btnRemove.Add_Click({
+    if ([Windows.Forms.MessageBox]::Show((S 'ConfirmRemove'), (S 'Title'), 'YesNo', 'Warning') -ne 'Yes') { return }
+    Set-Busy $true
+    try {
+        $sr = Invoke-Module 'Win10Style.ps1' @('-Action', 'Rollback', '-ReportPath', (Join-Path $reports 'style-rollback.json'))
+        if ($sr.Code -eq 0) { Add-Log (S 'StyleRemoved') }
+        $er = Invoke-Module 'ExplorerPatcherProfile.ps1' @('-Action', 'Rollback', '-ReportPath', (Join-Path $reports 'explorerpatcher-rollback.json'))
+        $epb = Read-Report 'explorerpatcher-rollback.json'
+        if ($er.Code -eq 0 -and $epb -and -not $epb.BackupPresent) { Add-Log (S 'EPRemoved') }
+        # Theme first: re-applying the old theme also resets mode/transparency, then Flat look restores the exact originals.
+        $thb = Invoke-Module 'Install-FlatTheme.ps1' @('-Action', 'Remove', '-ReportPath', (Join-Path $reports 'theme-remove.json'))
+        if ($thb.Code -eq 0) { Add-Log (S 'ThemeRemoved') }
+        $icb = Invoke-Module 'Win10Icons.ps1' @('-Action', 'Rollback', '-ReportPath', (Join-Path $reports 'icons-rollback.json'))
+        if ($icb.Code -eq 0) { Add-Log (S 'IconsRemoved') }
+        [void](Invoke-Module 'ClassicMenu.ps1' @('-Action', 'Rollback', '-ReportPath', (Join-Path $reports 'menu-rollback.json')))
+        Add-Log ('Performance ' + (S 'Uac'))
+        $prb = Invoke-Module 'Performance-Patch.ps1' @('-Action', 'Rollback', '-ReportPath', (Join-Path $reports 'performance-rollback.json'))
+        if ($prb.Code -eq 2) { Add-Log (S 'PerfPartialRemove') }
+        $fb = Invoke-Module 'FlatLook.ps1' @('-Action', 'Rollback', '-ReportPath', (Join-Path $reports 'flat-rollback.json'))
+        if ($fb.Code -eq 0) { Add-Log (S 'FlatRemoved') }
+        if ($script:oldDll) {
+            [void](Invoke-Module 'Shell-Patch.ps1' @('-Action', 'Configure', '-Profile', 'Windows11'))
+            [void](Invoke-Module 'Shell-Patch.ps1' @('-Action', 'Uninstall', '-ReportPath', (Join-Path $reports 'old-dll-removal.json')))
+            Add-Log (S 'DllRemoved')
+        }
+        Restart-Explorer @('-RestoreViews', '-RebuildIconCache')
+        Add-Log (S 'Removed')
+        Update-Status
+    } catch { Add-Log ((S 'Failed') -f $_.Exception.Message) } finally { Set-Busy $false }
+})
+
+$btnMeasure.Add_Click({
+    $label = [Microsoft.VisualBasic.Interaction]::InputBox((S 'MeasureLabel'), (S 'Title'), 'prima')
+    if (-not $label) { return }
+    $label = ($label -replace '[^\w-]', '')
+    Set-Busy $true
+    try {
+        Add-Log (S 'Measuring')
+        $mr = Invoke-Module 'Measure-Responsiveness.ps1' @('-Label', $label, '-OutFolder', $reports)
+        if ($mr.Code -eq 0) { Add-Log ((S 'MeasureDone') -f $reports) } else { Add-Log ((S 'Failed') -f 'Measure-Responsiveness.ps1') }
+    } catch { Add-Log ((S 'Failed') -f $_.Exception.Message) } finally { Set-Busy $false }
+})
+
+$btnReports.Add_Click({ Start-Process explorer.exe $reports })
+$btnCredits.Add_Click({ Show-OgdCredits $version $here $script:lang })
+$btnClose.Add_Click({ $form.Close() })
+$cmbLang.Add_SelectedIndexChanged({
+    $script:lang = if ($cmbLang.SelectedIndex -eq 1) { 'en' } else { 'it' }
+    try { New-Item -ItemType Directory -Path (Split-Path $prefFile) -Force | Out-Null; @{ Language = $script:lang } | ConvertTo-Json | Set-Content $prefFile -Encoding UTF8 } catch { }
+    Update-Texts
+    if ($form.Visible) { Set-Busy $true; try { Update-Status } finally { Set-Busy $false } }
+})
+$form.Add_Shown({
+    $script:missingModules = Get-MissingModules
+    if ($script:missingModules.Count) {
+        $list = ($script:missingModules | ForEach-Object { ' - ' + $_ }) -join [Environment]::NewLine
+        Add-Log ((S 'MissingFiles') -f $list).Replace([Environment]::NewLine + [Environment]::NewLine, ' ').Replace([Environment]::NewLine, ' ')
+        Set-Busy $false
+        if (-not $env:OGD_LAUNCHER_SELFTEST) { [void][Windows.Forms.MessageBox]::Show(((S 'MissingFiles') -f $list), (S 'Title'), 'OK', 'Error') }
+    }
+    else { Set-Busy $true; try { Update-Status; Add-Log (S 'Done') } catch { Add-Log ((S 'Failed') -f $_.Exception.Message) } finally { Set-Busy $false } }
+    # Self-test (read-only): OGD_LAUNCHER_SELFTEST=<file> dumps what the window shows, then closes.
+    if ($env:OGD_LAUNCHER_SELFTEST) {
+        $buttons = (@($btnCheck, $btnApply, $btnRemove, $btnMeasure, $btnReports, $btnClose) | ForEach-Object { $_.Text }) -join ' | '
+        $dump = @($form.Text, $lblSub.Text, '--', $lblStatus.Text, '--', $chkFlat.Text, $chkTheme.Text, $chkIcons.Text, $chkFast.Text, $chkMenu.Text, $chkPerf.Text, $chkRestore.Text, '--', $buttons, '--', $log.Text)
+        [IO.File]::WriteAllText($env:OGD_LAUNCHER_SELFTEST, ($dump -join [Environment]::NewLine), (New-Object Text.UTF8Encoding($false)))
+        $form.Close()
+    }
+})
+
+Add-Type -AssemblyName Microsoft.VisualBasic
+$cmbLang.SelectedIndex = $(if ($lang -eq 'en') { 1 } else { 0 })
+Update-Texts
+[void]$form.ShowDialog()

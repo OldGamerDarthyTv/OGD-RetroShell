@@ -1,0 +1,270 @@
+{
+ "Name": "Icone stile Windows 10 modernizzato - generate con ChatGPT (OpenAI) per #OGD Productions, 30/11/2026",
+ "Sizes": [
+  16,
+  24,
+  32,
+  48,
+  64,
+  128,
+  256
+ ],
+ "Icons": [
+  {
+   "File": "Dispositivi/Batteria.ico",
+   "OriginalName": "Desktop e dispositivi/Batteria.ico"
+  },
+  {
+   "File": "Dispositivi/Bluetooth.ico",
+   "OriginalName": "Desktop e dispositivi/Bluetooth.ico"
+  },
+  {
+   "File": "Dispositivi/Cestino-pieno.ico",
+   "OriginalName": "Desktop e dispositivi/Cestino pieno.ico"
+  },
+  {
+   "File": "Dispositivi/Cestino-vuoto.ico",
+   "OriginalName": "Desktop e dispositivi/Cestino vuoto.ico"
+  },
+  {
+   "File": "Dispositivi/Chiavetta-USB.ico",
+   "OriginalName": "Desktop e dispositivi/Chiavetta USB.ico"
+  },
+  {
+   "File": "Dispositivi/Disco-locale.ico",
+   "OriginalName": "Desktop e dispositivi/Disco locale.ico"
+  },
+  {
+   "File": "Dispositivi/Esplora-file.ico",
+   "OriginalName": "Desktop e dispositivi/Esplora file.ico"
+  },
+  {
+   "File": "Dispositivi/Ethernet.ico",
+   "OriginalName": "Desktop e dispositivi/Ethernet.ico"
+  },
+  {
+   "File": "Dispositivi/Mouse.ico",
+   "OriginalName": "Desktop e dispositivi/Mouse.ico"
+  },
+  {
+   "File": "Dispositivi/Questo-PC.ico",
+   "OriginalName": "Desktop e dispositivi/Questo PC.ico"
+  },
+  {
+   "File": "Dispositivi/Rete.ico",
+   "OriginalName": "Desktop e dispositivi/Rete.ico"
+  },
+  {
+   "File": "Dispositivi/Schermo.ico",
+   "OriginalName": "Desktop e dispositivi/Schermo.ico"
+  },
+  {
+   "File": "Dispositivi/Stampante.ico",
+   "OriginalName": "Desktop e dispositivi/Stampante.ico"
+  },
+  {
+   "File": "Dispositivi/Tastiera.ico",
+   "OriginalName": "Desktop e dispositivi/Tastiera.ico"
+  },
+  {
+   "File": "Dispositivi/Unita-ottica.ico",
+   "OriginalName": "Desktop e dispositivi/Unit\u00e0 ottica.ico"
+  },
+  {
+   "File": "Dispositivi/Wi-Fi.ico",
+   "OriginalName": "Desktop e dispositivi/Wi-Fi.ico"
+  },
+  {
+   "File": "Cartelle/Applicazione.ico",
+   "OriginalName": "Cartelle e file/Applicazione.ico"
+  },
+  {
+   "File": "Cartelle/Archivio-ZIP.ico",
+   "OriginalName": "Cartelle e file/Archivio ZIP.ico"
+  },
+  {
+   "File": "Cartelle/Cartella-condivisa.ico",
+   "OriginalName": "Cartelle e file/Cartella condivisa.ico"
+  },
+  {
+   "File": "Cartelle/Cartella.ico",
+   "OriginalName": "Cartelle e file/Cartella.ico"
+  },
+  {
+   "File": "Cartelle/Collegamento.ico",
+   "OriginalName": "Cartelle e file/Collegamento.ico"
+  },
+  {
+   "File": "Cartelle/Desktop.ico",
+   "OriginalName": "Cartelle e file/Desktop.ico"
+  },
+  {
+   "File": "Cartelle/Documenti.ico",
+   "OriginalName": "Cartelle e file/Documenti.ico"
+  },
+  {
+   "File": "Cartelle/Download.ico",
+   "OriginalName": "Cartelle e file/Download.ico"
+  },
+  {
+   "File": "Cartelle/File-di-testo.ico",
+   "OriginalName": "Cartelle e file/File di testo.ico"
+  },
+  {
+   "File": "Cartelle/File-generico.ico",
+   "OriginalName": "Cartelle e file/File generico.ico"
+  },
+  {
+   "File": "Cartelle/Immagini.ico",
+   "OriginalName": "Cartelle e file/Immagini.ico"
+  },
+  {
+   "File": "Cartelle/Musica.ico",
+   "OriginalName": "Cartelle e file/Musica.ico"
+  },
+  {
+   "File": "Cartelle/OneDrive.ico",
+   "OriginalName": "Cartelle e file/OneDrive.ico"
+  },
+  {
+   "File": "Cartelle/PDF.ico",
+   "OriginalName": "Cartelle e file/PDF.ico"
+  },
+  {
+   "File": "Cartelle/Profilo-utente.ico",
+   "OriginalName": "Cartelle e file/Profilo utente.ico"
+  },
+  {
+   "File": "Cartelle/Video.ico",
+   "OriginalName": "Cartelle e file/Video.ico"
+  },
+  {
+   "File": "Stati/Audio-alto.ico",
+   "OriginalName": "Stati di sistema/Audio alto.ico"
+  },
+  {
+   "File": "Stati/Audio-basso.ico",
+   "OriginalName": "Stati di sistema/Audio basso.ico"
+  },
+  {
+   "File": "Stati/Audio-disattivato.ico",
+   "OriginalName": "Stati di sistema/Audio disattivato.ico"
+  },
+  {
+   "File": "Stati/Batteria-carica.ico",
+   "OriginalName": "Stati di sistema/Batteria carica.ico"
+  },
+  {
+   "File": "Stati/Batteria-in-carica.ico",
+   "OriginalName": "Stati di sistema/Batteria in carica.ico"
+  },
+  {
+   "File": "Stati/Batteria-scarica.ico",
+   "OriginalName": "Stati di sistema/Batteria scarica.ico"
+  },
+  {
+   "File": "Stati/Cuffie.ico",
+   "OriginalName": "Stati di sistema/Cuffie.ico"
+  },
+  {
+   "File": "Stati/Microfono-disattivato.ico",
+   "OriginalName": "Stati di sistema/Microfono disattivato.ico"
+  },
+  {
+   "File": "Stati/Modalita-aereo.ico",
+   "OriginalName": "Stati di sistema/Modalit\u00e0 aereo.ico"
+  },
+  {
+   "File": "Stati/Non-disturbare.ico",
+   "OriginalName": "Stati di sistema/Non disturbare.ico"
+  },
+  {
+   "File": "Stati/Notifiche-attive.ico",
+   "OriginalName": "Stati di sistema/Notifiche attive.ico"
+  },
+  {
+   "File": "Stati/Nuova-notifica.ico",
+   "OriginalName": "Stati di sistema/Nuova notifica.ico"
+  },
+  {
+   "File": "Stati/Risparmio-energia.ico",
+   "OriginalName": "Stati di sistema/Risparmio energia.ico"
+  },
+  {
+   "File": "Stati/Wi-Fi-debole.ico",
+   "OriginalName": "Stati di sistema/Wi-Fi debole.ico"
+  },
+  {
+   "File": "Stati/Wi-Fi-forte.ico",
+   "OriginalName": "Stati di sistema/Wi-Fi forte.ico"
+  },
+  {
+   "File": "Stati/Wi-Fi-scollegato.ico",
+   "OriginalName": "Stati di sistema/Wi-Fi scollegato.ico"
+  },
+  {
+   "File": "Comandi/Alimentazione.ico",
+   "OriginalName": "Comandi e app di sistema/Alimentazione.ico"
+  },
+  {
+   "File": "Comandi/Blocco-note.ico",
+   "OriginalName": "Comandi e app di sistema/Blocco note.ico"
+  },
+  {
+   "File": "Comandi/Calcolatrice.ico",
+   "OriginalName": "Comandi e app di sistema/Calcolatrice.ico"
+  },
+  {
+   "File": "Comandi/Cerca.ico",
+   "OriginalName": "Comandi e app di sistema/Cerca.ico"
+  },
+  {
+   "File": "Comandi/Esegui.ico",
+   "OriginalName": "Comandi e app di sistema/Esegui.ico"
+  },
+  {
+   "File": "Comandi/Gestione-attivita.ico",
+   "OriginalName": "Comandi e app di sistema/Gestione attivit\u00e0.ico"
+  },
+  {
+   "File": "Comandi/Impostazioni.ico",
+   "OriginalName": "Comandi e app di sistema/Impostazioni.ico"
+  },
+  {
+   "File": "Comandi/Notifiche.ico",
+   "OriginalName": "Comandi e app di sistema/Notifiche.ico"
+  },
+  {
+   "File": "Comandi/Paint.ico",
+   "OriginalName": "Comandi e app di sistema/Paint.ico"
+  },
+  {
+   "File": "Comandi/Pannello-di-controllo.ico",
+   "OriginalName": "Comandi e app di sistema/Pannello di controllo.ico"
+  },
+  {
+   "File": "Comandi/Sicurezza-di-Windows.ico",
+   "OriginalName": "Comandi e app di sistema/Sicurezza di Windows.ico"
+  },
+  {
+   "File": "Comandi/Start.ico",
+   "OriginalName": "Comandi e app di sistema/Start.ico"
+  },
+  {
+   "File": "Comandi/Strumento-di-cattura.ico",
+   "OriginalName": "Comandi e app di sistema/Strumento di cattura.ico"
+  },
+  {
+   "File": "Comandi/Terminale.ico",
+   "OriginalName": "Comandi e app di sistema/Terminale.ico"
+  },
+  {
+   "File": "Comandi/Visualizzazione-attivita.ico",
+   "OriginalName": "Comandi e app di sistema/Visualizzazione attivit\u00e0.ico"
+  },
+  {
+   "File": "Comandi/Volume.ico",
+   "OriginalName": "Comandi e app di sistema/Volume.ico"
+  }
+ ]
+}

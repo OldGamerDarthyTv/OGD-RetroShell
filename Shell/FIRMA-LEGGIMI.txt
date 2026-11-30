@@ -1,0 +1,28 @@
+OGD RetroShell - firma della DLL (dalla 1.3.7)
+================================================
+
+Perche
+  Smart App Control (Impostazioni > Privacy e sicurezza > Sicurezza di Windows > Controllo app e browser)
+  blocca le DLL non firmate. Accetta solo firme RSA di un'autorita del Microsoft Trusted Root Program.
+  Un certificato creato da te (autofirmato) NON basta. In modalita "Valutazione" Windows puo passare
+  da solo a "Attivato" in qualsiasi momento: con la DLL firmata non serve spegnerlo.
+
+Certificato consigliato
+  Certum "Open Source Code Signing" (persona fisica, progetto open source: RetroShell e GPL-3.0).
+  Verifica con documento d'identita e indirizzo del progetto (sito o repository).
+  - versione con carta e lettore: la carta va inserita durante la build;
+  - versione cloud (SimplySign): l'app SimplySign Desktop deve essere collegata.
+  In entrambi i casi il certificato compare in certmgr.msc > Personale > Certificati.
+
+Come si usa
+  1. Collega carta o SimplySign.
+  2. Lancia Shell\BUILD-E-AGGIORNA.cmd: compila, firma (chiede il PIN), verifica la firma, aggiorna il pacchetto.
+     Se hai un solo certificato di firma valido viene scelto da solo.
+  3. Se ne hai piu di uno: copia signing.example.json in signing.json e scrivi l'impronta (Thumbprint)
+     del certificato da usare. "Required": true fa fallire la build se la firma non riesce.
+  Senza certificato la build continua e la DLL resta NON firmata (va bene solo con Smart App Control spento).
+
+Controllo
+  Proprieta del file Patch\Shell\dxgi.dll > Firme digitali, oppure nel launcher "Verifica":
+  check-shell.json riporta Signature (Signed, Signer, TrustedPublicCA).
+  Dopo l'installazione il launcher controlla se Windows ha bloccato la DLL; se si, la toglie da solo.

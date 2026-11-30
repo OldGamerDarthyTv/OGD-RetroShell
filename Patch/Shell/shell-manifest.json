@@ -1,0 +1,31 @@
+{
+  "Product": "OGD RetroShell Shell",
+  "Version": "1.1.0 PRE-ALPHA",
+  "License": "GPL-3.0-or-later",
+  "SourceFolder": "Shell",
+  "BuildUtc": "2026-11-21T00:40:29.6033424Z",
+  "DllSHA256": "EF1048BE473DE0A12F908F89278B014A7318A69723F44E5557151F91692A484C",
+  "ReferenceHostDxgiSHA256": "84BC502F36687BB6C4DD9763D109C6ED7339767ED50A8A70707761563DD3E816",
+  "ExpectedDxgiExports": [
+    "ApplyCompatResolutionQuirking",
+    "CompatString",
+    "CompatValue",
+    "CreateDXGIFactory",
+    "CreateDXGIFactory1",
+    "CreateDXGIFactory2",
+    "DXGID3D10CreateDevice",
+    "DXGID3D10CreateLayeredDevice",
+    "DXGID3D10GetLayeredDeviceSize",
+    "DXGID3D10RegisterLayers",
+    "DXGIDeclareAdapterRemovalSupport",
+    "DXGIDisableVBlankVirtualization",
+    "DXGIDumpJournal",
+    "DXGIGetDebugInterface1",
+    "DXGIReportAdapterConfiguration",
+    "PIXBeginCapture",
+    "PIXEndCapture",
+    "PIXGetCaptureState",
+    "SetAppCompatStringPointer",
+    "UpdateHMDEmulationStatus"
+  ]
+}

@@ -1,0 +1,47 @@
+OGD RetroShell - LEGGIMI PRIMA DI USARE IL PROGRAMMA
+#OGD Productions - Luigi Sestili Spurio (OldGamerDarthy)
+Versione della liberatoria: 1
+
+1. COS'E
+OGD RetroShell rende Windows 11 piatto, leggero e veloce come Windows 10 senza spostare menu, Start,
+barra delle applicazioni e opzioni. E una versione PRE-ALPHA: in sviluppo, provata solo in parte.
+
+2. COSA MODIFICA SUL PC
+Solo se lo scegli tu nella finestra principale, il programma puo:
+- cambiare impostazioni di Windows nel registro (aspetto, animazioni, trasparenze, menu, prestazioni);
+- installare temi e sfondi, cambiare icone del desktop, delle cartelle, delle unita e del Pannello di controllo;
+- azzerare le viste salvate delle cartelle e ricostruire la cache delle icone, riavviando Esplora risorse;
+- disinstallare la funzione Recall di Windows (reinstallabile);
+- solo con l'opzione apposita: installare una DLL nella cartella di Windows (C:\Windows\dxgi.dll).
+Prima di ogni modifica crea e verifica un punto di ripristino e salva lo stato originale.
+"Rimuovi tutto" riporta le impostazioni come erano.
+
+3. NESSUNA GARANZIA
+Il programma e fornito "COSI COM'E", SENZA GARANZIE di alcun tipo, esplicite o implicite, comprese quelle
+di funzionamento, di idoneita a uno scopo o di assenza di errori (licenza GPL-3.0, sezioni 15 e 16).
+Windows cambia con gli aggiornamenti: una funzione che oggi va puo smettere di funzionare.
+
+4. LIMITAZIONE DI RESPONSABILITA
+Usi il programma A TUO RISCHIO. Nei limiti consentiti dalla legge, l'autore (#OGD Productions) e chi ha
+collaborato al progetto NON sono responsabili di danni, perdita di dati, malfunzionamenti di Windows o di
+altri programmi, problemi con aggiornamenti, garanzie o assistenza di terzi, costi di riparazione o di
+recupero, derivanti dall'uso o dall'impossibilita di usare il programma.
+Prima di usarlo fai un backup dei tuoi dati importanti.
+
+5. COME TORNARE INDIETRO
+- Pulsante "Rimuovi tutto" nella finestra principale;
+- punto di ripristino creato dal programma (Pannello di controllo > Ripristino > Apri Ripristino configurazione di sistema);
+- se Esplora risorse non si avvia per la DLL: Ctrl+Maiusc+Esc > File > Esegui nuova attivita > "cmd"
+  come amministratore > del %WINDIR%\dxgi.dll (oppure dall'ambiente di ripristino: del C:\Windows\dxgi.dll).
+
+6. PRIVACY
+Il programma non invia dati in rete. I report restano sul tuo PC (cartella OGD-RetroShell-reports sul Desktop).
+
+7. MARCHI
+Windows, Windows 10 e Windows 11 sono marchi di Microsoft Corporation. OGD RetroShell e un progetto
+indipendente, non affiliato ne approvato da Microsoft.
+
+8. ACCETTAZIONE
+Premendo "Accetto" dichiari di aver letto e accettato queste condizioni. La scelta viene salvata su questo PC
+per il tuo utente (registro HKCU\Software\OGD\RetroShell\Disclaimer) e non verra richiesta di nuovo finche
+il testo non cambia. Se non accetti, il programma si chiude senza modificare nulla.
