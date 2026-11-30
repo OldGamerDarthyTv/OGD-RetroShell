@@ -1,5 +1,7 @@
 # OGD RetroShell
 
+[![Verifica OGD RetroShell](https://github.com/OldGamerDarthyTv/OGD-RetroShell/actions/workflows/verifica.yml/badge.svg)](https://github.com/OldGamerDarthyTv/OGD-RetroShell/actions/workflows/verifica.yml)
+
 **Windows 11 piatto, leggero e veloce come Windows 10 - senza spostare niente.**
 *Windows 11 flat, light and fast like Windows 10 - without moving anything.*
 
@@ -41,6 +43,10 @@ Requisiti: Visual Studio con "Sviluppo di applicazioni desktop C++" (CMake, Ninj
 | `Shell/` | sorgenti C++ del livello DLL (proxy `dxgi.dll`) |
 | `Tools/` | cartella condivisa con le macchine virtuali di prova |
 | `Docs/` | changelog di ogni versione |
+
+## Verifica automatica
+
+A ogni modifica un server Windows di GitHub controlla la sintassi di tutti gli script (PowerShell 5.1 e 7), compila la DLL con MSVC e prova davvero i moduli (Applica e Ripristina) controllando il registro. Dettagli in `Tools/CI`.
 
 ## Licenza
 
