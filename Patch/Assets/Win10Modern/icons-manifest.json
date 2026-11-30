@@ -1,5 +1,5 @@
 {
- "Name": "Icone stile Windows 10 modernizzato - generate con ChatGPT (OpenAI) per #OGD Productions; 7 rifatte piatte con marchio OGD il 30/11/2026",
+ "Name": "Icone stile Windows 10 modernizzato - set v2 di #OGD Productions (30/11/2026, generate con ChatGPT); 7 con il piccolo marchio OGD",
  "Sizes": [
   16,
   24,
@@ -49,12 +49,12 @@
   {
    "File": "Dispositivi/Questo-PC.ico",
    "OriginalName": "Desktop e dispositivi/Questo PC.ico",
-   "Note": "rifatta 30/11/2026: piatta, marchio OGD (sorgente in sorgenti-png)"
+   "Note": "marchio OGD: si installa solo con la spunta dedicata"
   },
   {
    "File": "Dispositivi/Rete.ico",
    "OriginalName": "Desktop e dispositivi/Rete.ico",
-   "Note": "rifatta 30/11/2026: piatta, marchio OGD (sorgente in sorgenti-png)"
+   "Note": "marchio OGD: si installa solo con la spunta dedicata"
   },
   {
    "File": "Dispositivi/Schermo.ico",
@@ -79,7 +79,7 @@
   {
    "File": "Cartelle/Applicazione.ico",
    "OriginalName": "Cartelle e file/Applicazione.ico",
-   "Note": "rifatta 30/11/2026: piatta, marchio OGD (sorgente in sorgenti-png)"
+   "Note": "marchio OGD: si installa solo con la spunta dedicata"
   },
   {
    "File": "Cartelle/Archivio-ZIP.ico",
@@ -100,7 +100,7 @@
   {
    "File": "Cartelle/Desktop.ico",
    "OriginalName": "Cartelle e file/Desktop.ico",
-   "Note": "rifatta 30/11/2026: piatta, marchio OGD (sorgente in sorgenti-png)"
+   "Note": "marchio OGD: si installa solo con la spunta dedicata"
   },
   {
    "File": "Cartelle/Documenti.ico",
@@ -129,7 +129,7 @@
   {
    "File": "Cartelle/OneDrive.ico",
    "OriginalName": "Cartelle e file/OneDrive.ico",
-   "Note": "rifatta 30/11/2026: piatta, marchio OGD (sorgente in sorgenti-png)"
+   "Note": "marchio OGD: si installa solo con la spunta dedicata"
   },
   {
    "File": "Cartelle/PDF.ico",
@@ -250,12 +250,12 @@
   {
    "File": "Comandi/Sicurezza-di-Windows.ico",
    "OriginalName": "Comandi e app di sistema/Sicurezza di Windows.ico",
-   "Note": "rifatta 30/11/2026: piatta, marchio OGD (sorgente in sorgenti-png)"
+   "Note": "marchio OGD: si installa solo con la spunta dedicata"
   },
   {
    "File": "Comandi/Start.ico",
    "OriginalName": "Comandi e app di sistema/Start.ico",
-   "Note": "rifatta 30/11/2026: piatta, marchio OGD (sorgente in sorgenti-png)"
+   "Note": "marchio OGD: si installa solo con la spunta dedicata"
   },
   {
    "File": "Comandi/Strumento-di-cattura.ico",
