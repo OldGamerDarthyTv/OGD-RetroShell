@@ -109,7 +109,9 @@ Check 'Icone: Shell Icons ripristinate' (-not (Reg $shellIcons '3'))
 # --- Icons 1.4.3.5: whole system + light style, then back -------------------------------------
 $homeKey = 'HKCU:\Software\Classes\CLSID\{f874310e-b6b7-47dc-bc84-b9e6b38f5903}\DefaultIcon'
 $sysPanel = 'HKCU:\Software\Classes\CLSID\{BB06C0E4-D293-4f75-8A90-CB05B6477EEE}\DefaultIcon'
-$txtProg = (Get-Item -LiteralPath 'Registry::HKEY_CLASSES_ROOT\.txt').GetValue('')
+# Same rule as the module: the user's choice first, then the system default.
+$txtProg = (Get-ItemProperty -LiteralPath 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\FileExts\.txt\UserChoice' -Name ProgId -ErrorAction SilentlyContinue).ProgId
+if (-not $txtProg) { $txtProg = (Get-Item -LiteralPath 'Registry::HKEY_CLASSES_ROOT\.txt').GetValue('') }
 $txtIcon = "HKCU:\Software\Classes\$txtProg\DefaultIcon"
 $txtBefore = Reg $txtIcon '(default)'
 $r = Run 'Win10Icons.ps1' @('-Action', 'Apply', '-Scope', 'User', '-SystemWide', '-Style', 'Light', '-ReportPath', (Rep 'icons-apply-all-light')); Code 'Icone Apply tutto il sistema, stile Light' $r
@@ -117,6 +119,7 @@ Check 'Icone: Home in versione light' ([string](Reg $homeKey '(default)') -like 
 Check 'Icone: Sistema (Pannello) applicata' ([string](Reg $sysPanel '(default)') -like '*Sistema.ico*') "($(Reg $sysPanel '(default)'))"
 Check 'Icone: Documenti resta moderna (nessuna versione light)' ([string](Reg $docs '(default)') -like '*\Icons\Documenti.ico*') "($(Reg $docs '(default)'))"
 Check "Icone: tipo file .txt ($txtProg)" ([string](Reg $txtIcon '(default)') -like '*File-di-testo.ico*') "($(Reg $txtIcon '(default)'))"
+if (-not ([string](Reg $txtIcon '(default)'))) { Get-ChildItem -LiteralPath $out -Filter 'Win10Icons*SystemWide*Light.log' | Get-Content | Select-String 'Tipo file' | Select-Object -First 12 | ForEach-Object { Write-Host $_ } }
 $r = Run 'Win10Icons.ps1' @('-Action', 'Apply', '-Scope', 'User', '-ReportPath', (Rep 'icons-apply-base-again')); Code 'Icone Apply senza tutto il sistema' $r
 Check 'Icone: Home ripristinata togliendo la spunta' (-not (Reg $homeKey '(default)')) "($(Reg $homeKey '(default)'))"
 Check 'Icone: .txt ripristinato togliendo la spunta' ((Reg $txtIcon '(default)') -eq $txtBefore) "($(Reg $txtIcon '(default)'))"

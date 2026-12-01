@@ -128,12 +128,15 @@ $extMachineItems = @(
 )
 # File types: extension -> icon. The icon goes on the ProgID that really opens the extension (the user's choice
 # first, then the system default), as a per-user override; programs and shortcuts (exe, lnk, url...) are never touched.
+# Order matters: when two extensions open with the same program, the first one decides its icon, so the most
+# typical associations (.txt, .pdf, .zip) come first.
 $fileTypes = [ordered]@{
+    'Cartelle\File-di-testo.ico' = '.txt'
+    'Cartelle\PDF.ico' = '.pdf'
+    'Cartelle\Archivio-ZIP.ico' = '.zip'
     'Tipi-di-file\Documento.ico' = '.doc .docx .odt .rtf'
     'Tipi-di-file\Foglio-di-calcolo.ico' = '.xls .xlsx .ods .csv'
     'Tipi-di-file\Presentazione.ico' = '.ppt .pptx .odp'
-    'Cartelle\PDF.ico' = '.pdf'
-    'Cartelle\File-di-testo.ico' = '.txt'
     'Tipi-di-file\Log.ico' = '.log'
     'Tipi-di-file\Configurazione.ico' = '.ini .cfg .conf .json .xml .yaml .yml .toml'
     'Tipi-di-file\Codice.ico' = '.c .cpp .h .hpp .cs .py .js .ts .java .html .htm .css'
@@ -146,7 +149,6 @@ $fileTypes = [ordered]@{
     'Tipi-di-file\Immagine.ico' = '.png .jpg .jpeg .bmp .gif .webp .tif .tiff .ico'
     'Tipi-di-file\File-audio.ico' = '.mp3 .wav .flac .ogg .m4a .aac .wma .opus'
     'Tipi-di-file\File-video.ico' = '.mp4 .mkv .avi .mov .wmv .webm .m4v'
-    'Cartelle\Archivio-ZIP.ico' = '.zip'
     'Tipi-di-file\Archivio.ico' = '.7z .rar .tar .gz .tgz .bz2 .xz .cab'
 }
 $neverTouch = @('exefile', 'lnkfile', 'piffile', 'comfile', 'scrfile', 'InternetShortcut', 'Folder', 'Directory', 'Drive', '*')
