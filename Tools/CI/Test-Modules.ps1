@@ -119,7 +119,11 @@ Check 'Icone: Home in versione light' ([string](Reg $homeKey '(default)') -like 
 Check 'Icone: Sistema (Pannello) applicata' ([string](Reg $sysPanel '(default)') -like '*Sistema.ico*') "($(Reg $sysPanel '(default)'))"
 Check 'Icone: Documenti resta moderna (nessuna versione light)' ([string](Reg $docs '(default)') -like '*\Icons\Documenti.ico*') "($(Reg $docs '(default)'))"
 Check "Icone: tipo file .txt ($txtProg)" ([string](Reg $txtIcon '(default)') -like '*File-di-testo.ico*') "($(Reg $txtIcon '(default)'))"
-if (-not ([string](Reg $txtIcon '(default)'))) { Get-ChildItem -LiteralPath $out -Filter 'Win10Icons*SystemWide*Light.log' | Get-Content | Select-String 'Tipo file' | Select-Object -First 12 | ForEach-Object { Write-Host $_ } }
+if (-not ([string](Reg $txtIcon '(default)'))) {
+    Write-Host "Diagnosi .txt: ProgId test = $txtProg"
+    Get-ChildItem -LiteralPath $out -Filter 'Win10Icons*SystemWide*Light*.log' | ForEach-Object { Write-Host "log: $($_.Name)"; Get-Content $_.FullName | Where-Object { $_ -match 'Tipo|txt|stile|ERR' } | Select-Object -First 25 | ForEach-Object { Write-Host "  $_" } }
+    Get-ChildItem -LiteralPath $out -Filter 'Win10Icons*SystemWide*Light*.err' | Get-Content | Select-Object -First 10 | ForEach-Object { Write-Host "  err: $_" }
+}
 $r = Run 'Win10Icons.ps1' @('-Action', 'Apply', '-Scope', 'User', '-ReportPath', (Rep 'icons-apply-base-again')); Code 'Icone Apply senza tutto il sistema' $r
 Check 'Icone: Home ripristinata togliendo la spunta' (-not (Reg $homeKey '(default)')) "($(Reg $homeKey '(default)'))"
 Check 'Icone: .txt ripristinato togliendo la spunta' ((Reg $txtIcon '(default)') -eq $txtBefore) "($(Reg $txtIcon '(default)'))"
