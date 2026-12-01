@@ -145,6 +145,13 @@ if (-not ([string](Reg $txtIcon '(default)'))) {
     Start-Sleep -Seconds 5
     Write-Host "Esperimento: padre dopo 5 s = $(Reg 'HKCU:\Software\Classes\inifile\DefaultIcon' '(default)')"
     Remove-Item -LiteralPath 'HKCU:\Software\Classes\inifile' -Recurse -Force -ErrorAction SilentlyContinue
+    $multi = "foreach (`$k in 'txtfile','batfile','regfile','dllfile','Msi.Package','inifile') { `$p = 'HKCU:\Software\Classes\' + `$k + '\DefaultIcon'; New-Item -Path `$p -Force | Out-Null; Set-Item -LiteralPath `$p -Value ('C:\z-' + `$k + '.ico,0') }; 'scritte'"
+    & $ps -NoProfile -Command $multi | ForEach-Object { Write-Host "Esperimento multiplo: $_" }
+    foreach ($t in 1..8) { Write-Host ("Esperimento multiplo t+{0}ms: txtfile={1} batfile={2} dllfile={3}" -f ($t * 300), (Reg 'HKCU:\Software\Classes\txtfile\DefaultIcon' '(default)'), (Reg 'HKCU:\Software\Classes\batfile\DefaultIcon' '(default)'), (Reg 'HKCU:\Software\Classes\dllfile\DefaultIcon' '(default)')); Start-Sleep -Milliseconds 300 }
+    foreach ($k in 'txtfile','batfile','regfile','dllfile','Msi.Package','inifile') { Remove-Item -LiteralPath ('HKCU:\Software\Classes\' + $k) -Recurse -Force -ErrorAction SilentlyContinue }
+    $r3 = Run 'Win10Icons.ps1' @('-Action', 'Apply', '-Scope', 'User', '-SystemWide', '-ReportPath', (Rep 'icons-apply-exp'))
+    foreach ($t in 1..5) { Write-Host ("Esperimento modulo t+{0}ms: txtfile={1} ps1={2}" -f ($t * 300), (Reg 'HKCU:\Software\Classes\txtfile\DefaultIcon' '(default)'), (Reg 'HKCU:\Software\Classes\Microsoft.PowerShellScript.1\DefaultIcon' '(default)')); Start-Sleep -Milliseconds 300 }
+    Write-Host ("Esperimento: HKCU Classes chiavi = " + ((Get-ChildItem 'HKCU:\Software\Classes' | Select-Object -ExpandProperty PSChildName) -join ', '))
     $ok2 = Join-Path $env:LOCALAPPDATA 'OGD\RetroShell\Icons\original-state.json'
     if (Test-Path $ok2) { Write-Host ("backup: " + ((Get-Content $ok2 -Raw) -split 'txtfile').Count) }
     Remove-Item -LiteralPath 'HKCU:\Software\Classes\txtfile' -Recurse -Force -ErrorAction SilentlyContinue
