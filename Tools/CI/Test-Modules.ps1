@@ -129,6 +129,15 @@ if (-not ([string](Reg $txtIcon '(default)'))) {
     Write-Host "Esperimento: dopo ie4uinit -show = $(Reg $exp '(default)')"
     Start-Sleep -Seconds 3
     Write-Host "Esperimento: dopo 3 s = $(Reg $exp '(default)')"
+    Add-Type -Namespace CiExp -Name Sh -MemberDefinition '[DllImport("shell32.dll")] public static extern void SHChangeNotify(int e, uint f, System.IntPtr a, System.IntPtr b);'
+    [CiExp.Sh]::SHChangeNotify(0x08000000, 0, [IntPtr]::Zero, [IntPtr]::Zero)
+    Write-Host "Esperimento: subito dopo SHChangeNotify = $(Reg $exp '(default)')"
+    Start-Sleep -Seconds 5
+    Write-Host "Esperimento: 5 s dopo SHChangeNotify = $(Reg $exp '(default)')"
+    $r2 = Run 'Win10Icons.ps1' @('-Action', 'Inspect', '-ReportPath', (Rep 'icons-inspect-exp'))
+    Write-Host "Esperimento: dopo un Inspect del modulo = $(Reg $exp '(default)')"
+    $ok2 = Join-Path $env:LOCALAPPDATA 'OGD\RetroShell\Icons\original-state.json'
+    if (Test-Path $ok2) { Write-Host ("backup: " + ((Get-Content $ok2 -Raw) -split 'txtfile').Count) }
     Remove-Item -LiteralPath 'HKCU:\Software\Classes\txtfile' -Recurse -Force -ErrorAction SilentlyContinue
     Get-ChildItem -LiteralPath $out -Filter 'Win10Icons*SystemWide*Light*.log' | ForEach-Object { Write-Host "log: $($_.Name)"; Get-Content $_.FullName | Where-Object { $_ -match 'Tipo|txt|stile|ERR' } | Select-Object -First 25 | ForEach-Object { Write-Host "  $_" } }
     Get-ChildItem -LiteralPath $out -Filter 'Win10Icons*SystemWide*Light*.err' | Get-Content | Select-Object -First 10 | ForEach-Object { Write-Host "  err: $_" }
