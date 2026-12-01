@@ -121,6 +121,7 @@ Check 'Icone: Documenti resta moderna (nessuna versione light)' ([string](Reg $d
 Check "Icone: tipo file .txt ($txtProg)" ([string](Reg $txtIcon '(default)') -like '*File-di-testo.ico*') "($(Reg $txtIcon '(default)'))"
 if (-not ([string](Reg $txtIcon '(default)'))) {
     Write-Host "Diagnosi .txt: ProgId test = $txtProg"
+    foreach ($k in 'txtfile', 'inifile', 'batfile') { Write-Host "reg $k :"; & reg.exe query "HKCU\Software\Classes\$k" /s 2>&1 | ForEach-Object { Write-Host "  $_" } }
     Get-ChildItem -LiteralPath $out -Filter 'Win10Icons*SystemWide*Light*.log' | ForEach-Object { Write-Host "log: $($_.Name)"; Get-Content $_.FullName | Where-Object { $_ -match 'Tipo|txt|stile|ERR' } | Select-Object -First 25 | ForEach-Object { Write-Host "  $_" } }
     Get-ChildItem -LiteralPath $out -Filter 'Win10Icons*SystemWide*Light*.err' | Get-Content | Select-Object -First 10 | ForEach-Object { Write-Host "  err: $_" }
 }

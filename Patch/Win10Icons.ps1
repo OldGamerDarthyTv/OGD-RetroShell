@@ -138,8 +138,9 @@ $fileTypes = [ordered]@{
     'Tipi-di-file\Foglio-di-calcolo.ico' = '.xls .xlsx .ods .csv'
     'Tipi-di-file\Presentazione.ico' = '.ppt .pptx .odp'
     'Tipi-di-file\Log.ico' = '.log'
-    'Tipi-di-file\Configurazione.ico' = '.ini .cfg .conf .json .xml .yaml .yml .toml'
-    'Tipi-di-file\Codice.ico' = '.c .cpp .h .hpp .cs .py .js .ts .java .html .htm .css'
+    # .xml/.html usually open in the browser and .ts is also MPEG-TS video: left alone on purpose.
+    'Tipi-di-file\Configurazione.ico' = '.ini .cfg .conf .json .yaml .yml .toml'
+    'Tipi-di-file\Codice.ico' = '.c .cpp .h .hpp .cs .py .js .java .css'
     'Tipi-di-file\Script.ico' = '.bat .cmd .ps1 .psm1 .vbs .sh'
     'Tipi-di-file\File-di-registro.ico' = '.reg'
     'Tipi-di-file\File-di-sistema.ico' = '.sys .dll .drv .ocx'
