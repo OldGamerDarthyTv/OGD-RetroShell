@@ -289,7 +289,13 @@ function Apply-Items($items, $dir, $stateFile) {
         $r = Resolve-Icon $i.Icon $dir
         if (-not (Test-Path -LiteralPath $r.Src)) { V ("saltato {0}: icona {1} non presente in questo pacchetto" -f $i.Why, $i.Icon); continue }
         $icon = $r.Dest + ',0'
-        try { $before = (Get-RegValue $i.Path $i.Name).Value; Set-RegString $i.Path $i.Name $icon; V ("{0}: {1} -> {2}" -f $i.Why, $(if ($before) { $before } else { '(predefinita)' }), $icon); $script:applied += $i.Why }
+        try {
+            $before = (Get-RegValue $i.Path $i.Name).Value; Set-RegString $i.Path $i.Name $icon
+            # 1.4.3.5: read back, so the log never claims a value Windows did not keep.
+            $now = (Get-RegValue $i.Path $i.Name).Value
+            if ([string]$now -ne $icon) { throw ("Windows non ha mantenuto il valore (letto: {0})" -f $(if ($now) { $now } else { 'niente' })) }
+            V ("{0}: {1} -> {2}" -f $i.Why, $(if ($before) { $before } else { '(predefinita)' }), $icon); $script:applied += $i.Why
+        }
         catch { $script:itemErrors += "$($i.Why): $($_.Exception.Message)"; V ("NON applicato {0}: {1}" -f $i.Why, $_.Exception.Message) }
     }
 }

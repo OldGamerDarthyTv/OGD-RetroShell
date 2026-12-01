@@ -136,6 +136,12 @@ if (-not ([string](Reg $txtIcon '(default)'))) {
     Write-Host "Esperimento: 5 s dopo SHChangeNotify = $(Reg $exp '(default)')"
     $r2 = Run 'Win10Icons.ps1' @('-Action', 'Inspect', '-ReportPath', (Rep 'icons-inspect-exp'))
     Write-Host "Esperimento: dopo un Inspect del modulo = $(Reg $exp '(default)')"
+    $child = "New-Item -Path 'HKCU:\Software\Classes\inifile\DefaultIcon' -Force | Out-Null; Set-Item -LiteralPath 'HKCU:\Software\Classes\inifile\DefaultIcon' -Value 'C:\y.ico,0'; Write-Output ('figlio legge: ' + (Get-Item 'HKCU:\Software\Classes\inifile\DefaultIcon').GetValue(''))"
+    & $ps -NoProfile -Command $child | ForEach-Object { Write-Host "Esperimento: $_" }
+    Write-Host "Esperimento: padre legge inifile = $(Reg 'HKCU:\Software\Classes\inifile\DefaultIcon' '(default)')"
+    Start-Sleep -Seconds 5
+    Write-Host "Esperimento: padre dopo 5 s = $(Reg 'HKCU:\Software\Classes\inifile\DefaultIcon' '(default)')"
+    Remove-Item -LiteralPath 'HKCU:\Software\Classes\inifile' -Recurse -Force -ErrorAction SilentlyContinue
     $ok2 = Join-Path $env:LOCALAPPDATA 'OGD\RetroShell\Icons\original-state.json'
     if (Test-Path $ok2) { Write-Host ("backup: " + ((Get-Content $ok2 -Raw) -split 'txtfile').Count) }
     Remove-Item -LiteralPath 'HKCU:\Software\Classes\txtfile' -Recurse -Force -ErrorAction SilentlyContinue
