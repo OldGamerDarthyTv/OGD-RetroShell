@@ -139,7 +139,7 @@ if (-not ([string](Reg $txtIcon '(default)'))) {
     $ok2 = Join-Path $env:LOCALAPPDATA 'OGD\RetroShell\Icons\original-state.json'
     if (Test-Path $ok2) { Write-Host ("backup: " + ((Get-Content $ok2 -Raw) -split 'txtfile').Count) }
     Remove-Item -LiteralPath 'HKCU:\Software\Classes\txtfile' -Recurse -Force -ErrorAction SilentlyContinue
-    Get-ChildItem -LiteralPath $out -Filter 'Win10Icons*SystemWide*Light*.log' | ForEach-Object { Write-Host "log: $($_.Name)"; Get-Content $_.FullName | Where-Object { $_ -match 'Tipo|txt|stile|ERR' } | Select-Object -First 25 | ForEach-Object { Write-Host "  $_" } }
+    Get-ChildItem -LiteralPath $out -Filter 'Win10Icons*SystemWide*Light*.log' | ForEach-Object { Write-Host "log: $($_.Name)"; Get-Content $_.FullName | Where-Object { $_ -match 'txtfile|ripristin|stile|ERR|salvato|NON' } | Select-Object -First 40 | ForEach-Object { Write-Host "  $_" } }
     Get-ChildItem -LiteralPath $out -Filter 'Win10Icons*SystemWide*Light*.err' | Get-Content | Select-Object -First 10 | ForEach-Object { Write-Host "  err: $_" }
 }
 $r = Run 'Win10Icons.ps1' @('-Action', 'Apply', '-Scope', 'User', '-ReportPath', (Rep 'icons-apply-base-again')); Code 'Icone Apply senza tutto il sistema' $r
