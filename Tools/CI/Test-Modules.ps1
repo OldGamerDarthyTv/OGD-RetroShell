@@ -121,6 +121,9 @@ Check 'Icone: Documenti resta moderna (nessuna versione light)' ([string](Reg $d
 Check "Icone: tipo file .txt ($txtProg)" ([string](Reg $txtIcon '(default)') -like '*File-di-testo.ico*') "($(Reg $txtIcon '(default)'))"
 if (-not ([string](Reg $txtIcon '(default)'))) {
     Write-Host "Diagnosi .txt: ProgId test = $txtProg"
+    try { Get-MpThreatDetection -ErrorAction Stop | Select-Object -Last 5 | ForEach-Object { Write-Host ("Defender rilevamento: {0} {1} azione {2} risorse {3}" -f $_.InitialDetectionTime, $_.ThreatID, $_.ActionSuccess, (($_.Resources | Select-Object -First 4) -join ' ; ')) } } catch { Write-Host "Defender: $($_.Exception.Message)" }
+    try { Get-MpThreat -ErrorAction Stop | Select-Object -Last 5 | ForEach-Object { Write-Host ("Defender minaccia: {0} ({1})" -f $_.ThreatName, $_.ThreatID) } } catch { Write-Host "Defender: $($_.Exception.Message)" }
+    try { Get-WinEvent -LogName 'Microsoft-Windows-Windows Defender/Operational' -MaxEvents 15 -ErrorAction Stop | Where-Object { $_.TimeCreated -gt (Get-Date).AddMinutes(-10) } | ForEach-Object { Write-Host ("Defender evento {0}: {1}" -f $_.Id, (($_.Message -split "`n" | Select-Object -First 6) -join ' | ')) } } catch { Write-Host "Defender log: $($_.Exception.Message)" }
     foreach ($k in 'txtfile', 'inifile', 'batfile') { Write-Host "reg $k :"; cmd.exe /c "reg query HKCU\Software\Classes\$k /s 2>&1" | ForEach-Object { Write-Host "  $_" } }
     $exp = 'HKCU:\Software\Classes\txtfile\DefaultIcon'
     New-Item -Path $exp -Force | Out-Null; Set-Item -LiteralPath $exp -Value 'C:\x.ico,0'
