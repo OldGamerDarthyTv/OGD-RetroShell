@@ -9,7 +9,9 @@ Base: 1.4.2 PRE-ALPHA. Richieste dell'utente: togliere il piu possibile il 3D, d
   - **Pannello di controllo**: Accessibilita, Area geografica, Caratteri, Cronologia file, Data e ora, Gestione credenziali, Gestione dispositivi, Opzioni Internet, Programmi predefiniti, Ripristino, Sistema, Strumenti di Windows, Personalizzazione.
   - **Esplora file**: Home, Galleria, Raccolte, Accesso rapido, Recenti.
   - **Parte amministratore**: disco di sistema, unita di rete (collegata e scollegata), file senza programma, freccia dei collegamenti, programma senza icona (solo con la spunta del marchio OGD).
+  - Lasciati apposta come sono: `.xml` e `.html` (di solito si aprono col browser, che ha la sua icona) e `.ts` (e anche il formato video MPEG-TS).
   - Togliendo la spunta e riapplicando, i posti cambiati prima tornano all'icona di Windows.
+  - Ogni valore scritto viene riletto subito e ricontrollato alla fine: se Windows non ne mantiene qualcuno, il log lo dice ("NON mantenuto da Windows") e il report lo elenca in `NotKept`.
 - Sempre: la **cartella aperta** del riquadro di spostamento usa ora la sua icona dedicata.
 - **Stile icone Moderne / Light**: con Light si usano le icone piatte dove esiste la versione light (per ora le 38 del set v3, in `Assets\Win10Light`); le altre restano moderne. Cambiando stile si riscrive tutto.
 - **Logo dello Start**: non applicabile da registro (lo Start e disegnato in XAML): resta per un futuro progetto della DLL.
@@ -29,8 +31,10 @@ Base: 1.4.2 PRE-ALPHA. Richieste dell'utente: togliere il piu possibile il 3D, d
 - **Rimuovi tutto** li rimette solo se c'erano prima: Recall con DISM, Widget dal Microsoft Store con winget (se winget non riesce si apre la pagina dello Store da cui premere Installa).
 
 ## Verifica automatica
-- Nuove prove: icone tutto il sistema + Light e ritorno, parte amministratore estesa, modulo Widget/Recall, vista compatta, opzioni nuove nel launcher.
+- Nuove prove: icone tutto il sistema + Light e ritorno, parte amministratore estesa, modulo Widget/Recall, vista compatta, opzioni nuove nel launcher. 114 prove, 0 errori.
+- Le prove hanno trovato un errore prima del rilascio: le icone dei tipi di file finivano sotto `Classes\CLSID\<ProgID>` (dove Windows non le legge) invece che sotto `Classes\<ProgID>`. Corretto e coperto da una prova dedicata.
+- Tolto `ie4uinit.exe -show` dal modulo icone: la cache la ricostruisce gia il riavvio pulito di Esplora risorse.
 
 ## Da sapere
-- La DLL non cambia: resta la 1.4.2 (`Shell\BUILD-E-AGGIORNA.cmd` se non e ancora compilata).
+- La DLL non cambia. Nel pacchetto c'e la DLL 1.4.1 compilata da te (funziona). Per i potenziamenti della 1.4.2 (finestre istantanee, barra del titolo d'accento, piatto ovunque) va compilata con `Shell\BUILD-E-AGGIORNA.cmd`.
 - Alcune icone (tipi di file, Pannello) si vedono dopo il riavvio pulito di Esplora risorse che il launcher fa da solo; con le miniature attive, immagini e video mostrano l'anteprima e non l'icona.
