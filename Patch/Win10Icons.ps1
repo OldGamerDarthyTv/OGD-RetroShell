@@ -325,8 +325,8 @@ function Rollback-Items($stateFile) {
 }
 function Refresh-Icons {
     [OGDIcons.Shell]::SHChangeNotify(0x08000000, 0, [IntPtr]::Zero, [IntPtr]::Zero)   # SHCNE_ASSOCCHANGED
-    $ie4 = Join-Path $env:WINDIR 'System32\ie4uinit.exe'
-    if (Test-Path -LiteralPath $ie4) { Start-Process -FilePath $ie4 -ArgumentList '-show' -WindowStyle Hidden -Wait -ErrorAction SilentlyContinue }
+    # 1.4.3.5: ie4uinit.exe -show removed - in the verification runs Windows dropped the per-user file type
+    # icons right after it; the icon cache is rebuilt by the clean File Explorer restart (Explorer-Restart.ps1).
     V 'cache delle icone notificata; la ricostruzione completa avviene al riavvio pulito di Esplora risorse'
 }
 function Test-Admin { ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator) }
