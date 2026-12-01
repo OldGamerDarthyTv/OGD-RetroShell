@@ -43,6 +43,7 @@ $ogdBranded = @('Cartelle\Applicazione.ico', 'Cartelle\Desktop.ico', 'Cartelle\O
     'Comandi\Sicurezza-di-Windows.ico', 'Dispositivi\Questo-PC.ico', 'Dispositivi\Rete.ico')
 $script:machineExit = 0
 $script:applied = @()
+$script:written = @()
 
 function V([string]$m) {
     $line = $(if ($Elevated) { '[Icone/admin] ' } else { '[Icone] ' }) + $m
@@ -295,6 +296,7 @@ function Apply-Items($items, $dir, $stateFile) {
             $now = (Get-RegValue $i.Path $i.Name).Value
             if ([string]$now -ne $icon) { throw ("Windows non ha mantenuto il valore (letto: {0})" -f $(if ($now) { $now } else { 'niente' })) }
             V ("{0}: {1} -> {2}" -f $i.Why, $(if ($before) { $before } else { '(predefinita)' }), $icon); $script:applied += $i.Why
+            $script:written += @{ Path = $i.Path; Name = $i.Name; Value = $icon; Why = $i.Why }
         }
         catch { $script:itemErrors += "$($i.Why): $($_.Exception.Message)"; V ("NON applicato {0}: {1}" -f $i.Why, $_.Exception.Message) }
     }
@@ -355,7 +357,14 @@ try {
         'Apply' {
             if ($doUser) { Apply-Items @($userItems + $extUserItems + @(Get-FileTypeItems)) $userDir $userState }
             if ($doMachine) { if (-not (Invoke-ElevatedMachine 'Apply')) { Apply-Items @($machineItems + $extMachineItems) $machineDir $machineState } }
-            if (-not $Elevated) { Refresh-Icons }
+            if (-not $Elevated) {
+                Refresh-Icons
+                # 1.4.3.5: final check after the refresh - list anything Windows did not keep.
+                Start-Sleep -Seconds 2
+                $lost = @($script:written | Where-Object { [string](Get-RegValue $_.Path $_.Name).Value -ne $_.Value })
+                if ($lost.Count) { foreach ($l in $lost) { V ("NON mantenuto da Windows dopo l'aggiornamento: {0} ({1})" -f $l.Why, $l.Path) }; $report.NotKept = @($lost | ForEach-Object { $_.Why }) }
+                else { V ("controllo finale: {0} valori scritti, tutti ancora presenti" -f $script:written.Count) }
+            }
         }
         'Rollback' {
             if ($doUser) { Rollback-Items $userState }
