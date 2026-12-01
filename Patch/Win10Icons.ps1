@@ -167,7 +167,7 @@ function Get-FileTypeItems {
             $prog = Get-ProgId $ext
             if (-not $prog -or $seen.ContainsKey($prog.ToLowerInvariant())) { continue }
             $seen[$prog.ToLowerInvariant()] = $true
-            @{ Path = "$cls\$prog\DefaultIcon"; Name = '(default)'; Icon = $icon; Why = "Tipo file $ext ($prog)"; Ext = $true }
+            @{ Path = "HKCU:\Software\Classes\$prog\DefaultIcon"; Name = '(default)'; Icon = $icon; Why = "Tipo file $ext ($prog)"; Ext = $true }
         }
     }
 }
@@ -325,8 +325,8 @@ function Rollback-Items($stateFile) {
 }
 function Refresh-Icons {
     [OGDIcons.Shell]::SHChangeNotify(0x08000000, 0, [IntPtr]::Zero, [IntPtr]::Zero)   # SHCNE_ASSOCCHANGED
-    # 1.4.3.5: ie4uinit.exe -show removed - in the verification runs Windows dropped the per-user file type
-    # icons right after it; the icon cache is rebuilt by the clean File Explorer restart (Explorer-Restart.ps1).
+    # 1.4.3.5: no ie4uinit.exe here any more - the icon cache is rebuilt by the clean File Explorer restart
+    # (Explorer-Restart.ps1 -RebuildIconCache) that the launcher runs right after.
     V 'cache delle icone notificata; la ricostruzione completa avviene al riavvio pulito di Esplora risorse'
 }
 function Test-Admin { ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator) }
@@ -360,7 +360,7 @@ try {
             if (-not $Elevated) {
                 Refresh-Icons
                 # 1.4.3.5: final check after the refresh - list anything Windows did not keep.
-                Start-Sleep -Seconds 8
+                Start-Sleep -Seconds 2
                 $lost = @($script:written | Where-Object { [string](Get-RegValue $_.Path $_.Name).Value -ne $_.Value })
                 if ($lost.Count) { foreach ($l in $lost) { V ("NON mantenuto da Windows dopo l'aggiornamento: {0} ({1})" -f $l.Why, $l.Path) }; $report.NotKept = @($lost | ForEach-Object { $_.Why }) }
                 else { V ("controllo finale: {0} valori scritti, tutti ancora presenti" -f $script:written.Count) }

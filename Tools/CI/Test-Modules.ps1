@@ -119,45 +119,7 @@ Check 'Icone: Home in versione light' ([string](Reg $homeKey '(default)') -like 
 Check 'Icone: Sistema (Pannello) applicata' ([string](Reg $sysPanel '(default)') -like '*Sistema.ico*') "($(Reg $sysPanel '(default)'))"
 Check 'Icone: Documenti resta moderna (nessuna versione light)' ([string](Reg $docs '(default)') -like '*\Icons\Documenti.ico*') "($(Reg $docs '(default)'))"
 Check "Icone: tipo file .txt ($txtProg)" ([string](Reg $txtIcon '(default)') -like '*File-di-testo.ico*') "($(Reg $txtIcon '(default)'))"
-if (-not ([string](Reg $txtIcon '(default)'))) {
-    Write-Host "Diagnosi .txt: ProgId test = $txtProg"
-    try { Get-MpThreatDetection -ErrorAction Stop | Select-Object -Last 5 | ForEach-Object { Write-Host ("Defender rilevamento: {0} {1} azione {2} risorse {3}" -f $_.InitialDetectionTime, $_.ThreatID, $_.ActionSuccess, (($_.Resources | Select-Object -First 4) -join ' ; ')) } } catch { Write-Host "Defender: $($_.Exception.Message)" }
-    try { Get-MpThreat -ErrorAction Stop | Select-Object -Last 5 | ForEach-Object { Write-Host ("Defender minaccia: {0} ({1})" -f $_.ThreatName, $_.ThreatID) } } catch { Write-Host "Defender: $($_.Exception.Message)" }
-    try { Get-WinEvent -LogName 'Microsoft-Windows-Windows Defender/Operational' -MaxEvents 15 -ErrorAction Stop | Where-Object { $_.TimeCreated -gt (Get-Date).AddMinutes(-10) } | ForEach-Object { Write-Host ("Defender evento {0}: {1}" -f $_.Id, (($_.Message -split "`n" | Select-Object -First 6) -join ' | ')) } } catch { Write-Host "Defender log: $($_.Exception.Message)" }
-    foreach ($k in 'txtfile', 'inifile', 'batfile') { Write-Host "reg $k :"; cmd.exe /c "reg query HKCU\Software\Classes\$k /s 2>&1" | ForEach-Object { Write-Host "  $_" } }
-    $exp = 'HKCU:\Software\Classes\txtfile\DefaultIcon'
-    New-Item -Path $exp -Force | Out-Null; Set-Item -LiteralPath $exp -Value 'C:\x.ico,0'
-    Write-Host "Esperimento: dopo la scrittura = $(Reg $exp '(default)')"
-    Start-Process -FilePath (Join-Path $env:WINDIR 'System32\ie4uinit.exe') -ArgumentList '-show' -Wait -WindowStyle Hidden
-    Write-Host "Esperimento: dopo ie4uinit -show = $(Reg $exp '(default)')"
-    Start-Sleep -Seconds 3
-    Write-Host "Esperimento: dopo 3 s = $(Reg $exp '(default)')"
-    Add-Type -Namespace CiExp -Name Sh -MemberDefinition '[DllImport("shell32.dll")] public static extern void SHChangeNotify(int e, uint f, System.IntPtr a, System.IntPtr b);'
-    [CiExp.Sh]::SHChangeNotify(0x08000000, 0, [IntPtr]::Zero, [IntPtr]::Zero)
-    Write-Host "Esperimento: subito dopo SHChangeNotify = $(Reg $exp '(default)')"
-    Start-Sleep -Seconds 5
-    Write-Host "Esperimento: 5 s dopo SHChangeNotify = $(Reg $exp '(default)')"
-    $r2 = Run 'Win10Icons.ps1' @('-Action', 'Inspect', '-ReportPath', (Rep 'icons-inspect-exp'))
-    Write-Host "Esperimento: dopo un Inspect del modulo = $(Reg $exp '(default)')"
-    $child = "New-Item -Path 'HKCU:\Software\Classes\inifile\DefaultIcon' -Force | Out-Null; Set-Item -LiteralPath 'HKCU:\Software\Classes\inifile\DefaultIcon' -Value 'C:\y.ico,0'; Write-Output ('figlio legge: ' + (Get-Item 'HKCU:\Software\Classes\inifile\DefaultIcon').GetValue(''))"
-    & $ps -NoProfile -Command $child | ForEach-Object { Write-Host "Esperimento: $_" }
-    Write-Host "Esperimento: padre legge inifile = $(Reg 'HKCU:\Software\Classes\inifile\DefaultIcon' '(default)')"
-    Start-Sleep -Seconds 5
-    Write-Host "Esperimento: padre dopo 5 s = $(Reg 'HKCU:\Software\Classes\inifile\DefaultIcon' '(default)')"
-    Remove-Item -LiteralPath 'HKCU:\Software\Classes\inifile' -Recurse -Force -ErrorAction SilentlyContinue
-    $multi = "foreach (`$k in 'txtfile','batfile','regfile','dllfile','Msi.Package','inifile') { `$p = 'HKCU:\Software\Classes\' + `$k + '\DefaultIcon'; New-Item -Path `$p -Force | Out-Null; Set-Item -LiteralPath `$p -Value ('C:\z-' + `$k + '.ico,0') }; 'scritte'"
-    & $ps -NoProfile -Command $multi | ForEach-Object { Write-Host "Esperimento multiplo: $_" }
-    foreach ($t in 1..8) { Write-Host ("Esperimento multiplo t+{0}ms: txtfile={1} batfile={2} dllfile={3}" -f ($t * 300), (Reg 'HKCU:\Software\Classes\txtfile\DefaultIcon' '(default)'), (Reg 'HKCU:\Software\Classes\batfile\DefaultIcon' '(default)'), (Reg 'HKCU:\Software\Classes\dllfile\DefaultIcon' '(default)')); Start-Sleep -Milliseconds 300 }
-    foreach ($k in 'txtfile','batfile','regfile','dllfile','Msi.Package','inifile') { Remove-Item -LiteralPath ('HKCU:\Software\Classes\' + $k) -Recurse -Force -ErrorAction SilentlyContinue }
-    $r3 = Run 'Win10Icons.ps1' @('-Action', 'Apply', '-Scope', 'User', '-SystemWide', '-ReportPath', (Rep 'icons-apply-exp'))
-    foreach ($t in 1..5) { Write-Host ("Esperimento modulo t+{0}ms: txtfile={1} ps1={2}" -f ($t * 300), (Reg 'HKCU:\Software\Classes\txtfile\DefaultIcon' '(default)'), (Reg 'HKCU:\Software\Classes\Microsoft.PowerShellScript.1\DefaultIcon' '(default)')); Start-Sleep -Milliseconds 300 }
-    Write-Host ("Esperimento: HKCU Classes chiavi = " + ((Get-ChildItem 'HKCU:\Software\Classes' | Select-Object -ExpandProperty PSChildName) -join ', '))
-    $ok2 = Join-Path $env:LOCALAPPDATA 'OGD\RetroShell\Icons\original-state.json'
-    if (Test-Path $ok2) { Write-Host ("backup: " + ((Get-Content $ok2 -Raw) -split 'txtfile').Count) }
-    Remove-Item -LiteralPath 'HKCU:\Software\Classes\txtfile' -Recurse -Force -ErrorAction SilentlyContinue
-    Get-ChildItem -LiteralPath $out -Filter 'Win10Icons*SystemWide*Light*.log' | ForEach-Object { Write-Host "log: $($_.Name)"; Get-Content $_.FullName | Where-Object { $_ -match 'txtfile|stile|ERR|NON|controllo finale' } | Select-Object -First 40 | ForEach-Object { Write-Host "  $_" } }
-    Get-ChildItem -LiteralPath $out -Filter 'Win10Icons*SystemWide*Light*.err' | Get-Content | Select-Object -First 10 | ForEach-Object { Write-Host "  err: $_" }
-}
+Check 'Icone: tipi di file non scritti sotto CLSID' (-not (Test-Path ('HKCU:\Software\Classes\CLSID\' + $txtProg)))
 $r = Run 'Win10Icons.ps1' @('-Action', 'Apply', '-Scope', 'User', '-ReportPath', (Rep 'icons-apply-base-again')); Code 'Icone Apply senza tutto il sistema' $r
 Check 'Icone: Home ripristinata togliendo la spunta' (-not (Reg $homeKey '(default)')) "($(Reg $homeKey '(default)'))"
 Check 'Icone: .txt ripristinato togliendo la spunta' ((Reg $txtIcon '(default)') -eq $txtBefore) "($(Reg $txtIcon '(default)'))"
