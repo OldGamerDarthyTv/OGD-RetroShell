@@ -360,7 +360,7 @@ try {
             if (-not $Elevated) {
                 Refresh-Icons
                 # 1.4.3.5: final check after the refresh - list anything Windows did not keep.
-                Start-Sleep -Seconds 2
+                Start-Sleep -Seconds 8
                 $lost = @($script:written | Where-Object { [string](Get-RegValue $_.Path $_.Name).Value -ne $_.Value })
                 if ($lost.Count) { foreach ($l in $lost) { V ("NON mantenuto da Windows dopo l'aggiornamento: {0} ({1})" -f $l.Why, $l.Path) }; $report.NotKept = @($lost | ForEach-Object { $_.Why }) }
                 else { V ("controllo finale: {0} valori scritti, tutti ancora presenti" -f $script:written.Count) }
