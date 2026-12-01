@@ -121,7 +121,15 @@ Check 'Icone: Documenti resta moderna (nessuna versione light)' ([string](Reg $d
 Check "Icone: tipo file .txt ($txtProg)" ([string](Reg $txtIcon '(default)') -like '*File-di-testo.ico*') "($(Reg $txtIcon '(default)'))"
 if (-not ([string](Reg $txtIcon '(default)'))) {
     Write-Host "Diagnosi .txt: ProgId test = $txtProg"
-    foreach ($k in 'txtfile', 'inifile', 'batfile') { Write-Host "reg $k :"; & reg.exe query "HKCU\Software\Classes\$k" /s 2>&1 | ForEach-Object { Write-Host "  $_" } }
+    foreach ($k in 'txtfile', 'inifile', 'batfile') { Write-Host "reg $k :"; cmd.exe /c "reg query HKCU\Software\Classes\$k /s 2>&1" | ForEach-Object { Write-Host "  $_" } }
+    $exp = 'HKCU:\Software\Classes\txtfile\DefaultIcon'
+    New-Item -Path $exp -Force | Out-Null; Set-Item -LiteralPath $exp -Value 'C:\x.ico,0'
+    Write-Host "Esperimento: dopo la scrittura = $(Reg $exp '(default)')"
+    Start-Process -FilePath (Join-Path $env:WINDIR 'System32\ie4uinit.exe') -ArgumentList '-show' -Wait -WindowStyle Hidden
+    Write-Host "Esperimento: dopo ie4uinit -show = $(Reg $exp '(default)')"
+    Start-Sleep -Seconds 3
+    Write-Host "Esperimento: dopo 3 s = $(Reg $exp '(default)')"
+    Remove-Item -LiteralPath 'HKCU:\Software\Classes\txtfile' -Recurse -Force -ErrorAction SilentlyContinue
     Get-ChildItem -LiteralPath $out -Filter 'Win10Icons*SystemWide*Light*.log' | ForEach-Object { Write-Host "log: $($_.Name)"; Get-Content $_.FullName | Where-Object { $_ -match 'Tipo|txt|stile|ERR' } | Select-Object -First 25 | ForEach-Object { Write-Host "  $_" } }
     Get-ChildItem -LiteralPath $out -Filter 'Win10Icons*SystemWide*Light*.err' | Get-Content | Select-Object -First 10 | ForEach-Object { Write-Host "  err: $_" }
 }
