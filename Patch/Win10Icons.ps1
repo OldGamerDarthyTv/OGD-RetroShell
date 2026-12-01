@@ -12,19 +12,26 @@
 #                        (3 folder, 7 removable drive, 8 local disk, 11 optical drive).
 #   Icons are copied to %LOCALAPPDATA%\OGD\RetroShell\Icons (user) and %ProgramData%\OGD\RetroShell\Icons (machine).
 #   -Action Inspect | Apply | Rollback   -Scope User | Machine | Both
+#   -Style Modern | Light   1.4.3.5: Light = flat icons (Assets\Win10Light) where a light version exists, Modern elsewhere
+#   -SystemWide             1.4.3.5: also file types (on the ProgID of each extension's default app), more Control
+#                           Panel items, Home/Gallery/Libraries/Quick access/Recent, system drive, network drives,
+#                           generic file, shortcut arrow. Without it, places set by an earlier run get the original back.
 # Not covered (drawn by XAML or inside system files): notification area, Start, Settings, app icons.
 [CmdletBinding()]
 param(
     [ValidateSet('Inspect', 'Apply', 'Rollback')][string]$Action = 'Inspect',
     [ValidateSet('User', 'Machine', 'Both')][string]$Scope = 'Both',
     [switch]$IncludeOgdBranded,
+    [ValidateSet('Modern', 'Light')][string]$Style = 'Modern',
+    [switch]$SystemWide,
     [switch]$Elevated,
     [string]$DetailLog,
     [string]$ReportPath
 )
 $ErrorActionPreference = 'Stop'
-$version = '1.4.2 PRE-ALPHA'
+$version = '1.4.3.5 PRE-ALPHA'
 $src = Join-Path $PSScriptRoot 'Assets\Win10Modern'
+$srcLight = Join-Path $PSScriptRoot 'Assets\Win10Light'
 $userDir = Join-Path $env:LOCALAPPDATA 'OGD\RetroShell\Icons'
 $machineDir = Join-Path $env:ProgramData 'OGD\RetroShell\Icons'
 $userState = Join-Path $env:LOCALAPPDATA 'OGD\RetroShell\Icons\original-state.json'
@@ -80,11 +87,87 @@ $userItems = @(
 $shellIcons = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Shell Icons'
 $machineItems = @(
     @{ Path = $shellIcons; Name = '3'; Icon = 'Cartelle\Cartella.ico'; Why = 'Cartella (chiusa)' }
-    @{ Path = $shellIcons; Name = '4'; Icon = 'Cartelle\Cartella.ico'; Why = 'Cartella (aperta, riquadro di spostamento)' }
+    @{ Path = $shellIcons; Name = '4'; Icon = 'Esplora-file\Cartella-aperta.ico'; Why = 'Cartella (aperta, riquadro di spostamento)' }
     @{ Path = $shellIcons; Name = '7'; Icon = 'Dispositivi\Chiavetta-USB.ico'; Why = 'Unita rimovibile' }
     @{ Path = $shellIcons; Name = '8'; Icon = 'Dispositivi\Disco-locale.ico'; Why = 'Disco locale' }
     @{ Path = $shellIcons; Name = '11'; Icon = 'Dispositivi\Unita-ottica.ico'; Why = 'Unita ottica' }
 )
+
+# ---------------------------------------------------------------------------
+# 1.4.3.5: "whole system" items (only with -SystemWide). Each one goes to the place that really matches it.
+# ---------------------------------------------------------------------------
+$extUserItems = @(
+    @{ Path = "$cls\{f874310e-b6b7-47dc-bc84-b9e6b38f5903}\DefaultIcon"; Name = '(default)'; Icon = 'Esplora-file\Home.ico'; Why = 'Home' }
+    @{ Path = "$cls\{e88865ea-0e1c-4e20-9aa6-edcd0212c87c}\DefaultIcon"; Name = '(default)'; Icon = 'Esplora-file\Galleria.ico'; Why = 'Galleria' }
+    @{ Path = "$cls\{031E4825-7B94-4dc3-B131-E946B44C8DD5}\DefaultIcon"; Name = '(default)'; Icon = 'Esplora-file\Raccolte.ico'; Why = 'Raccolte' }
+    @{ Path = "$cls\{679f85cb-0220-4080-b29b-5540cc05aab6}\DefaultIcon"; Name = '(default)'; Icon = 'Esplora-file\Accesso-rapido.ico'; Why = 'Accesso rapido' }
+    @{ Path = "$cls\{22877a6d-37a1-461a-91b0-dbda5aaebc99}\DefaultIcon"; Name = '(default)'; Icon = 'Esplora-file\Recenti.ico'; Why = 'Cartelle recenti' }
+    @{ Path = "$cls\{4564b25e-30cd-4787-82ba-39e73a750b14}\DefaultIcon"; Name = '(default)'; Icon = 'Esplora-file\Recenti.ico'; Why = 'Elementi recenti' }
+    @{ Path = "$cls\{D555645E-D4F8-4c29-A827-D93C859C4F2A}\DefaultIcon"; Name = '(default)'; Icon = 'Pannello\Accessibilita.ico'; Why = 'Centro accessibilita' }
+    @{ Path = "$cls\{62D8ED13-C9D0-4CE8-A914-47DD628FB1B0}\DefaultIcon"; Name = '(default)'; Icon = 'Pannello\Area-geografica.ico'; Why = 'Area geografica' }
+    @{ Path = "$cls\{BD84B380-8CA2-1069-AB1D-08000948F534}\DefaultIcon"; Name = '(default)'; Icon = 'Pannello\Caratteri.ico'; Why = 'Caratteri' }
+    @{ Path = "$cls\{F6B6E965-E9B2-444B-9286-10C9152EDBC5}\DefaultIcon"; Name = '(default)'; Icon = 'Pannello\Cronologia-file.ico'; Why = 'Cronologia file' }
+    @{ Path = "$cls\{E2E7934B-DCE5-43C4-9576-7FE4F75E7480}\DefaultIcon"; Name = '(default)'; Icon = 'Pannello\Data-e-ora.ico'; Why = 'Data e ora' }
+    @{ Path = "$cls\{1206F5F1-0569-412C-8FEC-3204630DFB70}\DefaultIcon"; Name = '(default)'; Icon = 'Pannello\Gestione-credenziali.ico'; Why = 'Gestione credenziali' }
+    @{ Path = "$cls\{74246bfc-4c96-11d0-abef-0020af6b0b7a}\DefaultIcon"; Name = '(default)'; Icon = 'Pannello\Gestione-dispositivi.ico'; Why = 'Gestione dispositivi' }
+    @{ Path = "$cls\{A3DD4F92-658A-410F-84FD-6FBBBEF2FFFE}\DefaultIcon"; Name = '(default)'; Icon = 'Pannello\Opzioni-Internet.ico'; Why = 'Opzioni Internet' }
+    @{ Path = "$cls\{17cd9488-1228-4b2f-88ce-4298e93e0966}\DefaultIcon"; Name = '(default)'; Icon = 'Pannello\Programmi-predefiniti.ico'; Why = 'Programmi predefiniti' }
+    @{ Path = "$cls\{9FE63AFD-59CF-4419-9775-ABCC3849F861}\DefaultIcon"; Name = '(default)'; Icon = 'Pannello\Ripristino.ico'; Why = 'Ripristino' }
+    @{ Path = "$cls\{BB06C0E4-D293-4f75-8A90-CB05B6477EEE}\DefaultIcon"; Name = '(default)'; Icon = 'Pannello\Sistema.ico'; Why = 'Sistema' }
+    @{ Path = "$cls\{D20EA4E1-3957-11d2-A40B-0C5020524153}\DefaultIcon"; Name = '(default)'; Icon = 'Pannello\Strumenti-di-Windows.ico'; Why = 'Strumenti di Windows' }
+    @{ Path = "$cls\{ED834ED6-4B5A-4bfe-8F11-A626DCB6A921}\DefaultIcon"; Name = '(default)'; Icon = 'Dispositivi\Schermo.ico'; Why = 'Personalizzazione' }
+)
+$sysLetter = ($env:SystemDrive).TrimEnd(':', '\')
+$extMachineItems = @(
+    @{ Path = $shellIcons; Name = '0'; Icon = 'Cartelle\File-generico.ico'; Why = 'File senza programma associato' }
+    @{ Path = $shellIcons; Name = '2'; Icon = 'Cartelle\Applicazione.ico'; Why = 'Programma senza icona propria' }
+    @{ Path = $shellIcons; Name = '9'; Icon = 'Dispositivi\Unita-di-rete.ico'; Why = 'Unita di rete' }
+    @{ Path = $shellIcons; Name = '10'; Icon = 'Dispositivi\Unita-di-rete-scollegata.ico'; Why = 'Unita di rete scollegata' }
+    @{ Path = $shellIcons; Name = '29'; Icon = 'Esplora-file\Freccia-collegamento.ico'; Why = 'Freccia dei collegamenti' }
+    @{ Path = "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\DriveIcons\$sysLetter\DefaultIcon"; Name = '(default)'; Icon = 'Dispositivi\Disco-di-sistema.ico'; Why = "Disco di sistema ($sysLetter`:)" }
+)
+# File types: extension -> icon. The icon goes on the ProgID that really opens the extension (the user's choice
+# first, then the system default), as a per-user override; programs and shortcuts (exe, lnk, url...) are never touched.
+$fileTypes = [ordered]@{
+    'Tipi-di-file\Documento.ico' = '.doc .docx .odt .rtf'
+    'Tipi-di-file\Foglio-di-calcolo.ico' = '.xls .xlsx .ods .csv'
+    'Tipi-di-file\Presentazione.ico' = '.ppt .pptx .odp'
+    'Cartelle\PDF.ico' = '.pdf'
+    'Cartelle\File-di-testo.ico' = '.txt'
+    'Tipi-di-file\Log.ico' = '.log'
+    'Tipi-di-file\Configurazione.ico' = '.ini .cfg .conf .json .xml .yaml .yml .toml'
+    'Tipi-di-file\Codice.ico' = '.c .cpp .h .hpp .cs .py .js .ts .java .html .htm .css'
+    'Tipi-di-file\Script.ico' = '.bat .cmd .ps1 .psm1 .vbs .sh'
+    'Tipi-di-file\File-di-registro.ico' = '.reg'
+    'Tipi-di-file\File-di-sistema.ico' = '.sys .dll .drv .ocx'
+    'Tipi-di-file\Installazione.ico' = '.msi .msp'
+    'Tipi-di-file\Immagine-disco.ico' = '.iso .img .vhd .vhdx'
+    'Tipi-di-file\Font.ico' = '.ttf .otf .ttc .fon'
+    'Tipi-di-file\Immagine.ico' = '.png .jpg .jpeg .bmp .gif .webp .tif .tiff .ico'
+    'Tipi-di-file\File-audio.ico' = '.mp3 .wav .flac .ogg .m4a .aac .wma .opus'
+    'Tipi-di-file\File-video.ico' = '.mp4 .mkv .avi .mov .wmv .webm .m4v'
+    'Cartelle\Archivio-ZIP.ico' = '.zip'
+    'Tipi-di-file\Archivio.ico' = '.7z .rar .tar .gz .tgz .bz2 .xz .cab'
+}
+$neverTouch = @('exefile', 'lnkfile', 'piffile', 'comfile', 'scrfile', 'InternetShortcut', 'Folder', 'Directory', 'Drive', '*')
+function Get-ProgId([string]$ext) {
+    $uc = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\FileExts\$ext\UserChoice"
+    $p = (Get-ItemProperty -LiteralPath $uc -Name ProgId -ErrorAction SilentlyContinue).ProgId
+    if (-not $p) { $k = Get-Item -LiteralPath "Registry::HKEY_CLASSES_ROOT\$ext" -ErrorAction SilentlyContinue; if ($k) { $p = [string]$k.GetValue('') } }
+    if ($p -and $p -notmatch '[\*\?]' -and $neverTouch -notcontains $p) { return $p }
+}
+function Get-FileTypeItems {
+    $seen = @{}
+    foreach ($icon in $fileTypes.Keys) {
+        foreach ($ext in ($fileTypes[$icon] -split ' ')) {
+            $prog = Get-ProgId $ext
+            if (-not $prog -or $seen.ContainsKey($prog.ToLowerInvariant())) { continue }
+            $seen[$prog.ToLowerInvariant()] = $true
+            @{ Path = "$cls\$prog\DefaultIcon"; Name = '(default)'; Icon = $icon; Why = "Tipo file $ext ($prog)"; Ext = $true }
+        }
+    }
+}
+foreach ($i in $extUserItems + $extMachineItems) { $i.Ext = $true }
 
 if (-not ('OGDIcons.Shell' -as [type])) {
 Add-Type -Namespace OGDIcons -Name Shell -MemberDefinition @'
@@ -141,23 +224,41 @@ function Write-State([string]$file, $items) {
     $json = ConvertTo-Json -InputObject @($items) -Depth 4
     [IO.File]::WriteAllText($file, $json, (New-Object Text.UTF8Encoding($false)))
 }
+# 1.4.3.5: where an icon comes from and where it is copied. Light style: the flat version when it exists
+# (Assets\Win10Light), the modern one otherwise; light copies live in a "Light" sub-folder, so switching
+# style always rewrites the registry value.
+function Resolve-Icon([string]$rel, [string]$dir) {
+    $leaf = Split-Path $rel -Leaf
+    if ($Style -eq 'Light') {
+        $l = Join-Path $srcLight $rel
+        if (Test-Path -LiteralPath $l) { return @{ Src = $l; Dest = (Join-Path (Join-Path $dir 'Light') $leaf) } }
+    }
+    @{ Src = (Join-Path $src $rel); Dest = (Join-Path $dir $leaf) }
+}
 function Copy-Icons($items, $dir) {
     New-Item -ItemType Directory -Path $dir -Force | Out-Null
     foreach ($i in $items) {
-        $from = Join-Path $src $i.Icon
+        $r = Resolve-Icon $i.Icon $dir
         # Icons with Microsoft logos are not in the public repository: missing ones are skipped, not fatal.
-        if (-not (Test-Path -LiteralPath $from)) { continue }
-        Copy-Item -LiteralPath $from -Destination (Join-Path $dir (Split-Path $i.Icon -Leaf)) -Force
+        if (-not (Test-Path -LiteralPath $r.Src)) { continue }
+        New-Item -ItemType Directory -Path (Split-Path $r.Dest) -Force | Out-Null
+        Copy-Item -LiteralPath $r.Src -Destination $r.Dest -Force
     }
 }
+function Test-Wanted($i) {
+    if (($ogdBranded -contains $i.Icon) -and -not $IncludeOgdBranded) { return 'ogd' }
+    if ($i.Ext -and -not $SystemWide) { return 'ext' }
+    return ''
+}
 function Apply-Items($items, $dir, $stateFile) {
-    Copy-Icons $items $dir
-    # Original values are saved once; items added by a newer version are appended to the existing backup
-    # (taken before this script touches them), so an update never loses the real originals.
+    Copy-Icons @($items | Where-Object { -not (Test-Wanted $_) }) $dir
+    # Original values are saved once, only for places this run really changes; items added by a newer version
+    # are appended to the existing backup (taken before this script touches them), so the real originals survive.
     $state = @(Read-State $stateFile)
     $wasNested = (Test-Path -LiteralPath $stateFile) -and ((Get-Content -LiteralPath $stateFile -Raw) -match '^\s*\[\s*\[')
     $added = 0
     foreach ($i in $items) {
+        if (Test-Wanted $i) { continue }
         if ($state | Where-Object { $_.Path -eq $i.Path -and $_.Name -eq $i.Name }) { continue }
         $o = Get-RegValue $i.Path $i.Name
         $state += [pscustomobject][ordered]@{ Path = $i.Path; Name = $i.Name; KeyExisted = $o.KeyExisted; Exists = $o.Exists; Value = $o.Value; Kind = $o.Kind }
@@ -168,19 +269,23 @@ function Apply-Items($items, $dir, $stateFile) {
         Write-State $stateFile $state
         V ("stato originale salvato ({0} voci nuove): {1}" -f $added, $stateFile)
     } else { V 'stato originale gia salvato: non sovrascritto' }
+    V ("stile icone: {0}; tutto il sistema: {1}" -f $Style, $(if ($SystemWide) { 'si' } else { 'no' }))
     foreach ($i in $items) {
-        if (($ogdBranded -contains $i.Icon) -and -not $IncludeOgdBranded) {
+        $why = Test-Wanted $i
+        if ($why) {
             # Not requested: if an earlier run had set our icon here, give the original back.
             $cur = (Get-RegValue $i.Path $i.Name).Value
             $o = $state | Where-Object { $_.Path -eq $i.Path -and $_.Name -eq $i.Name } | Select-Object -First 1
+            $what = if ($why -eq 'ogd') { 'icona con marchio OGD non richiesta (spunta spenta)' } else { '"tutto il sistema" non richiesto' }
             if ($cur -and ([string]$cur).StartsWith($dir, [StringComparison]::OrdinalIgnoreCase) -and $o) {
                 if ($o.Exists) { Set-RegString $i.Path $i.Name ([string]$o.Value) } else { Remove-RegValue $i.Path $i.Name }
-                V ("{0}: icona OGD non richiesta, ripristinata quella di Windows" -f $i.Why)
-            } else { V ("{0}: icona con marchio OGD non richiesta (spunta spenta), lasciata quella di Windows" -f $i.Why) }
+                V ("{0}: {1}, ripristinata quella di Windows" -f $i.Why, $what)
+            } elseif ($why -eq 'ogd') { V ("{0}: {1}, lasciata quella di Windows" -f $i.Why, $what) }
             continue
         }
-        if (-not (Test-Path -LiteralPath (Join-Path $src $i.Icon))) { V ("saltato {0}: icona {1} non presente in questo pacchetto" -f $i.Why, $i.Icon); continue }
-        $icon = (Join-Path $dir (Split-Path $i.Icon -Leaf)) + ',0'
+        $r = Resolve-Icon $i.Icon $dir
+        if (-not (Test-Path -LiteralPath $r.Src)) { V ("saltato {0}: icona {1} non presente in questo pacchetto" -f $i.Why, $i.Icon); continue }
+        $icon = $r.Dest + ',0'
         try { $before = (Get-RegValue $i.Path $i.Name).Value; Set-RegString $i.Path $i.Name $icon; V ("{0}: {1} -> {2}" -f $i.Why, $(if ($before) { $before } else { '(predefinita)' }), $icon); $script:applied += $i.Why }
         catch { $script:itemErrors += "$($i.Why): $($_.Exception.Message)"; V ("NON applicato {0}: {1}" -f $i.Why, $_.Exception.Message) }
     }
@@ -219,6 +324,8 @@ function Invoke-ElevatedMachine([string]$what) {
     $detail = Join-Path $env:TEMP ('ogd-icons-admin-' + [Guid]::NewGuid().ToString('N') + '.log')
     $argList = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', ('"' + $PSCommandPath + '"'), '-Action', $what, '-Scope', 'Machine', '-Elevated', '-DetailLog', ('"' + $detail + '"'))
     if ($IncludeOgdBranded) { $argList += '-IncludeOgdBranded' }
+    if ($SystemWide) { $argList += '-SystemWide' }
+    $argList += @('-Style', $Style)
     V ("parte amministratore ({0}): richiesta UAC..." -f $what)
     try {
         $p = Start-Process -FilePath "$env:WINDIR\System32\WindowsPowerShell\v1.0\powershell.exe" -Verb RunAs -ArgumentList $argList -Wait -PassThru
@@ -228,17 +335,17 @@ function Invoke-ElevatedMachine([string]$what) {
     return $true
 }
 
-$report = [ordered]@{ Version = $version; Action = $Action; Scope = $Scope; Items = @(); Messages = @() }
+$report = [ordered]@{ Version = $version; Action = $Action; Scope = $Scope; Style = $Style; SystemWide = [bool]$SystemWide; Items = @(); Messages = @() }
 $doUser = $Scope -in @('User', 'Both') -and -not $Elevated
 $doMachine = $Scope -in @('Machine', 'Both')
 try {
     switch ($Action) {
         'Inspect' {
-            foreach ($i in $userItems + $machineItems) { $report.Items += [ordered]@{ Item = $i.Why; Current = (Get-RegValue $i.Path $i.Name).Value } }
+            foreach ($i in @($userItems + $extUserItems + @(Get-FileTypeItems) + $machineItems + $extMachineItems)) { $report.Items += [ordered]@{ Item = $i.Why; Current = (Get-RegValue $i.Path $i.Name).Value } }
         }
         'Apply' {
-            if ($doUser) { Apply-Items $userItems $userDir $userState }
-            if ($doMachine) { if (-not (Invoke-ElevatedMachine 'Apply')) { Apply-Items $machineItems $machineDir $machineState } }
+            if ($doUser) { Apply-Items @($userItems + $extUserItems + @(Get-FileTypeItems)) $userDir $userState }
+            if ($doMachine) { if (-not (Invoke-ElevatedMachine 'Apply')) { Apply-Items @($machineItems + $extMachineItems) $machineDir $machineState } }
             if (-not $Elevated) { Refresh-Icons }
         }
         'Rollback' {

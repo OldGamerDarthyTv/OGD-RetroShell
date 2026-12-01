@@ -18,7 +18,7 @@ param(
     [string]$DetailLog
 )
 $ErrorActionPreference = 'Stop'
-$version = '1.4.2 PRE-ALPHA'
+$version = '1.4.3.5 PRE-ALPHA'
 $assetRoot = Join-Path $PSScriptRoot 'Assets\Win10'
 $target = Join-Path $env:WINDIR 'Resources\Themes\OGD-Windows10'
 $msstyles = Join-Path $target 'aero.msstyles'

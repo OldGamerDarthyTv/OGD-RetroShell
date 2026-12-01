@@ -1,0 +1,131 @@
+{
+ "Name": "Icone light (piatte) di #OGD Productions, generate con ChatGPT (1/12/2026): solo le 38 del set v3; per le altre si usa il set moderno",
+ "Sizes": [
+  16,
+  20,
+  24,
+  32,
+  40,
+  48,
+  64,
+  96,
+  128,
+  256
+ ],
+ "Icons": [
+  {
+   "File": "Dispositivi/Disco-di-sistema.ico"
+  },
+  {
+   "File": "Dispositivi/Unita-di-rete-scollegata.ico"
+  },
+  {
+   "File": "Dispositivi/Unita-di-rete.ico"
+  },
+  {
+   "File": "Esplora-file/Accesso-rapido.ico"
+  },
+  {
+   "File": "Esplora-file/Cartella-aperta.ico"
+  },
+  {
+   "File": "Esplora-file/Freccia-collegamento.ico"
+  },
+  {
+   "File": "Esplora-file/Galleria.ico"
+  },
+  {
+   "File": "Esplora-file/Home.ico"
+  },
+  {
+   "File": "Esplora-file/Raccolte.ico"
+  },
+  {
+   "File": "Esplora-file/Recenti.ico"
+  },
+  {
+   "File": "Pannello/Accessibilita.ico"
+  },
+  {
+   "File": "Pannello/Area-geografica.ico"
+  },
+  {
+   "File": "Pannello/Caratteri.ico"
+  },
+  {
+   "File": "Pannello/Cronologia-file.ico"
+  },
+  {
+   "File": "Pannello/Data-e-ora.ico"
+  },
+  {
+   "File": "Pannello/Gestione-credenziali.ico"
+  },
+  {
+   "File": "Pannello/Gestione-dispositivi.ico"
+  },
+  {
+   "File": "Pannello/Opzioni-Internet.ico"
+  },
+  {
+   "File": "Pannello/Programmi-predefiniti.ico"
+  },
+  {
+   "File": "Pannello/Ripristino.ico"
+  },
+  {
+   "File": "Pannello/Sistema.ico"
+  },
+  {
+   "File": "Pannello/Strumenti-di-Windows.ico"
+  },
+  {
+   "File": "Tipi-di-file/Archivio.ico"
+  },
+  {
+   "File": "Tipi-di-file/Codice.ico"
+  },
+  {
+   "File": "Tipi-di-file/Configurazione.ico"
+  },
+  {
+   "File": "Tipi-di-file/Documento.ico"
+  },
+  {
+   "File": "Tipi-di-file/File-audio.ico"
+  },
+  {
+   "File": "Tipi-di-file/File-di-registro.ico"
+  },
+  {
+   "File": "Tipi-di-file/File-di-sistema.ico"
+  },
+  {
+   "File": "Tipi-di-file/File-video.ico"
+  },
+  {
+   "File": "Tipi-di-file/Foglio-di-calcolo.ico"
+  },
+  {
+   "File": "Tipi-di-file/Font.ico"
+  },
+  {
+   "File": "Tipi-di-file/Immagine-disco.ico"
+  },
+  {
+   "File": "Tipi-di-file/Immagine.ico"
+  },
+  {
+   "File": "Tipi-di-file/Installazione.ico"
+  },
+  {
+   "File": "Tipi-di-file/Log.ico"
+  },
+  {
+   "File": "Tipi-di-file/Presentazione.ico"
+  },
+  {
+   "File": "Tipi-di-file/Script.ico"
+  }
+ ]
+}

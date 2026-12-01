@@ -44,7 +44,7 @@ Write-Host ("Windows {0}, PowerShell {1}, admin: {2}" -f [Environment]::OSVersio
     ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator))
 
 # --- Inspect of every module: read only, must always work -----------------------------------
-foreach ($m in 'FlatLook', 'ClassicMenu', 'Win10Icons', 'Performance-Patch', 'Shell-Patch', 'Win10Style', 'Install-FlatTheme') {
+foreach ($m in 'FlatLook', 'ClassicMenu', 'Win10Icons', 'Performance-Patch', 'Shell-Patch', 'Win10Style', 'Install-FlatTheme', 'Remove-RecallWidgets') {
     $r = Run "$m.ps1" @('-Action', 'Inspect', '-ReportPath', (Rep "inspect-$m"))
     Code "Inspect $m" $r
     Check "Inspect $m report JSON" (JsonOk (Rep "inspect-$m"))
@@ -55,14 +55,16 @@ $r = Run 'Set-PowerShellPolicy.ps1' @('-Action', 'Inspect', '-ReportPath', (Rep 
 # --- FlatLook: Apply Dark -> values -> Rollback -> originals -------------------------------
 $pers = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize'
 $adv = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced'
-$before = @{ T = (Reg $pers 'EnableTransparency'); A = (Reg $pers 'AppsUseLightTheme'); S = (Reg $adv 'ListviewShadow') }
+$before = @{ T = (Reg $pers 'EnableTransparency'); A = (Reg $pers 'AppsUseLightTheme'); S = (Reg $adv 'ListviewShadow'); C = (Reg $adv 'UseCompactMode') }
 $r = Run 'FlatLook.ps1' @('-Action', 'Apply', '-Mode', 'Dark', '-ReportPath', (Rep 'flat-apply')); Code 'FlatLook Apply Dark' $r
 Check 'FlatLook trasparenze spente' ((Reg $pers 'EnableTransparency') -eq 0)
 Check 'FlatLook app scure' ((Reg $pers 'AppsUseLightTheme') -eq 0)
+Check 'FlatLook 3D minimo: Esplora file compatto' ((Reg $adv 'UseCompactMode') -eq 1)
 $r = Run 'FlatLook.ps1' @('-Action', 'Rollback', '-ReportPath', (Rep 'flat-rollback')); Code 'FlatLook Rollback' $r
 Check 'FlatLook ripristino trasparenze' ((Reg $pers 'EnableTransparency') -eq $before.T) "(prima $($before.T), ora $(Reg $pers 'EnableTransparency'))"
 Check 'FlatLook ripristino modo app' ((Reg $pers 'AppsUseLightTheme') -eq $before.A) "(prima $($before.A), ora $(Reg $pers 'AppsUseLightTheme'))"
 Check 'FlatLook ripristino ombra etichette' ((Reg $adv 'ListviewShadow') -eq $before.S) "(prima $($before.S), ora $(Reg $adv 'ListviewShadow'))"
+Check 'FlatLook ripristino vista compatta' ((Reg $adv 'UseCompactMode') -eq $before.C) "(prima $($before.C), ora $(Reg $adv 'UseCompactMode'))"
 
 # --- Classic menu ------------------------------------------------------------------------------
 $inproc = 'HKCU:\Software\Classes\CLSID\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}\InprocServer32'
@@ -99,9 +101,41 @@ Check 'Icone: Documenti predefinita dopo riparazione' (-not (Reg $docs '(default
 $shellIcons = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Shell Icons'
 $r = Run 'Win10Icons.ps1' @('-Action', 'Apply', '-Scope', 'Machine', '-ReportPath', (Rep 'icons-apply-machine')); Code 'Icone Apply macchina' $r
 Check 'Icone: cartella (Shell Icons 3)' ([string](Reg $shellIcons '3') -like '*Cartella.ico*') "($(Reg $shellIcons '3'))"
-Check 'Icone: cartella aperta (Shell Icons 4)' ([string](Reg $shellIcons '4') -like '*Cartella.ico*')
+Check 'Icone: cartella aperta (Shell Icons 4)' ([string](Reg $shellIcons '4') -like '*Cartella-aperta.ico*')
+Check 'Icone: freccia collegamenti NON cambiata senza "tutto il sistema"' (-not (Reg $shellIcons '29'))
 $r = Run 'Win10Icons.ps1' @('-Action', 'Rollback', '-Scope', 'Machine', '-ReportPath', (Rep 'icons-rollback-machine')); Code 'Icone Rollback macchina' $r
 Check 'Icone: Shell Icons ripristinate' (-not (Reg $shellIcons '3'))
+
+# --- Icons 1.4.3.5: whole system + light style, then back -------------------------------------
+$homeKey = 'HKCU:\Software\Classes\CLSID\{f874310e-b6b7-47dc-bc84-b9e6b38f5903}\DefaultIcon'
+$sysPanel = 'HKCU:\Software\Classes\CLSID\{BB06C0E4-D293-4f75-8A90-CB05B6477EEE}\DefaultIcon'
+$txtProg = (Get-Item -LiteralPath 'Registry::HKEY_CLASSES_ROOT\.txt').GetValue('')
+$txtIcon = "HKCU:\Software\Classes\$txtProg\DefaultIcon"
+$txtBefore = Reg $txtIcon '(default)'
+$r = Run 'Win10Icons.ps1' @('-Action', 'Apply', '-Scope', 'User', '-SystemWide', '-Style', 'Light', '-ReportPath', (Rep 'icons-apply-all-light')); Code 'Icone Apply tutto il sistema, stile Light' $r
+Check 'Icone: Home in versione light' ([string](Reg $homeKey '(default)') -like '*\Icons\Light\Home.ico*') "($(Reg $homeKey '(default)'))"
+Check 'Icone: Sistema (Pannello) applicata' ([string](Reg $sysPanel '(default)') -like '*Sistema.ico*') "($(Reg $sysPanel '(default)'))"
+Check 'Icone: Documenti resta moderna (nessuna versione light)' ([string](Reg $docs '(default)') -like '*\Icons\Documenti.ico*') "($(Reg $docs '(default)'))"
+Check "Icone: tipo file .txt ($txtProg)" ([string](Reg $txtIcon '(default)') -like '*File-di-testo.ico*') "($(Reg $txtIcon '(default)'))"
+$r = Run 'Win10Icons.ps1' @('-Action', 'Apply', '-Scope', 'User', '-ReportPath', (Rep 'icons-apply-base-again')); Code 'Icone Apply senza tutto il sistema' $r
+Check 'Icone: Home ripristinata togliendo la spunta' (-not (Reg $homeKey '(default)')) "($(Reg $homeKey '(default)'))"
+Check 'Icone: .txt ripristinato togliendo la spunta' ((Reg $txtIcon '(default)') -eq $txtBefore) "($(Reg $txtIcon '(default)'))"
+Check 'Icone: Documenti tornata moderna' ([string](Reg $docs '(default)') -notlike '*\Light\*')
+$r = Run 'Win10Icons.ps1' @('-Action', 'Rollback', '-Scope', 'User', '-ReportPath', (Rep 'icons-rollback-all')); Code 'Icone Rollback dopo tutto il sistema' $r
+Check 'Icone: Sistema (Pannello) predefinita dopo Rollback' (-not (Reg $sysPanel '(default)'))
+$drive = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\DriveIcons\' + $env:SystemDrive.TrimEnd(':') + '\DefaultIcon'
+$r = Run 'Win10Icons.ps1' @('-Action', 'Apply', '-Scope', 'Machine', '-SystemWide', '-ReportPath', (Rep 'icons-apply-machine-all')); Code 'Icone Apply macchina tutto il sistema' $r
+Check 'Icone: freccia dei collegamenti (Shell Icons 29)' ([string](Reg $shellIcons '29') -like '*Freccia-collegamento.ico*') "($(Reg $shellIcons '29'))"
+Check 'Icone: disco di sistema' ([string](Reg $drive '(default)') -like '*Disco-di-sistema.ico*') "($(Reg $drive '(default)'))"
+Check 'Icone: Applicazione OGD non messa senza spunta' (-not (Reg $shellIcons '2'))
+$r = Run 'Win10Icons.ps1' @('-Action', 'Rollback', '-Scope', 'Machine', '-ReportPath', (Rep 'icons-rollback-machine-all')); Code 'Icone Rollback macchina tutto il sistema' $r
+Check 'Icone: freccia e disco ripristinati' ((-not (Reg $shellIcons '29')) -and (-not (Reg $drive '(default)')))
+
+# --- Widgets / Recall (1.4.3.5): on the runner usually absent, must not fail -------------------
+$r = Run 'Remove-RecallWidgets.ps1' @('-Action', 'Apply', '-ReportPath', (Rep 'recallwidgets-apply')) 600; Code 'Widget/Recall Apply' $r @(0, 2)
+Check 'Widget/Recall: backup salvato' (Test-Path (Join-Path $env:ProgramData 'OGD\RetroShell\RecallWidgets\original-state.json'))
+$r = Run 'Remove-RecallWidgets.ps1' @('-Action', 'Rollback', '-ReportPath', (Rep 'recallwidgets-rollback')) 600; Code 'Widget/Recall Rollback' $r @(0, 2)
+Check 'Widget/Recall: report valido' (JsonOk (Rep 'recallwidgets-rollback'))
 
 # --- Themes ------------------------------------------------------------------------------
 $themeDir = Join-Path $env:LOCALAPPDATA 'Microsoft\Windows\Themes\OGD RetroShell'
@@ -161,6 +195,8 @@ $null = $p.Handle
 if (-not $p.WaitForExit(240000)) { try { $p.Kill() } catch { } }
 Remove-Item Env:\OGD_LAUNCHER_SELFTEST
 Check 'Launcher: finestra costruita e chiusa' ((Test-Path $dump) -and ((Get-Content $dump -Raw) -match 'OGD RetroShell')) "(exit $($p.ExitCode))"
+Check 'Launcher: tema app e nuove opzioni presenti' ((Test-Path $dump) -and ((Get-Content $dump -Raw) -match 'Tema app') -and ((Get-Content $dump -Raw) -match 'Recall'))
+if (Test-Path (Join-Path $out 'launcher.err')) { $le = Get-Content (Join-Path $out 'launcher.err') -Raw; if ($le) { Write-Host "launcher.err: $le" } }
 
 # --- Compare with invalid values -----------------------------------------------------------
 $mdir = Join-Path $out 'misure'; New-Item -ItemType Directory -Path $mdir -Force | Out-Null

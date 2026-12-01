@@ -1,11 +1,14 @@
 {
- "Name": "Icone stile Windows 10 modernizzato - set v2 di #OGD Productions (30/11/2026, generate con ChatGPT); 7 con il piccolo marchio OGD",
+ "Name": "Icone stile Windows 10 modernizzato - set v2 (64) + v3 (38) di #OGD Productions (generate con ChatGPT); 7 con il piccolo marchio OGD",
  "Sizes": [
   16,
+  20,
   24,
   32,
+  40,
   48,
   64,
+  96,
   128,
   256
  ],
@@ -272,6 +275,158 @@
   {
    "File": "Comandi/Volume.ico",
    "OriginalName": "Comandi e app di sistema/Volume.ico"
+  },
+  {
+   "File": "Dispositivi/Disco-di-sistema.ico",
+   "OriginalName": "v3 (1/12/2026): Dispositivi/Disco-di-sistema.png"
+  },
+  {
+   "File": "Dispositivi/Unita-di-rete-scollegata.ico",
+   "OriginalName": "v3 (1/12/2026): Dispositivi/Unita-di-rete-scollegata.png"
+  },
+  {
+   "File": "Dispositivi/Unita-di-rete.ico",
+   "OriginalName": "v3 (1/12/2026): Dispositivi/Unita-di-rete.png"
+  },
+  {
+   "File": "Esplora-file/Accesso-rapido.ico",
+   "OriginalName": "v3 (1/12/2026): Esplora-file/Accesso-rapido.png"
+  },
+  {
+   "File": "Esplora-file/Cartella-aperta.ico",
+   "OriginalName": "v3 (1/12/2026): Esplora-file/Cartella-aperta.png"
+  },
+  {
+   "File": "Esplora-file/Freccia-collegamento.ico",
+   "OriginalName": "v3 (1/12/2026): Esplora-file/Freccia-collegamento.png"
+  },
+  {
+   "File": "Esplora-file/Galleria.ico",
+   "OriginalName": "v3 (1/12/2026): Esplora-file/Galleria.png"
+  },
+  {
+   "File": "Esplora-file/Home.ico",
+   "OriginalName": "v3 (1/12/2026): Esplora-file/Home.png"
+  },
+  {
+   "File": "Esplora-file/Raccolte.ico",
+   "OriginalName": "v3 (1/12/2026): Esplora-file/Raccolte.png"
+  },
+  {
+   "File": "Esplora-file/Recenti.ico",
+   "OriginalName": "v3 (1/12/2026): Esplora-file/Recenti.png"
+  },
+  {
+   "File": "Pannello/Accessibilita.ico",
+   "OriginalName": "v3 (1/12/2026): Pannello/Accessibilita.png"
+  },
+  {
+   "File": "Pannello/Area-geografica.ico",
+   "OriginalName": "v3 (1/12/2026): Pannello/Area-geografica.png"
+  },
+  {
+   "File": "Pannello/Caratteri.ico",
+   "OriginalName": "v3 (1/12/2026): Pannello/Caratteri.png"
+  },
+  {
+   "File": "Pannello/Cronologia-file.ico",
+   "OriginalName": "v3 (1/12/2026): Pannello/Cronologia-file.png"
+  },
+  {
+   "File": "Pannello/Data-e-ora.ico",
+   "OriginalName": "v3 (1/12/2026): Pannello/Data-e-ora.png"
+  },
+  {
+   "File": "Pannello/Gestione-credenziali.ico",
+   "OriginalName": "v3 (1/12/2026): Pannello/Gestione-credenziali.png"
+  },
+  {
+   "File": "Pannello/Gestione-dispositivi.ico",
+   "OriginalName": "v3 (1/12/2026): Pannello/Gestione-dispositivi.png"
+  },
+  {
+   "File": "Pannello/Opzioni-Internet.ico",
+   "OriginalName": "v3 (1/12/2026): Pannello/Opzioni-Internet.png"
+  },
+  {
+   "File": "Pannello/Programmi-predefiniti.ico",
+   "OriginalName": "v3 (1/12/2026): Pannello/Programmi-predefiniti.png"
+  },
+  {
+   "File": "Pannello/Ripristino.ico",
+   "OriginalName": "v3 (1/12/2026): Pannello/Ripristino.png"
+  },
+  {
+   "File": "Pannello/Sistema.ico",
+   "OriginalName": "v3 (1/12/2026): Pannello/Sistema.png"
+  },
+  {
+   "File": "Pannello/Strumenti-di-Windows.ico",
+   "OriginalName": "v3 (1/12/2026): Pannello/Strumenti-di-Windows.png"
+  },
+  {
+   "File": "Tipi-di-file/Archivio.ico",
+   "OriginalName": "v3 (1/12/2026): Tipi-di-file/Archivio.png"
+  },
+  {
+   "File": "Tipi-di-file/Codice.ico",
+   "OriginalName": "v3 (1/12/2026): Tipi-di-file/Codice.png"
+  },
+  {
+   "File": "Tipi-di-file/Configurazione.ico",
+   "OriginalName": "v3 (1/12/2026): Tipi-di-file/Configurazione.png"
+  },
+  {
+   "File": "Tipi-di-file/Documento.ico",
+   "OriginalName": "v3 (1/12/2026): Tipi-di-file/Documento.png"
+  },
+  {
+   "File": "Tipi-di-file/File-audio.ico",
+   "OriginalName": "v3 (1/12/2026): Tipi-di-file/File-audio.png"
+  },
+  {
+   "File": "Tipi-di-file/File-di-registro.ico",
+   "OriginalName": "v3 (1/12/2026): Tipi-di-file/File-di-registro.png"
+  },
+  {
+   "File": "Tipi-di-file/File-di-sistema.ico",
+   "OriginalName": "v3 (1/12/2026): Tipi-di-file/File-di-sistema.png"
+  },
+  {
+   "File": "Tipi-di-file/File-video.ico",
+   "OriginalName": "v3 (1/12/2026): Tipi-di-file/File-video.png"
+  },
+  {
+   "File": "Tipi-di-file/Foglio-di-calcolo.ico",
+   "OriginalName": "v3 (1/12/2026): Tipi-di-file/Foglio-di-calcolo.png"
+  },
+  {
+   "File": "Tipi-di-file/Font.ico",
+   "OriginalName": "v3 (1/12/2026): Tipi-di-file/Font.png"
+  },
+  {
+   "File": "Tipi-di-file/Immagine-disco.ico",
+   "OriginalName": "v3 (1/12/2026): Tipi-di-file/Immagine-disco.png"
+  },
+  {
+   "File": "Tipi-di-file/Immagine.ico",
+   "OriginalName": "v3 (1/12/2026): Tipi-di-file/Immagine.png"
+  },
+  {
+   "File": "Tipi-di-file/Installazione.ico",
+   "OriginalName": "v3 (1/12/2026): Tipi-di-file/Installazione.png"
+  },
+  {
+   "File": "Tipi-di-file/Log.ico",
+   "OriginalName": "v3 (1/12/2026): Tipi-di-file/Log.png"
+  },
+  {
+   "File": "Tipi-di-file/Presentazione.ico",
+   "OriginalName": "v3 (1/12/2026): Tipi-di-file/Presentazione.png"
+  },
+  {
+   "File": "Tipi-di-file/Script.ico",
+   "OriginalName": "v3 (1/12/2026): Tipi-di-file/Script.png"
   }
  ]
 }

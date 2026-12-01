@@ -15,9 +15,10 @@ Menu, Start, barra delle applicazioni e opzioni restano quelli di Windows 11. Ca
 
 - **Aspetto piatto e veloce** (chiaro o scuro): niente trasparenze Mica/Acrylic, ombre e animazioni superflue.
 - **Temi "Piatto"** con il blu di Windows 10 e sfondi originali #OGD (Onde, Aurora, Orizzonte).
-- **Icone** stile Windows 10 modernizzato per desktop, cartelle, unità e Pannello di controllo.
 - **Esplora file più veloce**: viste delle cartelle azzerate (con backup) e cache delle icone ricostruita.
-- **Extra**: menu contestuale classico, profilo Prestazioni (widget, Copilot, Recall).
+- **Icone** stile Windows 10 modernizzato, anche in tutto il sistema (tipi di file, Pannello di controllo, unita), stile Moderne o Light.
+- **Extra**: menu contestuale classico, profilo Prestazioni (widget, Copilot, Recall), disinstallazione vera di Widget e Recall.
+- Interfaccia in **italiano o inglese**, tema **chiaro o scuro**.
 - **Livello DLL** facoltativo (`C:\Windows\dxgi.dll`): finestre di Esplora file, dialoghi e menu squadrati e senza Mica.
 
 Tutto è **reversibile**: punto di ripristino verificato prima di ogni modifica, stato originale salvato, pulsante **Rimuovi tutto**.

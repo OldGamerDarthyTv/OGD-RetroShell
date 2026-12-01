@@ -7,6 +7,45 @@ $script:DisclaimerVersion = '1'        # raise it when LEGGIMI-PRIMA.txt / READM
 $script:DisclaimerKey = 'HKCU:\Software\OGD\RetroShell\Disclaimer'
 $script:OgdSite = 'https://oldgamerdarthytv.github.io'
 $script:Accent = [Drawing.Color]::FromArgb(0, 120, 215)   # Windows 10 blue #0078D7
+$script:OgdDark = $false   # 1.4.3.5: app windows light or dark (the launcher sets it from its saved choice)
+
+# ---------------------------------------------------------------------------
+# 1.4.3.5: light / dark colours for every window of the app. Controls tagged 'accent' keep their colour.
+# ---------------------------------------------------------------------------
+if (-not ('OGDUi.Dwm' -as [type])) {
+Add-Type -Namespace OGDUi -Name Dwm -MemberDefinition @'
+[DllImport("dwmapi.dll")] public static extern int DwmSetWindowAttribute(System.IntPtr h, int a, ref int v, int s);
+'@
+}
+function Get-OgdColors([bool]$dark) {
+    if ($dark) {
+        @{ Back = [Drawing.Color]::FromArgb(32, 32, 32); Fore = [Drawing.Color]::FromArgb(235, 235, 235); Box = [Drawing.Color]::FromArgb(43, 43, 43); Button = [Drawing.Color]::FromArgb(51, 51, 51); Border = [Drawing.Color]::FromArgb(85, 85, 85); Dim = [Drawing.Color]::FromArgb(150, 150, 150) }
+    } else {
+        @{ Back = [Drawing.SystemColors]::Control; Fore = [Drawing.SystemColors]::ControlText; Box = [Drawing.Color]::White; Button = [Drawing.Color]::FromArgb(253, 253, 253); Border = [Drawing.Color]::FromArgb(173, 173, 173); Dim = [Drawing.SystemColors]::GrayText }
+    }
+}
+function Set-OgdTitleBar($form, [bool]$dark) {
+    # Windows 10 2004+ / 11: DWMWA_USE_IMMERSIVE_DARK_MODE (20). Harmless where unsupported.
+    try { $v = [int]$dark; [void][OGDUi.Dwm]::DwmSetWindowAttribute($form.Handle, 20, [ref]$v, 4) } catch { }
+}
+function Set-OgdTheme($root, [bool]$dark) {
+    $c = Get-OgdColors $dark
+    $walk = {
+        param($ctl)
+        if ($ctl.Tag -ne 'accent' -and $ctl.Tag -ne 'keep') {
+            switch -Regex ($ctl.GetType().Name) {
+                '^(Form|GroupBox|Panel|Label|CheckBox|RadioButton)$' { $ctl.BackColor = $c.Back; $ctl.ForeColor = $c.Fore }
+                '^(TextBox|RichTextBox|ListBox)$' { $ctl.BackColor = $c.Box; $ctl.ForeColor = $c.Fore }
+                '^ComboBox$' { $ctl.FlatStyle = $(if ($dark) { 'Flat' } else { 'Standard' }); $ctl.BackColor = $c.Box; $ctl.ForeColor = $c.Fore }
+                '^Button$' { $ctl.FlatStyle = 'Flat'; $ctl.BackColor = $c.Button; $ctl.ForeColor = $c.Fore; $ctl.FlatAppearance.BorderColor = $c.Border }
+            }
+            if ($ctl -is [Windows.Forms.CheckBox] -or $ctl -is [Windows.Forms.RadioButton]) { $ctl.FlatStyle = $(if ($dark) { 'Flat' } else { 'Standard' }) }
+        }
+        foreach ($child in $ctl.Controls) { & $walk $child }
+    }
+    & $walk $root
+    if ($root -is [Windows.Forms.Form]) { if ($root.IsHandleCreated) { Set-OgdTitleBar $root $dark } else { $root.Add_HandleCreated({ param($f) Set-OgdTitleBar $f $script:OgdDark }) } }
+}
 
 # ---------------------------------------------------------------------------
 # Splash: one of the original #OGD wallpapers, darkened, with title and a thin progress line.
@@ -101,7 +140,7 @@ function Show-OgdDisclaimer([string]$version, [string]$folder, [string]$lang, [b
     $d = New-Object Windows.Forms.Form
     $d.StartPosition = 'CenterScreen'; $d.FormBorderStyle = 'FixedDialog'; $d.MaximizeBox = $false; $d.MinimizeBox = $false
     $d.ClientSize = New-Object Drawing.Size 680, 560; $d.Font = New-Object Drawing.Font('Segoe UI', 9.5); $d.TopMost = $true
-    $band = New-Object Windows.Forms.Panel; $band.BackColor = $script:Accent; $band.Location = '0,0'; $band.Size = '680,6'
+    $band = New-Object Windows.Forms.Panel; $band.BackColor = $script:Accent; $band.Location = '0,0'; $band.Size = '680,6'; $band.Tag = 'accent'
     $head = New-Object Windows.Forms.Label; $head.Location = '18,16'; $head.Size = '520,26'; $head.Font = New-Object Drawing.Font('Segoe UI Semibold', 12)
     $btnLang = New-Object Windows.Forms.Button; $btnLang.Location = '566,14'; $btnLang.Size = '96,28'; $btnLang.FlatStyle = 'Flat'
     $txt = New-Object Windows.Forms.TextBox; $txt.Location = '18,50'; $txt.Size = '644,410'; $txt.Multiline = $true; $txt.ReadOnly = $true
@@ -118,12 +157,13 @@ function Show-OgdDisclaimer([string]$version, [string]$folder, [string]$lang, [b
         $txt.Text = $(if ($t) { $t } else { $l.Missing }); $txt.SelectionStart = 0; $txt.ScrollToCaret()
     }
     & $apply
-    $chk.Add_CheckedChanged({ $btnOk.Enabled = $chk.Checked; if ($chk.Checked) { $btnOk.BackColor = $script:Accent; $btnOk.ForeColor = [Drawing.Color]::White } else { $btnOk.BackColor = [Drawing.SystemColors]::Control; $btnOk.ForeColor = [Drawing.SystemColors]::ControlText } })
+    $chk.Add_CheckedChanged({ $btnOk.Enabled = $chk.Checked; $tc = Get-OgdColors $script:OgdDark; if ($chk.Checked) { $btnOk.BackColor = $script:Accent; $btnOk.ForeColor = [Drawing.Color]::White } else { $btnOk.BackColor = $tc.Button; $btnOk.ForeColor = $tc.Fore } })
     $btnLang.Add_Click({ $state.Lang = $(if ($state.Lang -eq 'en') { 'it' } else { 'en' }); & $apply })
     $btnOk.Add_Click({ $state.Result = $true; $d.Close() })
     $btnNo.Add_Click({ $state.Result = $false; $d.Close() })
     $d.Controls.AddRange(@($band, $head, $btnLang, $txt, $chk, $btnOk, $btnNo))
     $d.AcceptButton = $null; $d.CancelButton = $btnNo
+    Set-OgdTheme $d $script:OgdDark
     [void]$d.ShowDialog()
     $d.Dispose()
     if ($readOnly) { return $true }
@@ -191,9 +231,9 @@ LICENSE
     $c.Text = $(if ($lang -eq 'en') { 'OGD RetroShell - Credits' } else { 'OGD RetroShell - Crediti' })
     $c.StartPosition = 'CenterParent'; $c.FormBorderStyle = 'FixedDialog'; $c.MaximizeBox = $false; $c.MinimizeBox = $false
     $c.ClientSize = New-Object Drawing.Size 640, 540; $c.Font = New-Object Drawing.Font('Segoe UI', 9.5); $c.BackColor = [Drawing.Color]::White
-    $band = New-Object Windows.Forms.Panel; $band.BackColor = $script:Accent; $band.Location = '0,0'; $band.Size = '640,6'
+    $band = New-Object Windows.Forms.Panel; $band.BackColor = $script:Accent; $band.Location = '0,0'; $band.Size = '640,6'; $band.Tag = 'accent'
     $title = New-Object Windows.Forms.Label; $title.Text = 'OGD RetroShell'; $title.Location = '20,16'; $title.Size = '400,44'; $title.Font = New-Object Drawing.Font('Segoe UI Light', 24)
-    $by = New-Object Windows.Forms.Label; $by.Text = '#OGD Productions'; $by.Location = '24,62'; $by.Size = '400,22'; $by.ForeColor = $script:Accent; $by.Font = New-Object Drawing.Font('Segoe UI Semibold', 10.5)
+    $by = New-Object Windows.Forms.Label; $by.Text = '#OGD Productions'; $by.Location = '24,62'; $by.Size = '400,22'; $by.ForeColor = $script:Accent; $by.Tag = 'accent'; $by.Font = New-Object Drawing.Font('Segoe UI Semibold', 10.5)
     $body = New-Object Windows.Forms.TextBox; $body.Location = '20,96'; $body.Size = '600,380'; $body.Multiline = $true; $body.ReadOnly = $true; $body.BorderStyle = 'None'
     $body.BackColor = [Drawing.Color]::White; $body.ScrollBars = 'Vertical'; $body.Font = New-Object Drawing.Font('Segoe UI', 9.5)
     $body.Text = ($(if ($lang -eq 'en') { $en } else { $it })) -replace "`r?`n", "`r`n"
@@ -205,6 +245,8 @@ LICENSE
     $btnClose.Add_Click({ $c.Close() })
     $c.CancelButton = $btnClose
     $c.Controls.AddRange(@($band, $title, $by, $body, $btnSite, $btnRead, $btnClose))
+    Set-OgdTheme $c $script:OgdDark
+    if ($script:OgdDark) { $by.BackColor = (Get-OgdColors $true).Back } else { foreach ($x in @($c, $title, $by, $body)) { $x.BackColor = [Drawing.Color]::White } }
     [void]$c.ShowDialog()
     $c.Dispose()
 }

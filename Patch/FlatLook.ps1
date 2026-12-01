@@ -16,7 +16,7 @@ param(
     [string]$ReportPath
 )
 $ErrorActionPreference = 'Stop'
-$version = '1.4.2 PRE-ALPHA'
+$version = '1.4.3.5 PRE-ALPHA'
 $stateFile = Join-Path $env:LOCALAPPDATA 'OGD\RetroShell\FlatLook\original-state.json'
 
 function V([string]$msg) { [Console]::Out.WriteLine('[Piatto] ' + $msg) }
@@ -34,6 +34,9 @@ $values = @(
     @{ Path = 'HKCU:\Software\Microsoft\Windows\DWM'; Name = 'EnableAeroPeek'; Kind = 'DWord'; Value = 0; Why = 'Anteprima desktop (Peek) spenta: meno lavoro per DWM' }
     @{ Path = $adv; Name = 'ListviewAlphaSelect'; Kind = 'DWord'; Value = 0; Why = 'Rettangolo di selezione pieno, senza trasparenza (1.3.0)' }
     @{ Path = $adv; Name = 'ListviewShadow'; Kind = 'DWord'; Value = 0; Why = 'Etichette delle icone del desktop senza ombra: piatte (1.3.0)' }
+    # 1.4.3.5 - 3D minimo: righe di Esplora file fitte come in Windows 10, Opzioni prestazioni coerenti.
+    @{ Path = $adv; Name = 'UseCompactMode'; Kind = 'DWord'; Value = 1; Why = 'Esplora file compatto come Windows 10: meno spazio vuoto tra le righe (1.4.3.5)' }
+    @{ Path = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\VisualEffects'; Name = 'VisualFXSetting'; Kind = 'DWord'; Value = 3; Why = 'Opzioni prestazioni su "Personalizzate": nessun effetto rimesso da Windows (1.4.3.5)' }
 )
 # Light/Dark: the two official switches of Settings > Personalization > Colors.
 $modeValues = @(

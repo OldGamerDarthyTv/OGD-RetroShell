@@ -23,7 +23,7 @@ $shareName = 'OGD'
 $smbName = 'OGD-VM'
 
 if (-not $HostPath) {
-    # Tools\ is inside OGD_RetroShell_1.4.2_PRE-ALPHA; the shared folder lives next to the versions, in the project's Lab.
+    # Tools\ is inside OGD_RetroShell_1.4.3.5_PRE-ALPHA; the shared folder lives next to the versions, in the project's Lab.
     $candidates = @(
         (Join-Path (Split-Path (Split-Path $PSScriptRoot)) 'Lab\VM-Condivisa'),
         (Join-Path (Split-Path $PSScriptRoot) 'VM-Condivisa')
