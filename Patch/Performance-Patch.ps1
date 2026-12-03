@@ -202,14 +202,22 @@ $report = [ordered]@{ Version = $version; Action = $Action; Scope = $Scope; AtUt
 $doUser = $Scope -in @('User', 'Both') -and -not $Elevated
 $doMachine = $Scope -in @('Machine', 'Both')
 
+# 1.4.5.1: Recall state read from the servicing registry (instant). DISM (Get-WindowsOptionalFeature) can take
+# minutes - in PowerShell 7 and as administrator it took 2 minutes on the user's PC - so it runs only when Recall
+# is really enabled and has to be removed.
+function Get-RecallFast {
+    $k = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Component Based Servicing\Notifications\OptionalFeatures\Recall'
+    $sel = (Get-ItemProperty -LiteralPath $k -Name Selection -ErrorAction SilentlyContinue).Selection
+    if ($null -eq $sel) { return 'NotPresent' }
+    if ([int]$sel -eq 1) { 'Enabled' } else { 'Disabled' }
+}
 switch ($Action) {
     'Inspect' {
         foreach ($d in $userValues + $machineValues) { $report.Items += [ordered]@{ Setting = "$($d.Path)\$($d.Name)"; Current = (Current $d); Target = $d.Value; Why = $d.Why } }
         foreach ($s in $spiSwitches) { $report.Items += [ordered]@{ Setting = "SPI $($s.Name)"; Current = (Get-Spi $s); Target = $s.Target; Why = $s.Why } }
         $report.Items += [ordered]@{ Setting = 'SPI MinMaxAnimation'; Current = (Get-MinMaxAnimation); Target = 0; Why = 'Animazione riduci/ingrandisci' }
-        $rf = $null
-        try { $rf = Get-WindowsOptionalFeature -Online -FeatureName 'Recall' -ErrorAction Stop } catch { }   # needs admin; Inspect stays read-only
-        $report.Items += [ordered]@{ Setting = 'Funzionalita Recall'; Current = $(if ($rf) { [string]$rf.State } else { 'Non presente o lettura richiede amministratore' }); Target = 'Disabled'; Why = 'Recall disinstallato' }
+        $rf = Get-RecallFast
+        $report.Items += [ordered]@{ Setting = 'Funzionalita Recall'; Current = $(if ($rf -eq 'NotPresent') { 'Non presente su questo PC' } else { $rf }); Target = 'Disabled'; Why = 'Recall disinstallato' }
         $report.UserBackupPresent = Test-Path -LiteralPath $userStateFile
         $report.MachineBackupPresent = Test-Path -LiteralPath $machineStateFile
     }
@@ -251,7 +259,8 @@ switch ($Action) {
                 else { $report.Messages += "Parte macchina eseguita con UAC (codice $($script:machineExitCode))" }
             }
             else {
-                $recall = Get-WindowsOptionalFeature -Online -FeatureName 'Recall' -ErrorAction SilentlyContinue
+                $rfast = Get-RecallFast
+                $recall = if ($rfast -eq 'NotPresent') { $null } else { [pscustomobject]@{ State = $rfast } }
                 if (-not (Test-Path -LiteralPath $machineStateFile)) {
                     $state = [ordered]@{ Version = $version; SavedUtc = [DateTime]::UtcNow.ToString('o'); Registry = @(); RecallFeature = $(if ($recall) { [string]$recall.State } else { 'NotPresent' }) }
                     foreach ($d in $machineValues) { $state.Registry += (Get-Original $d) }

@@ -41,7 +41,7 @@ function Find-Pwsh {
 }
 $pwsh = if ($env:OGD_RETROSHELL_PS -eq '5') { $null } else { Find-Pwsh }
 $psExe = if ($pwsh) { $pwsh } else { $ps51 }
-$only51 = @('New-RestorePoint.ps1')
+$only51 = @('New-RestorePoint.ps1', 'Remove-RecallWidgets.ps1')   # 1.4.5.1: Appx is native only in 5.1
 # 1.4.5.0: the verbose lines are also written, in colour, to the PowerShell window that started the app.
 $script:console = $false
 try { if (-not $env:OGD_LAUNCHER_SELFTEST -and [Environment]::UserInteractive -and $Host.UI.RawUI) { [Console]::OutputEncoding = [Text.Encoding]::UTF8; $Host.UI.RawUI.WindowTitle = "OGD RetroShell $version - verbose"; $script:console = $true } } catch { }
@@ -693,7 +693,7 @@ $form.Add_Shown({
         Set-Busy $false
         if (-not $env:OGD_LAUNCHER_SELFTEST) { [void][Windows.Forms.MessageBox]::Show(((S 'MissingFiles') -f $list), (S 'Title'), 'OK', 'Error') }
     }
-    else { Set-Busy $true; try { Update-Status; Add-Log (S 'Done') } catch { Add-Log ((S 'Failed') -f $_.Exception.Message) } finally { Set-Busy $false } }
+    else { Set-Busy $true; $sw = [Diagnostics.Stopwatch]::StartNew(); try { Update-Status; Add-Log (S 'Done') } catch { Add-Log ((S 'Failed') -f $_.Exception.Message) } finally { Set-Busy $false; Add-Verbose ("== Controllo iniziale completato in {0:N1} s" -f $sw.Elapsed.TotalSeconds) } }
     # Self-test (read-only): OGD_LAUNCHER_SELFTEST=<file> dumps what the window shows, then closes.
     if ($env:OGD_LAUNCHER_SELFTEST) {
         $buttons = (@($btnCheck, $btnApply, $btnRemove, $btnMeasure, $btnReports, $btnClose) | ForEach-Object { $_.Text }) -join ' | '

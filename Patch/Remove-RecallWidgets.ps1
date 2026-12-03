@@ -23,9 +23,22 @@ $stateFile = Join-Path $env:ProgramData 'OGD\RetroShell\RecallWidgets\original-s
 $widgetsName = 'MicrosoftWindows.Client.WebExperience'
 $widgetsStoreId = '9MSSGKG348SP'
 $script:errors = @()
-# 1.4.5.0: in PowerShell 7 the Appx cmdlets work only through the Windows PowerShell compatibility layer.
-if ($PSVersionTable.PSEdition -eq 'Core') {
+# 1.4.5.0: in PowerShell 7 the Appx cmdlets work only through the Windows PowerShell compatibility layer
+# (slow to start). 1.4.5.1: loaded only for Apply/Rollback; the launcher runs this module in 5.1 anyway.
+if ($PSVersionTable.PSEdition -eq 'Core' -and $Action -ne 'Inspect') {
     try { Import-Module Appx -UseWindowsPowerShell -WarningAction SilentlyContinue -ErrorAction Stop } catch { }
+}
+# 1.4.5.1: fast, read-only states from the registry (DISM can take minutes).
+function Get-RecallFast {
+    $k = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Component Based Servicing\Notifications\OptionalFeatures\Recall'
+    $sel = (Get-ItemProperty -LiteralPath $k -Name Selection -ErrorAction SilentlyContinue).Selection
+    if ($null -eq $sel) { return 'NotPresent' }
+    if ([int]$sel -eq 1) { 'Enabled' } else { 'Disabled' }
+}
+function Get-WidgetsFast {
+    $repo = 'HKCU:\Software\Classes\Local Settings\Software\Microsoft\Windows\CurrentVersion\AppModel\Repository\Packages'
+    $p = @(Get-ChildItem -LiteralPath $repo -ErrorAction SilentlyContinue | Where-Object { $_.PSChildName -like "$widgetsName`_*" })
+    [ordered]@{ Installed = [bool]$p.Count; Version = $(if ($p.Count) { ($p[0].PSChildName -split '_')[1] } else { $null }); Provisioned = $null }
 }
 
 function V([string]$m) {
@@ -40,6 +53,8 @@ function Get-Widgets {
     [ordered]@{ Installed = [bool]@($all).Count; Version = $(if (@($all).Count) { [string]@($all)[0].Version } else { $null }); Provisioned = [bool]@($prov).Count }
 }
 function Get-Recall {
+    $fast = Get-RecallFast
+    if ($fast -ne 'Enabled') { return $fast }   # only an enabled Recall needs the (slow) DISM answer
     try { $f = Get-WindowsOptionalFeature -Online -FeatureName 'Recall' -ErrorAction Stop; if ($f) { return [string]$f.State } ; return 'NotPresent' }
     catch { if (Test-Admin) { return 'NotPresent' } else { return 'Unknown (serve amministratore)' } }
 }
@@ -133,10 +148,10 @@ if ($Action -ne 'Inspect' -and -not $Elevated -and -not (Test-Admin)) {
     } catch { $script:errors += $_.Exception.Message; V ('ERRORE: ' + $_.Exception.Message) }
     if ($Elevated) { exit $(if ($script:errors.Count) { 2 } else { 0 }) }
 }
-$w = Get-Widgets
+$w = if ($Action -eq 'Inspect') { Get-WidgetsFast } else { Get-Widgets }
 $report.WidgetsInstalled = $w.Installed
 $report.WidgetsVersion = $w.Version
-$report.Recall = Get-Recall
+$report.Recall = if ($Action -eq 'Inspect') { Get-RecallFast } else { Get-Recall }
 $report.BackupPresent = Test-Path -LiteralPath $stateFile
 $report.RestartNeeded = $script:restart
 if ($script:errors.Count) { $report.Errors = $script:errors }

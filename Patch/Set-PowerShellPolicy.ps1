@@ -32,11 +32,15 @@ function Get-Hosts {
         $candidates += @(Get-ChildItem -Path (Join-Path $root 'PowerShell\*\pwsh.exe') -ErrorAction SilentlyContinue | ForEach-Object { $_.FullName })
         $store = Join-Path $root 'pwsh.exe'; if (Test-Path -LiteralPath $store) { $candidates += $store }
     }
-    $seen = @{}
-    foreach ($c in $candidates) {
-        $key = $c.ToLowerInvariant(); if ($seen.ContainsKey($key)) { continue }; $seen[$key] = $true
-        $ver = try { (& $c -NoProfile -NoLogo -Command '$PSVersionTable.PSVersion.ToString()' 2>$null | Select-Object -Last 1) } catch { '?' }
-        $list += [ordered]@{ Name = "PowerShell $ver"; Exe = $c }
+    # 1.4.5.1: every PowerShell 7.x keeps the CurrentUser policy in the same per-user file
+    # (Documents\PowerShell\powershell.config.json), so ONE pwsh is enough - prefer a regular file over a Store
+    # alias, and read the version from the file instead of starting the program (each start costs ~1.5 s).
+    $pick = $candidates | Where-Object { $_ -notlike '*\WindowsApps\pwsh.exe' } | Select-Object -First 1
+    if (-not $pick) { $pick = $candidates | Select-Object -First 1 }
+    if ($pick) {
+        $ver = try { (Get-Item -LiteralPath $pick -ErrorAction Stop).VersionInfo.ProductVersion } catch { $null }
+        if (-not $ver) { $ver = '7.x' }
+        $list += [ordered]@{ Name = "PowerShell $(($ver -split ' ')[0]) (vale per tutti i PowerShell 7)"; Exe = $pick }
     }
     return $list
 }
@@ -69,9 +73,10 @@ switch ($Action) {
             V ("criteri originali salvati: {0}" -f $stateFile)
         } else { V 'criteri originali gia salvati in precedenza: non sovrascritti' }
         foreach ($h in $hosts) {
-            $before = Invoke-In $h.Exe '(Get-ExecutionPolicy -Scope CurrentUser).ToString()'
-            $res = Invoke-In $h.Exe "try { Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy $Policy -Force -ErrorAction Stop; 'ok' } catch { 'ERRORE: ' + `$_.Exception.Message }"
-            $after = Invoke-In $h.Exe '(Get-ExecutionPolicy).ToString()'
+            # 1.4.5.1: one start per PowerShell (read, change only if needed, read the effective policy).
+            $one = Invoke-In $h.Exe "`$b = (Get-ExecutionPolicy -Scope CurrentUser).ToString(); if (`$b -eq '$Policy') { `$r = 'gia impostato' } else { try { Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy $Policy -Force -ErrorAction Stop; `$r = 'ok' } catch { `$r = 'ERRORE: ' + `$_.Exception.Message } }; `$b + '|' + `$r + '|' + (Get-ExecutionPolicy).ToString()"
+            $parts = $one -split '\|', 3
+            $before = $parts[0]; $res = $(if ($parts.Count -ge 2) { $parts[1] } else { $one }); $after = $(if ($parts.Count -ge 3) { $parts[2] } else { '?' })
             V ("{0}: CurrentUser {1} -> {2}, effettivo ora: {3} ({4})" -f $h.Name, $before, $Policy, $after, $res)
             if ($after -ne $Policy -and $after -ne 'Bypass' -and $after -ne 'Unrestricted') { V ("{0}: un criterio di gruppo (GPO) impone '{1}': non modificabile da qui" -f $h.Name, $after) }
             $report.Hosts += [ordered]@{ Name = $h.Name; Exe = $h.Exe; Before = $before; Effective = $after; Result = $res }
