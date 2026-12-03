@@ -1,11 +1,11 @@
-# OGD RetroShell 1.4.5.0 PRE-ALPHA
+# OGD RetroShell 1.4.5.1 PRE-ALPHA
 
 Obiettivo: **tema di Windows 10 su Windows 11, leggero e piatto**, senza spostare niente.
 Menu, Start, taskbar e opzioni di Windows 11 restano dove sono: cambia solo l'aspetto.
 
 ## Avvio
 
-1. Apri `AVVIA.cmd` (oppure `AVVIA-PATCH.cmd`, che ora apre la stessa interfaccia).
+1. Apri `AVVIA.cmd`.
 2. Premi **Verifica**.
 3. **Aspetto piatto e veloce** (spuntato di default): scegli *Lascia com'e*, *Chiaro* o *Scuro*.
    Toglie trasparenze (Mica/Acrylic), ombre e animazioni con sole impostazioni ufficiali per utente:
@@ -47,6 +47,5 @@ Menu, Start, taskbar e opzioni di Windows 11 restano dove sono: cambia solo l'as
 | `ClassicMenu.ps1`, `Performance-Patch.ps1`, `ExplorerPatcherProfile.ps1` | Extra facoltativi |
 | `Shell-Patch.ps1`, `Shell\dxgi.dll` | Livello Shell (proxy dxgi.dll): non serve per il tema; usato solo per rimuovere vecchie installazioni |
 | `Measure-Responsiveness.ps1`, `Compare-Measurements.ps1` | Misure prima/dopo |
-| `Theme-Patch.ps1`, `OGD-RetroShell.ps1`, `Install-ThemeResources.ps1`, `New-PrePatchRestorePoint.ps1`, `Set-RestoreFrequency.ps1` | Motore e GUI **v1.0** (legacy), tenuti per ripristinare installazioni v1.0 |
 
 Nota licenze: gli asset Microsoft in `Assets\Win10` sono solo per uso personale su licenza Windows valida.

@@ -10,7 +10,7 @@ $ErrorActionPreference = 'Stop'
 $built = Join-Path $PSScriptRoot 'build\dxgi.dll'
 $patchShell = Join-Path (Split-Path $PSScriptRoot) 'Patch\Shell'
 $manifestPath = Join-Path $patchShell 'shell-manifest.json'
-if (-not (Test-Path -LiteralPath $built)) { throw "DLL compilata non trovata: $built (lanciare prima build.cmd)" }
+if (-not (Test-Path -LiteralPath $built)) { throw "DLL compilata non trovata: $built (lanciare Shell\BUILD-E-AGGIORNA.cmd)" }
 
 $info = (Get-Item -LiteralPath $built).VersionInfo
 if ($info.ProductName -ne 'OGD RetroShell') { throw "La DLL compilata non ha ProductName 'OGD RetroShell' (trovato '$($info.ProductName)')." }
