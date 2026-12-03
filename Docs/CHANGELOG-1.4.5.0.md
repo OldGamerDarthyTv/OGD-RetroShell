@@ -24,4 +24,4 @@ Richieste dell'utente: verbose nella finestra PowerShell che lancia l'app, Power
 - **Esplora risorse mai da amministratore**: dopo la chiusura lo riavvia Windows con i permessi normali; se non lo fa entro pochi secondi, lo avvia un'attivita pianificata usa-e-getta con permessi limitati (anche per il modulo DLL e la rete di sicurezza del launcher).
 
 ## Verifica automatica
-- Nuovo job: tutte le prove dei moduli anche con PowerShell 7 (`OGD_TEST_PS=7`). 1.4.5.0: 127 prove in 5.1 e 127 in 7, 0 errori (prima di questo changelog), piu le prove finali.
+- Nuovo job: tutte le prove dei moduli anche con PowerShell 7 (`OGD_TEST_PS=7`). 1.4.5.0: 127 prove in PowerShell 5.1 e 127 in PowerShell 7, 0 errori.
