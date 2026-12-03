@@ -33,7 +33,7 @@ param(
     [string]$ReportPath
 )
 $ErrorActionPreference = 'Stop'
-$version = '1.4.5.1 PRE-ALPHA'
+$version = '1.4.5.2 PRE-ALPHA'
 $settingsKey = 'HKCU:\Software\OGD\RetroShell\Shell'
 $sourceDll = Join-Path $PSScriptRoot 'Shell\dxgi.dll'
 $sourceManifest = Join-Path $PSScriptRoot 'Shell\shell-manifest.json'

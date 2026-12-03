@@ -16,7 +16,8 @@ $rows = @(
     @('CPU dwm durante finestre (ms)', $p.WindowsTestCpuMs_dwm, $d.WindowsTestCpuMs_dwm),
     @('CPU explorer durante finestre (ms)', $p.WindowsTestCpuMs_explorer, $d.WindowsTestCpuMs_explorer),
     @('Memoria dwm (MB)', $p.Memory.dwm_WorkingSetMB, $d.Memory.dwm_WorkingSetMB),
-    @('Memoria explorer (MB)', $p.Memory.explorer_WorkingSetMB, $d.Memory.explorer_WorkingSetMB),
+    @('Memoria explorer, shell (MB)', $p.Memory.explorer_WorkingSetMB, $d.Memory.explorer_WorkingSetMB),
+    @('Memoria tutti gli explorer (MB)', $p.Memory.explorerAll_WorkingSetMB, $d.Memory.explorerAll_WorkingSetMB),
     @('Memoria privata dwm (MB)', $p.Memory.dwm_PrivateMB, $d.Memory.dwm_PrivateMB),
     @('Memoria privata explorer (MB)', $p.Memory.explorer_PrivateMB, $d.Memory.explorer_PrivateMB),
     @('Memoria Start (MB)', $p.Memory.StartMenuHost_WorkingSetMB, $d.Memory.StartMenuHost_WorkingSetMB),
@@ -32,8 +33,9 @@ if ($d.PSObject.Properties['RetroShellApplied'] -and -not $d.RetroShellApplied) 
 Out ('{0,-36} {1,10} {2,10} {3,9}' -f 'CONFRONTO (piu basso = meglio)', $Before.ToUpper(), $After.ToUpper(), 'DIFF %')
 foreach ($r in $rows) {
     $pct = ''
+    if ($null -eq $r[1] -or $null -eq $r[2]) { Out ('{0,-36} {1,10} {2,10} {3,9}' -f $r[0], $(if ($null -eq $r[1]) { 'n.d.' } else { $r[1] }), $(if ($null -eq $r[2]) { 'n.d.' } else { $r[2] }), ''); continue }   # 1.4.5.2: value missing in an older measurement
     if ([double]$r[1] -lt 0 -or [double]$r[2] -lt 0) { $pct = 'n.v.' }   # -1 = not valid (process restarted during the measurement)
     elseif ([double]$r[1] -gt 0) { $pct = '{0:+0;-0;0}%' -f ((([double]$r[2] - [double]$r[1]) / [double]$r[1]) * 100) }
     Out ('{0,-36} {1,10} {2,10} {3,9}' -f $r[0], $r[1], $r[2], $pct)
 }
-Out 'Nota: in una VM i tempi oscillano; differenze sotto il 10-15% non sono significative.'
+Out 'Nota: i tempi oscillano (piu in una VM); differenze sotto il 10-15% non sono significative. Per un confronto vero: misura PRIMA di applicare (o dopo Rimuovi tutto), poi DOPO, ripetendo ogni misura 2-3 volte.'

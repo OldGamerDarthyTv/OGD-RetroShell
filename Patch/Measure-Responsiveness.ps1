@@ -61,6 +61,28 @@ function CpuMs($name) {
 function Pids($name) { (@(Proc $name | ForEach-Object { $_.Id }) | Sort-Object) -join ',' }
 function Delta($before, $after, $pidsBefore, $name) { if ((Pids $name) -ne $pidsBefore -or $after -lt $before) { $script:invalid += $name; return -1 }; return $after - $before }
 $script:invalid = @()
+# 1.4.5.2: File Explorer is measured on the SHELL process only (the explorer.exe that owns the desktop/taskbar).
+# Folder windows opened by the test can live in extra explorer.exe processes (always when the app runs as
+# administrator): before, those new PIDs looked like a restart (-1) and their memory was added to the shell's.
+if (-not ('OGDMeasure.Shell' -as [type])) {
+Add-Type -Namespace OGDMeasure -Name Shell -MemberDefinition @'
+[DllImport("user32.dll")] public static extern System.IntPtr GetShellWindow();
+[DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(System.IntPtr h, out uint pid);
+'@
+}
+function ShellPid { $p = [uint32]0; $h = [OGDMeasure.Shell]::GetShellWindow(); if ($h -ne [IntPtr]::Zero) { [void][OGDMeasure.Shell]::GetWindowThreadProcessId($h, [ref]$p) }; return [int]$p }
+function CpuMsPid([int]$id) {
+    $p = Get-CimInstance Win32_PerfRawData_PerfProc_Process -Filter "IDProcess = $id" -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($p) { [int]([double]$p.PercentProcessorTime / 10000) } else { -1 }
+}
+function DeltaShell($before, $pidBefore) {
+    $now = ShellPid
+    if ($now -ne $pidBefore -or $pidBefore -eq 0) { $script:invalid += 'explorer (shell)'; return -1 }
+    $after = CpuMsPid $now
+    if ($before -lt 0 -or $after -lt $before) { $script:invalid += 'explorer (shell)'; return -1 }
+    return $after - $before
+}
+function ShellMB([string]$what) { $pr = Get-Process -Id (ShellPid) -ErrorAction SilentlyContinue; if (-not $pr) { return -1 }; [Math]::Round($(if ($what -eq 'ws') { $pr.WorkingSet64 } else { $pr.PrivateMemorySize64 }) / 1MB, 1) }
 function WsMB($name) { $t = 0; foreach ($p in (Proc $name)) { $t += $p.WorkingSet64 }; return [Math]::Round($t / 1MB, 1) }
 function PrivMB($name) { $t = 0; foreach ($p in (Proc $name)) { $t += $p.PrivateMemorySize64 }; return [Math]::Round($t / 1MB, 1) }
 
@@ -82,22 +104,23 @@ Write-Host "Misura '$Label': non toccare mouse e tastiera per circa 2 minuti..."
 Start-Sleep -Seconds 10
 
 # 1) Idle cost of composition and shell (20 s)
-$pd = Pids 'dwm'; $pe = Pids 'explorer'
-$d0 = CpuMs 'dwm'; $e0 = CpuMs 'explorer'; Start-Sleep -Seconds 20; $d1 = CpuMs 'dwm'; $e1 = CpuMs 'explorer'
+$pd = Pids 'dwm'; $sp = ShellPid
+$d0 = CpuMs 'dwm'; $e0 = CpuMsPid $sp; Start-Sleep -Seconds 20; $d1 = CpuMs 'dwm'
 $r.IdleCpuMs_dwm_20s = Delta $d0 $d1 $pd 'dwm'
-$r.IdleCpuMs_explorer_20s = Delta $e0 $e1 $pe 'explorer'
+$r.IdleCpuMs_explorer_20s = DeltaShell $e0 $sp
 
 # 2) Explorer windows (composition + shell work while opening/closing)
-$pd = Pids 'dwm'; $pe = Pids 'explorer'
-$d0 = CpuMs 'dwm'; $e0 = CpuMs 'explorer'
+$pd = Pids 'dwm'; $sp = ShellPid; $explorersBefore = @(Proc 'explorer').Count
+$d0 = CpuMs 'dwm'; $e0 = CpuMsPid $sp
 $a = Measure-WindowOpen 'C:\Windows\System32'
 $b = Measure-WindowOpen $null
 $r.OpenFolderMs = $a; $r.OpenFolderMedianMs = Median $a
 $r.OpenDefaultMs = $b; $r.OpenDefaultMedianMs = Median $b
 $r.WindowsTestCpuMs_dwm = Delta $d0 (CpuMs 'dwm') $pd 'dwm'
-$r.WindowsTestCpuMs_explorer = Delta $e0 (CpuMs 'explorer') $pe 'explorer'
+$r.WindowsTestCpuMs_explorer = DeltaShell $e0 $sp
+$r.ExplorerProcesses = [ordered]@{ Before = $explorersBefore; After = @(Proc 'explorer').Count; ShellPid = (ShellPid) }
 if ($script:invalid.Count) {
-    $r.Warning = 'Valori CPU -1 = non validi: ' + (($script:invalid | Select-Object -Unique) -join ', ') + ' si e riavviato durante la misura. Ripetere la misura.'
+    $r.Warning = 'Valori CPU -1 = non validi: ' + (($script:invalid | Select-Object -Unique) -join ', ') + ' si e davvero riavviato durante la misura (la shell, non una finestra in piu). Ripetere la misura.'
     Write-Host $r.Warning -ForegroundColor Yellow
 }
 
@@ -111,7 +134,8 @@ $r.ShellVerbsMs = $v; $r.ShellVerbsMedianMs = Median $v
 $os = Get-CimInstance Win32_OperatingSystem
 $r.Memory = [ordered]@{
     dwm_WorkingSetMB = WsMB 'dwm'; dwm_PrivateMB = PrivMB 'dwm'
-    explorer_WorkingSetMB = WsMB 'explorer'; explorer_PrivateMB = PrivMB 'explorer'
+    explorer_WorkingSetMB = ShellMB 'ws'; explorer_PrivateMB = ShellMB 'priv'
+    explorerAll_WorkingSetMB = WsMB 'explorer'; explorerAll_Processes = @(Proc 'explorer').Count
     StartMenuHost_WorkingSetMB = WsMB 'StartMenuExperienceHost'; SearchHost_WorkingSetMB = WsMB 'SearchHost'
     Widgets_WorkingSetMB = (WsMB 'Widgets') + (WsMB 'WidgetService')
     System_UsedMB = [int](($os.TotalVisibleMemorySize - $os.FreePhysicalMemory) / 1KB)
@@ -137,7 +161,8 @@ Write-Host "=== RISULTATO $Label ===" -ForegroundColor Green
 "{0,-42} {1}" -f 'CPU dwm durante finestre (ms)', $r.WindowsTestCpuMs_dwm
 "{0,-42} {1}" -f 'CPU explorer durante finestre (ms)', $r.WindowsTestCpuMs_explorer
 "{0,-42} {1}" -f 'Memoria dwm (MB)', $r.Memory.dwm_WorkingSetMB
-"{0,-42} {1}" -f 'Memoria explorer (MB)', $r.Memory.explorer_WorkingSetMB
+"{0,-42} {1}" -f 'Memoria explorer, shell (MB)', $r.Memory.explorer_WorkingSetMB
+"{0,-42} {1}" -f ('Memoria tutti gli explorer (MB, ' + $r.Memory.explorerAll_Processes + ' processi)'), $r.Memory.explorerAll_WorkingSetMB
 "{0,-42} {1}" -f 'Memoria usata sistema (MB)', $r.Memory.System_UsedMB
 "{0,-42} {1}" -f 'Processi', $r.Memory.ProcessCount
 "{0,-42} {1}" -f 'GPU 3D dwm (%)', $r.dwm_GPU3D_Percent

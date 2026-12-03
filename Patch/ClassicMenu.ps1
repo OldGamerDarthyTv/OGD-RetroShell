@@ -10,7 +10,7 @@
 [CmdletBinding()]
 param([ValidateSet('Inspect', 'Apply', 'Rollback')][string]$Action = 'Inspect', [string]$ReportPath)
 $ErrorActionPreference = 'Stop'
-$version = '1.4.5.1 PRE-ALPHA'
+$version = '1.4.5.2 PRE-ALPHA'
 $clsidKey = 'HKCU:\Software\Classes\CLSID\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}'
 $inprocKey = Join-Path $clsidKey 'InprocServer32'
 $stateFile = Join-Path $env:LOCALAPPDATA 'OGD\RetroShell\ClassicMenu\original-state.json'
