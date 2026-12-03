@@ -1,0 +1,3 @@
+OGD Themes Pack - sfondi 4K (3840x2160) di #OGD Productions, generati con ChatGPT (OpenAI), consegna del 1/12/2026.
+Onde, Aurora, Orizzonte e Prisma, ognuno in versione chiara e scura.
+Usati da Install-FlatTheme.ps1 -ThemesPack (spunta "OGD Themes Pack" nellapp).

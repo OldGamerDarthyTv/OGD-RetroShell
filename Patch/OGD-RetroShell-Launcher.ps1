@@ -59,6 +59,7 @@ $T = @{
         OptFlat = 'Aspetto piatto e veloce: niente trasparenze, ombre e animazioni (menu e Start restano dove sono)'
         FlatMode = '      Chiaro o scuro:'; StFlatOn = 'Aspetto piatto: ATTIVO ({0})'; StFlatOff = 'Aspetto piatto: non attivo ({0})'
         OptTheme = 'Tema "Piatto" (blu di Windows 10, segue Chiaro/Scuro), sfondo:'
+        OptPack = 'OGD Themes Pack'; PackInstalled = 'OGD Themes Pack installato: 8 temi extra (Onde, Aurora, Orizzonte, Prisma, chiari e scuri), li trovi anche in Impostazioni > Personalizzazione > Temi.'
         OptIcons = 'Icone stile Windows 10 modernizzato: desktop, cartelle, unita, Pannello di controllo (UAC)'
         OptOgdIcons = 'anche le 7 icone con il marchio OGD (Questo PC, Rete, Desktop, OneDrive, Programmi, Firewall)'
         OptFast = 'Velocizza Esplora file: azzera le viste salvate delle cartelle (con backup) e usa il tipo cartella generico'
@@ -115,6 +116,7 @@ $T = @{
         OptFlat = 'Flat and fast look: no transparency, shadows or animations (menus and Start stay where they are)'
         FlatMode = '      Light or dark:'; StFlatOn = 'Flat look: ACTIVE ({0})'; StFlatOff = 'Flat look: not active ({0})'
         OptTheme = '"Flat" theme (Windows 10 blue, follows Light/Dark), wallpaper:'
+        OptPack = 'OGD Themes Pack'; PackInstalled = 'OGD Themes Pack installed: 8 extra themes (Onde, Aurora, Orizzonte, Prisma, light and dark), also in Settings > Personalization > Themes.'
         OptIcons = 'Modernized Windows 10 icons: desktop, folders, drives, Control Panel (UAC)'
         OptOgdIcons = 'also the 7 icons with the OGD mark (This PC, Network, Desktop, OneDrive, Programs, Firewall)'
         OptFast = 'Speed up File Explorer: reset saved folder views (backed up) and use the generic folder type'
@@ -291,7 +293,7 @@ function Set-Busy([bool]$busy) {
     # Windows 10 aero.msstyles stopped File Explorer from opening folders in BOTH Light and Dark (see StyleDev).
     # The radio buttons choose Light/Dark for the flat look (the original Windows 10 msstyles stays disabled, see StyleDev).
     foreach ($b in @($rbStyleNone, $rbStyleLight, $rbStyleDark)) { $b.Enabled = (-not $busy) -and $chkFlat.Checked }
-    $chkFlat.Enabled = -not $busy; $chkTheme.Enabled = -not $busy; $cmbWall.Enabled = -not $busy; $chkIcons.Enabled = -not $busy; $chkOgdIcons.Enabled = (-not $busy) -and $chkIcons.Checked; $chkFast.Enabled = -not $busy
+    $chkFlat.Enabled = -not $busy; $chkTheme.Enabled = -not $busy; $cmbWall.Enabled = -not $busy; $chkPack.Enabled = (-not $busy) -and $chkTheme.Checked; $chkIcons.Enabled = -not $busy; $chkOgdIcons.Enabled = (-not $busy) -and $chkIcons.Checked; $chkFast.Enabled = -not $busy
     $chkIconsAll.Enabled = (-not $busy) -and $chkIcons.Checked; $cmbIconStyle.Enabled = (-not $busy) -and $chkIcons.Checked; $chkAI.Enabled = -not $busy; $cmbTheme.Enabled = -not $busy
     if ($busy) { $chkEP.Enabled = $false; $chkAccent.Enabled = $false; $chkInstant.Enabled = $false; $chkTitle.Enabled = $false; $chkEverywhere.Enabled = $false } elseif (Get-Variable -Name dllAvailable -Scope Script -ErrorAction SilentlyContinue) { $chkEP.Enabled = $script:dllAvailable; $sub = $script:dllAvailable -and $chkEP.Checked; Update-DllSubs $sub }
     $form.UseWaitCursor = $busy
@@ -347,9 +349,12 @@ $lblStatus = New-Object Windows.Forms.Label; $lblStatus.Location = '12,22'; $lbl
 $grpOpt = New-Object Windows.Forms.GroupBox; $grpOpt.Location = '16,218'; $grpOpt.Size = '732,140'
 $chkFlat = New-Object Windows.Forms.CheckBox; $chkFlat.Location = '14,24'; $chkFlat.Size = '700,22'; $chkFlat.Checked = $true
 $chkFlat.Add_CheckedChanged({ foreach ($b in @($rbStyleNone, $rbStyleLight, $rbStyleDark)) { $b.Enabled = $chkFlat.Checked } })
-$chkTheme = New-Object Windows.Forms.CheckBox; $chkTheme.Location = '14,76'; $chkTheme.Size = '430,22'; $chkTheme.Checked = $false
-$cmbWall = New-Object Windows.Forms.ComboBox; $cmbWall.Location = '450,74'; $cmbWall.Size = '200,24'; $cmbWall.DropDownStyle = 'DropDownList'
-[void]$cmbWall.Items.AddRange(@('Onde', 'Aurora', 'Orizzonte', 'Windows 10')); $cmbWall.SelectedIndex = 0
+$chkTheme = New-Object Windows.Forms.CheckBox; $chkTheme.Location = '14,76'; $chkTheme.Size = '400,22'; $chkTheme.Checked = $false
+$cmbWall = New-Object Windows.Forms.ComboBox; $cmbWall.Location = '418,74'; $cmbWall.Size = '150,24'; $cmbWall.DropDownStyle = 'DropDownList'
+# 1.4.5.2: the four OGD Themes Pack wallpapers can be applied directly too.
+[void]$cmbWall.Items.AddRange(@('Onde', 'Aurora', 'Orizzonte', 'Windows 10', 'Pack: Onde', 'Pack: Aurora', 'Pack: Orizzonte', 'Pack: Prisma')); $cmbWall.SelectedIndex = 0
+# 1.4.5.2: OGD Themes Pack - installs the extra themes (also listed in Settings > Personalization > Themes).
+$chkPack = New-Object Windows.Forms.CheckBox; $chkPack.Location = '576,76'; $chkPack.Size = '148,22'; $chkPack.Checked = $true; $chkPack.Enabled = $false
 $chkIcons = New-Object Windows.Forms.CheckBox; $chkIcons.Location = '14,102'; $chkIcons.Size = '700,22'; $chkIcons.Checked = $false
 # 1.3.9: the 7 icons with the OGD mark are installed ONLY if this is ticked (off by default).
 $chkOgdIcons = New-Object Windows.Forms.CheckBox; $chkOgdIcons.Location = '34,128'; $chkOgdIcons.Size = '680,22'; $chkOgdIcons.Checked = $false; $chkOgdIcons.Enabled = $false
@@ -374,7 +379,7 @@ $chkEverywhere = New-Object Windows.Forms.CheckBox; $chkEverywhere.Location = '4
 $chkEP.Add_CheckedChanged({ Update-DllSubs ($chkEP.Checked -and $chkEP.Enabled) })
 $chkRestore = New-Object Windows.Forms.CheckBox; $chkRestore.Location = '14,336'; $chkRestore.Size = '700,22'; $chkRestore.Checked = $true; $chkRestore.Enabled = $false
 $grpOpt.Size = '732,368'
-$grpOpt.Controls.AddRange(@($chkFlat, $chkTheme, $cmbWall, $chkIcons, $chkOgdIcons, $chkIconsAll, $lblIconStyle, $cmbIconStyle, $chkAI, $chkFast, $chkMenu, $chkPerf, $lblStyle, $rbStyleNone, $rbStyleLight, $rbStyleDark, $chkEP, $chkAccent, $chkInstant, $chkTitle, $chkEverywhere, $chkRestore))
+$grpOpt.Controls.AddRange(@($chkFlat, $chkTheme, $cmbWall, $chkPack, $chkIcons, $chkOgdIcons, $chkIconsAll, $lblIconStyle, $cmbIconStyle, $chkAI, $chkFast, $chkMenu, $chkPerf, $lblStyle, $rbStyleNone, $rbStyleLight, $rbStyleDark, $chkEP, $chkAccent, $chkInstant, $chkTitle, $chkEverywhere, $chkRestore))
 
 $btnCheck = New-Object Windows.Forms.Button; $btnCheck.Location = '16,596'; $btnCheck.Size = '90,32'
 $btnApply = New-Object Windows.Forms.Button; $btnApply.Location = '112,596'; $btnApply.Size = '90,32'; $btnApply.Font = New-Object Drawing.Font('Segoe UI Semibold', 9.5)
@@ -402,7 +407,7 @@ $form.Controls.AddRange(@($lblTitle, $btnCredits, $lblTheme, $cmbTheme, $lblLang
 function Update-Texts {
     $form.Text = (S 'Title') + ' - #OGD Productions'; $lblTitle.Text = S 'Title'; $btnCredits.Text = S 'Credits'; $lblLang.Text = S 'Lang'; $lblSub.Text = S 'Subtitle'
     $grpStatus.Text = S 'Status'; $grpOpt.Text = S 'Options'; $grpLog.Text = S 'Log'; $grpVerbose.Text = S 'Verbose'
-    $chkFlat.Text = S 'OptFlat'; $chkTheme.Text = S 'OptTheme'; $chkIcons.Text = S 'OptIcons'; $chkOgdIcons.Text = S 'OptOgdIcons'; $chkFast.Text = S 'OptFast'; $chkMenu.Text = S 'OptMenu'; $chkPerf.Text = S 'OptPerf'; $chkRestore.Text = S 'OptRestore'
+    $chkFlat.Text = S 'OptFlat'; $chkTheme.Text = S 'OptTheme'; $chkPack.Text = S 'OptPack'; $chkIcons.Text = S 'OptIcons'; $chkOgdIcons.Text = S 'OptOgdIcons'; $chkFast.Text = S 'OptFast'; $chkMenu.Text = S 'OptMenu'; $chkPerf.Text = S 'OptPerf'; $chkRestore.Text = S 'OptRestore'
     $lblStyle.Text = S 'FlatMode'; $rbStyleNone.Text = S 'StyleNone'; $rbStyleLight.Text = S 'StyleLight'; $rbStyleDark.Text = S 'StyleDark'
     $lblTheme.Text = S 'AppTheme'; $chkIconsAll.Text = S 'OptIconsAll'; $lblIconStyle.Text = S 'IconStyle'; $chkAI.Text = S 'OptAI'
     $script:themeLoading = $true; $keepTheme = $cmbTheme.SelectedIndex; $cmbTheme.Items.Clear(); [void]$cmbTheme.Items.AddRange(@((S 'AppLight'), (S 'AppDark'))); $cmbTheme.SelectedIndex = $(if ($keepTheme -ge 0) { $keepTheme } elseif ($script:appDark) { 1 } else { 0 }); $script:themeLoading = $false
@@ -496,7 +501,7 @@ $btnApply.Add_Click({
     if (-not $chkFlat.Checked -and -not $chkTheme.Checked -and -not $chkIcons.Checked -and -not $chkFast.Checked -and -not $chkMenu.Checked -and -not $chkPerf.Checked -and -not $chkEP.Checked -and -not $chkAI.Checked) { [void][Windows.Forms.MessageBox]::Show((S 'NothingSelected'), (S 'Title')); return }
     $what = @()
     if ($chkFlat.Checked) { $what += ' - ' + (S 'OptFlat') + $(if ($flatMode -eq 'Light') { ' (' + (S 'ModeLight') + ')' } elseif ($flatMode -eq 'Dark') { ' (' + (S 'ModeDark') + ')' } else { '' }) }
-    if ($chkTheme.Checked) { $what += ' - ' + (S 'OptTheme') + ' ' + $cmbWall.SelectedItem }
+    if ($chkTheme.Checked) { $what += ' - ' + (S 'OptTheme') + ' ' + $cmbWall.SelectedItem + $(if ($chkPack.Checked) { ' + ' + (S 'OptPack') } else { '' }) }
     if ($chkIcons.Checked) { $what += ' - ' + (S 'OptIcons') }
     if ($chkIcons.Checked -and $chkOgdIcons.Checked) { $what += ' - ' + (S 'OptOgdIcons') }
     if ($chkIcons.Checked) { $what += '   ' + (S 'IconStyle') + ' ' + $cmbIconStyle.SelectedItem + $(if ($chkIconsAll.Checked) { ', ' + (S 'OptIconsAll') } else { '' }) }
@@ -530,8 +535,11 @@ $btnApply.Add_Click({
                 $light = (Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize' -Name AppsUseLightTheme -ErrorAction SilentlyContinue).AppsUseLightTheme
                 $themeMode = if ($light -eq 0) { 'Dark' } else { 'Light' }
             }
-            $wallChoice = ([string]$cmbWall.SelectedItem).Replace(' ', '')
-            $tr = Invoke-Module 'Install-FlatTheme.ps1' @('-Action', 'Apply', '-Mode', $themeMode, '-Wallpaper', $wallChoice, '-ReportPath', (Join-Path $reports 'theme-apply.json'))
+            $wallChoice = ([string]$cmbWall.SelectedItem).Replace(' ', '').Replace(':', '')
+            $themeArgs = @('-Action', 'Apply', '-Mode', $themeMode, '-Wallpaper', $wallChoice, '-ReportPath', (Join-Path $reports 'theme-apply.json'))
+            if ($chkPack.Checked) { $themeArgs += '-ThemesPack' }
+            $tr = Invoke-Module 'Install-FlatTheme.ps1' $themeArgs
+            if ($chkPack.Checked -and $tr.Code -eq 0) { Add-Log (S 'PackInstalled') }
             if ($tr.Code -eq 0) { Add-Log (S 'ThemeApplied') } else { Add-Log ((S 'Failed') -f 'Install-FlatTheme.ps1') }
         }
         if ($chkIcons.Checked) {
@@ -663,6 +671,7 @@ $btnExplorer.Add_Click({
     try { Add-Log (S 'ExplorerTip'); Restart-Explorer; Add-Log (S 'ExplorerRestarted') }
     catch { Add-Log ((S 'Failed') -f $_.Exception.Message) } finally { Set-Busy $false }
 })
+$chkTheme.Add_CheckedChanged({ $chkPack.Enabled = $chkTheme.Checked })
 $chkIcons.Add_CheckedChanged({ $chkOgdIcons.Enabled = $chkIcons.Checked; $chkIconsAll.Enabled = $chkIcons.Checked; $cmbIconStyle.Enabled = $chkIcons.Checked; if (-not $chkIcons.Checked) { $chkOgdIcons.Checked = $false } })
 $cmbTheme.Add_SelectedIndexChanged({
     if ($script:themeLoading) { return }
@@ -715,7 +724,7 @@ $form.Add_Shown({
     # Self-test (read-only): OGD_LAUNCHER_SELFTEST=<file> dumps what the window shows, then closes.
     if ($env:OGD_LAUNCHER_SELFTEST) {
         $buttons = (@($btnCheck, $btnApply, $btnRemove, $btnMeasure, $btnExplorer, $btnReports, $btnClose) | ForEach-Object { $_.Text }) -join ' | '
-        $dump = @($form.Text, $lblSub.Text, '--', $lblStatus.Text, '--', $chkFlat.Text, $chkTheme.Text, $chkIcons.Text, $chkOgdIcons.Text, $chkIconsAll.Text, ($lblIconStyle.Text + ' ' + $cmbIconStyle.Text), $chkAI.Text, ('Tema app: ' + $cmbTheme.Text), $chkFast.Text, $chkMenu.Text, $chkPerf.Text, $chkRestore.Text, '--', $buttons, '--', $log.Text)
+        $dump = @($form.Text, $lblSub.Text, '--', $lblStatus.Text, '--', $chkFlat.Text, $chkTheme.Text, $chkPack.Text, $chkIcons.Text, $chkOgdIcons.Text, $chkIconsAll.Text, ($lblIconStyle.Text + ' ' + $cmbIconStyle.Text), $chkAI.Text, ('Tema app: ' + $cmbTheme.Text), $chkFast.Text, $chkMenu.Text, $chkPerf.Text, $chkRestore.Text, '--', $buttons, '--', $log.Text)
         [IO.File]::WriteAllText($env:OGD_LAUNCHER_SELFTEST, ($dump -join [Environment]::NewLine), (New-Object Text.UTF8Encoding($false)))
         $form.Close()
     }

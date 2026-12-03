@@ -21,7 +21,8 @@
 param(
     [ValidateSet('Inspect', 'Install', 'Apply', 'Remove')][string]$Action = 'Inspect',
     [ValidateSet('Light', 'Dark')][string]$Mode = 'Light',
-    [ValidateSet('Onde', 'Aurora', 'Orizzonte', 'Windows10')][string]$Wallpaper = 'Onde',
+    [ValidateSet('Onde', 'Aurora', 'Orizzonte', 'Windows10', 'PackOnde', 'PackAurora', 'PackOrizzonte', 'PackPrisma')][string]$Wallpaper = 'Onde',
+    [switch]$ThemesPack,  # 1.4.5.2: also install the "OGD Themes Pack" themes (Assets\OGD-Themes-Pack)
     [ValidateSet('Auto', 'Windows')][string]$VisualStyle = 'Auto',
     [string]$StylePath,   # tests: use this .msstyles as the "current" third-party style
     [string]$ReportPath
@@ -33,6 +34,11 @@ $stateFile = Join-Path $env:LOCALAPPDATA 'OGD\RetroShell\FlatTheme\original-them
 $wallSource = Join-Path $PSScriptRoot 'Assets\Win10\Wallpaper\img0.jpg'
 $ogdWallDir = Join-Path $PSScriptRoot 'Assets\OGD-Wallpapers'
 $designs = @('Onde', 'Aurora', 'Orizzonte', 'Windows10')
+# 1.4.5.2: OGD Themes Pack - extra themes (ChatGPT wallpapers for #OGD Productions), installed with -ThemesPack or
+# when one of them is chosen as wallpaper. They show up in Settings > Personalization > Themes too.
+$packDir = Join-Path $PSScriptRoot 'Assets\OGD-Themes-Pack'
+$packDesigns = @('PackOnde', 'PackAurora', 'PackOrizzonte', 'PackPrisma')
+if ($ThemesPack -or $Wallpaper -like 'Pack*') { $designs += $packDesigns }
 $themesKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes'
 function V([string]$m) { [Console]::Out.WriteLine('[Tema] ' + $m) }
 $tmKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\ThemeManager'
@@ -53,7 +59,11 @@ function Get-ThemeStyle {
     @{ Path = [Environment]::ExpandEnvironmentVariables($path); Color = $color; Size = $size; ThirdParty = $true }
 }
 $script:style = $null
-function ThemeName([string]$m, [string]$w) { 'OGD RetroShell - ' + $(if ($w -eq 'Windows10') { 'Piatto' } else { $w }) + ' ' + $(if ($m -eq 'Light') { 'chiaro' } else { 'scuro' }) }
+function ThemeName([string]$m, [string]$w) {
+    $tone = $(if ($m -eq 'Light') { 'chiaro' } else { 'scuro' })
+    if ($w -like 'Pack*') { return 'OGD Themes Pack - ' + $w.Substring(4) + ' ' + $tone }
+    'OGD RetroShell - ' + $(if ($w -eq 'Windows10') { 'Piatto' } else { $w }) + ' ' + $tone
+}
 function ThemePath([string]$m, [string]$w = $Wallpaper) { Join-Path $themeDir ((ThemeName $m $w) + '.theme') }
 # Stable GUID per theme name: re-installing replaces the same theme instead of adding a copy.
 function ThemeGuid([string]$name) {
@@ -132,10 +142,11 @@ function Install-Themes {
         foreach ($m in 'Light', 'Dark') {
             $wall = $win10
             if ($w -ne 'Windows10') {
-                $file = 'OGD-' + $w + '-' + $(if ($m -eq 'Light') { 'chiaro' } else { 'scuro' }) + '.jpg'
-                $src = Join-Path $ogdWallDir $file
+                $isPack = $w -like 'Pack*'
+                $file = 'OGD-' + $(if ($isPack) { $w.Substring(4) } else { $w }) + '-' + $(if ($m -eq 'Light') { 'chiaro' } else { 'scuro' }) + '.jpg'
+                $src = Join-Path $(if ($isPack) { $packDir } else { $ogdWallDir }) $file
                 if (-not (Test-Path -LiteralPath $src)) { V "wallpaper mancante negli Assets: $file (tema $w saltato)"; continue }
-                $wall = Join-Path $themeDir $file
+                $wall = Join-Path $themeDir $(if ($isPack) { 'Pack-' + $file } else { $file })
                 Copy-Item -LiteralPath $src -Destination $wall -Force
                 V "wallpaper copiato: $wall"
             }
@@ -201,6 +212,7 @@ switch ($Action) {
 $report.ThirdPartyStyleKept = [bool]($script:style -and $script:style.ThirdParty)
 if ($script:style) { $report.VisualStyle = $script:style.Path }
 $report.Installed = Test-Installed
+$report.ThemesPackInstalled = (Test-Path -LiteralPath (ThemePath 'Light' 'PackOnde')) -and (Test-Path -LiteralPath (ThemePath 'Dark' 'PackOnde'))
 $report.CurrentTheme = Get-CurrentTheme
 $report.Active = [bool]("$($report.CurrentTheme)" -like "$themeDir*")
 $report.BackupPresent = Test-Path -LiteralPath $stateFile

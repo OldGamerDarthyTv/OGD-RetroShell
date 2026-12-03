@@ -164,6 +164,10 @@ $r = Run 'Install-FlatTheme.ps1' @('-Action', 'Install', '-StylePath', $fake, '-
 $tw = [IO.File]::ReadAllText((Get-ChildItem -LiteralPath $themeDir -Filter *.theme | Select-Object -First 1).FullName)
 Check 'Temi: -VisualStyle Windows usa aero.msstyles' ($tw -match '(?mi)^Path=%SystemRoot%\\resources\\themes\\Aero\\Aero\.msstyles')
 Remove-Item -LiteralPath $fakeDir -Recurse -Force -ErrorAction SilentlyContinue
+# 1.4.5.2: OGD Themes Pack
+$r = Run 'Install-FlatTheme.ps1' @('-Action', 'Install', '-ThemesPack', '-ReportPath', (Rep 'theme-install-pack')); Code 'Temi Install con OGD Themes Pack' $r
+Check 'OGD Themes Pack: 8 temi extra' (@(Get-ChildItem -LiteralPath $themeDir -Filter 'OGD Themes Pack - *.theme').Count -eq 8) "($(@(Get-ChildItem -LiteralPath $themeDir -Filter 'OGD Themes Pack - *.theme').Count))"
+Check 'OGD Themes Pack: sfondo Prisma copiato' (Test-Path (Join-Path $themeDir 'Pack-OGD-Prisma-scuro.jpg'))
 $r = Run 'UxTheme-Compat.ps1' @('-ReportPath', (Rep 'uxtheme')); Code 'UltraUXThemePatcher: controllo' $r
 Check 'UltraUXThemePatcher: report valido' (JsonOk (Rep 'uxtheme'))
 $r = Run 'Install-FlatTheme.ps1' @('-Action', 'Remove', '-ReportPath', (Rep 'theme-remove')) 120; Code 'Temi Remove' $r @(0, 2)
@@ -227,6 +231,7 @@ $null = $p.Handle
 if (-not $p.WaitForExit(240000)) { try { $p.Kill() } catch { } }
 Remove-Item Env:\OGD_LAUNCHER_SELFTEST
 Check 'Launcher: finestra costruita e chiusa' ((Test-Path $dump) -and ((Get-Content $dump -Raw) -match 'OGD RetroShell')) "(exit $($p.ExitCode))"
+Check 'Launcher: OGD Themes Pack presente' ((Test-Path $dump) -and ((Get-Content $dump -Raw) -match 'OGD Themes Pack'))
 Check 'Launcher: pulsante Riavvia Explorer presente' ((Test-Path $dump) -and ((Get-Content $dump -Raw) -match 'Riavvia Explorer|Restart Explorer'))
 Check 'Launcher: tema app e nuove opzioni presenti' ((Test-Path $dump) -and ((Get-Content $dump -Raw) -match 'Tema app') -and ((Get-Content $dump -Raw) -match 'Recall'))
 if (Test-Path (Join-Path $out 'launcher.err')) { $le = Get-Content (Join-Path $out 'launcher.err') -Raw; if ($le) { Write-Host "launcher.err: $le" } }

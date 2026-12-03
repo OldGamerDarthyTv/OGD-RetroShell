@@ -190,6 +190,7 @@ SVILUPPO
 GRAFICA
   Sfondi Onde, Aurora, Orizzonte: originali #OGD Productions
   Icone "Windows 10 modernizzato": generate con ChatGPT (OpenAI) per #OGD Productions
+  Sfondi dell'OGD Themes Pack: generati con ChatGPT (OpenAI) per #OGD Productions
   Splash e interfaccia: #OGD Productions
 
 RIFERIMENTI E RINGRAZIAMENTI
@@ -216,6 +217,7 @@ DEVELOPMENT
 GRAPHICS
   Onde, Aurora, Orizzonte wallpapers: #OGD Productions originals
   "Modernized Windows 10" icons: generated with ChatGPT (OpenAI) for #OGD Productions
+  OGD Themes Pack wallpapers: generated with ChatGPT (OpenAI) for #OGD Productions
   Splash and interface: #OGD Productions
 
 REFERENCES AND THANKS
