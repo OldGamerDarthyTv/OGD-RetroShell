@@ -7,7 +7,10 @@ if (-not $env:GITHUB_ACTIONS) { throw 'Solo per GitHub Actions: questo script ca
 $root = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 $patch = Join-Path $root 'Patch'
 $out = Join-Path $root 'ci-out'; New-Item -ItemType Directory -Path $out -Force | Out-Null
-$ps = Join-Path $env:WINDIR 'System32\WindowsPowerShell\v1.0\powershell.exe'
+# 1.4.5.0: OGD_TEST_PS=7 runs every module (and the launcher self-test) with PowerShell 7, as the app does
+# when PowerShell 7 is installed; otherwise Windows PowerShell 5.1.
+$ps = if ($env:OGD_TEST_PS -eq '7') { (Get-Command pwsh.exe -ErrorAction Stop).Source } else { Join-Path $env:WINDIR 'System32\WindowsPowerShell\v1.0\powershell.exe' }
+Write-Host "Moduli eseguiti con: $ps"
 $results = New-Object System.Collections.ArrayList
 
 function Run([string]$script, [string[]]$arguments = @(), [int]$timeoutSec = 180) {

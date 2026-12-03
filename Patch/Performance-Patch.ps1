@@ -20,7 +20,7 @@ $ErrorActionPreference = 'Stop'
 $script:itemErrors = @()
 $script:skipped = @()
 $script:finalExit = 0
-$version = '1.4.4.0 PRE-ALPHA'
+$version = '1.4.5.0 PRE-ALPHA'
 $userStateFile = Join-Path $env:LOCALAPPDATA 'OGD\RetroShell\Performance\original-state.json'
 $machineStateFile = Join-Path $env:ProgramData 'OGD\RetroShell\Performance\original-state-machine.json'
 
@@ -179,7 +179,7 @@ function Invoke-ElevatedMachine([string]$what) {
     $argList = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', ('"' + $PSCommandPath + '"'), '-Action', $what, '-Scope', 'Machine', '-Elevated', '-DetailLog', ('"' + $detail + '"'))
     V ("parte amministratore ({0}): richiesta UAC..." -f $what)
     try {
-        $p = Start-Process -FilePath "$env:WINDIR\System32\WindowsPowerShell\v1.0\powershell.exe" -Verb RunAs -ArgumentList $argList -Wait -PassThru
+        $p = Start-Process -FilePath ([Diagnostics.Process]::GetCurrentProcess().MainModule.FileName) -Verb RunAs -ArgumentList $argList -Wait -PassThru
         $script:machineExitCode = $p.ExitCode
         V ("parte amministratore terminata, codice {0}" -f $p.ExitCode)
     } catch {

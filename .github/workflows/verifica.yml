@@ -67,3 +67,19 @@ jobs:
         with:
           name: prova-moduli
           path: ci-out/
+
+  moduli-ps7:
+    name: Prova dei moduli con PowerShell 7 (Applica / Ripristina)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prova dei moduli in PowerShell 7
+        shell: pwsh
+        env:
+          OGD_TEST_PS: '7'
+        run: ./Tools/CI/Test-Modules.ps1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: prova-moduli-ps7
+          path: ci-out/

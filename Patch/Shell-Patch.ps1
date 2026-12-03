@@ -33,7 +33,7 @@ param(
     [string]$ReportPath
 )
 $ErrorActionPreference = 'Stop'
-$version = '1.4.4.0 PRE-ALPHA'
+$version = '1.4.5.0 PRE-ALPHA'
 $settingsKey = 'HKCU:\Software\OGD\RetroShell\Shell'
 $sourceDll = Join-Path $PSScriptRoot 'Shell\dxgi.dll'
 $sourceManifest = Join-Path $PSScriptRoot 'Shell\shell-manifest.json'
@@ -194,7 +194,7 @@ function Assert-Admin {
     if ($Elevated) { throw 'Token amministratore non disponibile.' }
     $argList = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', ('"' + $PSCommandPath + '"'), '-Action', $Action, '-Elevated')
     if ($ReportPath) { $argList += @('-ReportPath', ('"' + $ReportPath + '"')) }
-    $process = Start-Process -FilePath "$env:WINDIR\System32\WindowsPowerShell\v1.0\powershell.exe" -Verb RunAs -ArgumentList $argList -PassThru -Wait
+    $process = Start-Process -FilePath ([Diagnostics.Process]::GetCurrentProcess().MainModule.FileName) -Verb RunAs -ArgumentList $argList -PassThru -Wait
     exit $process.ExitCode
 }
 

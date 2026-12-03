@@ -1,5 +1,5 @@
 #requires -Version 5.1
-# OGD RetroShell 1.4.4.0 PRE-ALPHA - graphical launcher (WinForms, Italiano / English, light / dark)
+# OGD RetroShell 1.4.5.0 PRE-ALPHA - graphical launcher (WinForms, Italiano / English, light / dark)
 # Copyright (C) 2026 #OGD Productions (Luigi Sestili Spurio)
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Start with AVVIA.cmd (STA) next to this folder's scripts. Every change goes through the module scripts next to this file,
@@ -9,9 +9,22 @@ $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing
 [Windows.Forms.Application]::EnableVisualStyles()
 
-$version = '1.4.4.0 PRE-ALPHA'
+$version = '1.4.5.0 PRE-ALPHA'
 $here = $PSScriptRoot
-$psExe = Join-Path $env:WINDIR 'System32\WindowsPowerShell\v1.0\powershell.exe'
+# 1.4.5.0: modules run with PowerShell 7 when it is installed (OGD_RETROSHELL_PS=5 forces 5.1), with
+# Windows PowerShell 5.1 otherwise. The restore point module always uses 5.1: its cmdlets do not exist in 7.
+$ps51 = Join-Path $env:WINDIR 'System32\WindowsPowerShell\v1.0\powershell.exe'
+function Find-Pwsh {
+    foreach ($c in @((Join-Path $env:ProgramFiles 'PowerShell\7\pwsh.exe'), (Get-Command pwsh.exe -ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty Source))) {
+        if ($c -and (Test-Path -LiteralPath $c)) { return $c }
+    }
+}
+$pwsh = if ($env:OGD_RETROSHELL_PS -eq '5') { $null } else { Find-Pwsh }
+$psExe = if ($pwsh) { $pwsh } else { $ps51 }
+$only51 = @('New-RestorePoint.ps1', 'New-PrePatchRestorePoint.ps1')
+# 1.4.5.0: the verbose lines are also written, in colour, to the PowerShell window that started the app.
+$script:console = $false
+try { if (-not $env:OGD_LAUNCHER_SELFTEST -and [Environment]::UserInteractive -and $Host.UI.RawUI) { [Console]::OutputEncoding = [Text.Encoding]::UTF8; $Host.UI.RawUI.WindowTitle = "OGD RetroShell $version - verbose"; $script:console = $true } } catch { }
 $reports = if ($ReportsFolder) { $ReportsFolder } else { Join-Path ([Environment]::GetFolderPath('Desktop')) 'OGD-RetroShell-reports' }
 $prefFile = Join-Path $env:LOCALAPPDATA 'OGD\RetroShell\launcher.json'
 New-Item -ItemType Directory -Path $reports -Force | Out-Null
@@ -64,7 +77,7 @@ $T = @{
         StBackup = 'Backup per il ripristino: menu {0}, prestazioni {1}'; Yes = 'si'; No = 'no'
         Busy = 'Operazione in corso, attendi...'; Done = 'Fatto.'; Failed = 'ERRORE: {0}'
         NothingSelected = 'Seleziona almeno una voce.'
-        MissingFiles = "Cartella incompleta: mancano questi file accanto al launcher:`n`n{0}`n`nCopia l'intera cartella OGD_RetroShell_1.4.4.0_PRE-ALPHA (non solo alcuni file). Applica e Rimuovi restano bloccati finche mancano."
+        MissingFiles = "Cartella incompleta: mancano questi file accanto al launcher:`n`n{0}`n`nCopia l'intera cartella OGD_RetroShell_1.4.5.0_PRE-ALPHA (non solo alcuni file). Applica e Rimuovi restano bloccati finche mancano."
         ConfirmApply = "Verra creato un punto di ripristino e poi applicato:`n{0}`nEsplora risorse verra riavviato. Continuare?"
         ConfirmRemove = "Tutte le impostazioni modificate verranno riportate allo stato originale salvato.`nEsplora risorse verra riavviato. Continuare?"
         RestoreFail = 'Punto di ripristino NON verificato: nessuna modifica eseguita. Dettagli in punto-ripristino.json.'
@@ -119,7 +132,7 @@ $T = @{
         StBackup = 'Restore backups: menu {0}, performance {1}'; Yes = 'yes'; No = 'no'
         Busy = 'Working, please wait...'; Done = 'Done.'; Failed = 'ERROR: {0}'
         NothingSelected = 'Select at least one item.'
-        MissingFiles = "Incomplete folder: these files are missing next to the launcher:`n`n{0}`n`nCopy the whole OGD_RetroShell_1.4.4.0_PRE-ALPHA folder (not just some files). Apply and Remove stay locked while they are missing."
+        MissingFiles = "Incomplete folder: these files are missing next to the launcher:`n`n{0}`n`nCopy the whole OGD_RetroShell_1.4.5.0_PRE-ALPHA folder (not just some files). Apply and Remove stay locked while they are missing."
         ConfirmApply = "A restore point will be created, then this will be applied:`n{0}`nFile Explorer will restart. Continue?"
         ConfirmRemove = "Every changed setting will be restored to the saved original state.`nFile Explorer will restart. Continue?"
         RestoreFail = 'Restore point NOT verified: nothing was changed. Details in punto-ripristino.json.'
@@ -177,13 +190,14 @@ function Get-MissingModules { @($requiredModules | Where-Object { -not (Test-Pat
 $script:missingModules = @()
 function Invoke-Module([string]$script, [string[]]$arguments) {
     $quoted = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', ('"' + (Join-Path $here $script) + '"')) + ($arguments | ForEach-Object { if ($_ -match '\s') { '"' + $_ + '"' } else { $_ } })
-    $psi = New-Object Diagnostics.ProcessStartInfo $psExe, ($quoted -join ' ')
+    $exe = if ($only51 -contains $script) { $ps51 } else { $psExe }
+    $psi = New-Object Diagnostics.ProcessStartInfo $exe, ($quoted -join ' ')
     $psi.UseShellExecute = $false; $psi.CreateNoWindow = $true
     $psi.RedirectStandardOutput = $true; $psi.RedirectStandardError = $true
     $psi.StandardOutputEncoding = [Text.Encoding]::UTF8
     # Started from PowerShell 7, an inherited PSModulePath hides Windows PowerShell's own modules.
     if ($psi.EnvironmentVariables.ContainsKey('PSModulePath')) { $psi.EnvironmentVariables.Remove('PSModulePath') }
-    Add-Verbose ('> ' + $script + ' ' + ($arguments -join ' '))
+    Add-Verbose ('> ' + $script + ' ' + ($arguments -join ' ') + '   [' + $(if ($exe -eq $ps51) { 'PowerShell 5.1' } else { 'PowerShell 7' }) + ']')
     $p = [Diagnostics.Process]::Start($psi)
     # Stream every output line live into the verbose panel (and the verbose log file).
     $outText = New-Object Text.StringBuilder; $errText = New-Object Text.StringBuilder
@@ -223,12 +237,20 @@ $verboseFile = Join-Path $reports ('verbose-' + (Get-Date -Format 'yyyyMMdd-HHmm
 function Add-Verbose([string]$text) {
     $line = (Get-Date -Format 'HH:mm:ss.fff') + '  ' + $text
     try { Add-Content -LiteralPath $verboseFile -Value $line -Encoding UTF8 } catch { }
+    if ($script:console) {
+        # Colours: errors red, warnings/UAC yellow, launcher steps cyan, module commands green, the rest grey.
+        $c = if ($text -match '(?i)^ERR |ERRORE|NON applicat|NON eseguit|NON rimoss|NON mantenut|failed|errori') { 'Red' }
+             elseif ($text -match '(?i)ATTENZIONE|WARNING|SALTATO|UAC') { 'Yellow' }
+             elseif ($text.StartsWith('== ')) { 'Cyan' } elseif ($text.StartsWith('> ')) { 'Green' } else { 'Gray' }
+        try { Write-Host $line -ForegroundColor $c } catch { }
+    }
     if (Get-Variable -Name verboseBox -Scope Script -ErrorAction SilentlyContinue) {
         $script:verboseBox.AppendText($line + [Environment]::NewLine)
         [Windows.Forms.Application]::DoEvents()
     }
 }
 function Add-Log([string]$text) { $log.AppendText((Get-Date -Format 'HH:mm:ss') + '  ' + $text + [Environment]::NewLine); Add-Verbose ('== ' + $text) }
+Add-Verbose ("== OGD RetroShell {0} - interfaccia: PowerShell {1} ({2}); moduli: {3}; punti di ripristino: PowerShell 5.1" -f $version, $PSVersionTable.PSVersion, $PSVersionTable.PSEdition, $(if ($psExe -eq $ps51) { 'PowerShell 5.1 (PowerShell 7 non trovato)' } else { 'PowerShell 7 (' + $psExe + ')' }))
 # 1.4.4.0: with a third-party visual style (UltraUXThemePatcher) the theme's own title bar and border colours win:
 # the two colour options of the DLL are switched off and greyed (the DLL also ignores them by itself).
 $script:thirdStyle = $false

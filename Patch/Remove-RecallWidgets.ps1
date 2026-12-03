@@ -18,11 +18,15 @@ param(
     [string]$ReportPath
 )
 $ErrorActionPreference = 'Stop'
-$version = '1.4.4.0 PRE-ALPHA'
+$version = '1.4.5.0 PRE-ALPHA'
 $stateFile = Join-Path $env:ProgramData 'OGD\RetroShell\RecallWidgets\original-state.json'
 $widgetsName = 'MicrosoftWindows.Client.WebExperience'
 $widgetsStoreId = '9MSSGKG348SP'
 $script:errors = @()
+# 1.4.5.0: in PowerShell 7 the Appx cmdlets work only through the Windows PowerShell compatibility layer.
+if ($PSVersionTable.PSEdition -eq 'Core') {
+    try { Import-Module Appx -UseWindowsPowerShell -WarningAction SilentlyContinue -ErrorAction Stop } catch { }
+}
 
 function V([string]$m) {
     $line = $(if ($Elevated) { '[Recall/Widget admin] ' } else { '[Recall/Widget] ' }) + $m
@@ -115,7 +119,7 @@ if ($Action -ne 'Inspect' -and -not $Elevated -and -not (Test-Admin)) {
         $argList = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', ('"' + $PSCommandPath + '"'), '-Action', $Action, '-Elevated', '-DetailLog', ('"' + $detail + '"'))
         V ("parte amministratore ({0}): richiesta UAC..." -f $Action)
         $code = 0
-        try { $p = Start-Process -FilePath "$env:WINDIR\System32\WindowsPowerShell\v1.0\powershell.exe" -Verb RunAs -ArgumentList $argList -Wait -PassThru; $code = $p.ExitCode }
+        try { $p = Start-Process -FilePath ([Diagnostics.Process]::GetCurrentProcess().MainModule.FileName) -Verb RunAs -ArgumentList $argList -Wait -PassThru; $code = $p.ExitCode }
         catch { $code = -1; $script:errors += "UAC: $($_.Exception.Message)"; V ("parte amministratore NON eseguita: {0}" -f $_.Exception.Message) }
         if (Test-Path -LiteralPath $detail) { Get-Content -LiteralPath $detail -Encoding UTF8 | ForEach-Object { [Console]::Out.WriteLine($_) }; Remove-Item -LiteralPath $detail -Force -ErrorAction SilentlyContinue }
         if ($code -ne 0 -and -not $script:errors.Count) { $script:errors += "parte amministratore: exit $code" }

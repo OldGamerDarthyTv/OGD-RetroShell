@@ -1,4 +1,4 @@
-# OGD RetroShell 1.4.4.0 PRE-ALPHA
+# OGD RetroShell 1.4.5.0 PRE-ALPHA
 
 Obiettivo: **tema di Windows 10 su Windows 11, leggero e piatto**, senza spostare niente.
 Menu, Start, taskbar e opzioni di Windows 11 restano dove sono: cambia solo l'aspetto.

@@ -29,7 +29,7 @@ param(
     [string]$ReportPath
 )
 $ErrorActionPreference = 'Stop'
-$version = '1.4.4.0 PRE-ALPHA'
+$version = '1.4.5.0 PRE-ALPHA'
 $src = Join-Path $PSScriptRoot 'Assets\Win10Modern'
 $srcLight = Join-Path $PSScriptRoot 'Assets\Win10Light'
 $userDir = Join-Path $env:LOCALAPPDATA 'OGD\RetroShell\Icons'
@@ -339,7 +339,7 @@ function Invoke-ElevatedMachine([string]$what) {
     $argList += @('-Style', $Style)
     V ("parte amministratore ({0}): richiesta UAC..." -f $what)
     try {
-        $p = Start-Process -FilePath "$env:WINDIR\System32\WindowsPowerShell\v1.0\powershell.exe" -Verb RunAs -ArgumentList $argList -Wait -PassThru
+        $p = Start-Process -FilePath ([Diagnostics.Process]::GetCurrentProcess().MainModule.FileName) -Verb RunAs -ArgumentList $argList -Wait -PassThru
         $script:machineExit = $p.ExitCode
     } catch { $script:machineExit = -1; V ("parte amministratore NON eseguita: {0}" -f $_.Exception.Message) }
     if (Test-Path -LiteralPath $detail) { Get-Content -LiteralPath $detail -Encoding UTF8 | ForEach-Object { [Console]::Out.WriteLine($_) }; Remove-Item -LiteralPath $detail -Force -ErrorAction SilentlyContinue }

@@ -18,7 +18,7 @@ param(
     [string]$DetailLog
 )
 $ErrorActionPreference = 'Stop'
-$version = '1.4.4.0 PRE-ALPHA'
+$version = '1.4.5.0 PRE-ALPHA'
 $assetRoot = Join-Path $PSScriptRoot 'Assets\Win10'
 $target = Join-Path $env:WINDIR 'Resources\Themes\OGD-Windows10'
 $msstyles = Join-Path $target 'aero.msstyles'
@@ -145,7 +145,7 @@ switch ($Action) {
             $detail = Join-Path $env:TEMP ('ogd-style-admin-' + [Guid]::NewGuid().ToString('N') + '.log')
             V 'copia delle risorse in C:\Windows\Resources\Themes: richiesta UAC...'
             $argList = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', ('"' + $PSCommandPath + '"'), '-Action', 'Install', '-Elevated', '-DetailLog', ('"' + $detail + '"'))
-            try { $p = Start-Process "$env:WINDIR\System32\WindowsPowerShell\v1.0\powershell.exe" -Verb RunAs -ArgumentList $argList -Wait -PassThru; $code = $p.ExitCode }
+            try { $p = Start-Process -FilePath ([Diagnostics.Process]::GetCurrentProcess().MainModule.FileName) -Verb RunAs -ArgumentList $argList -Wait -PassThru; $code = $p.ExitCode }
             catch { V ('UAC rifiutato o fallito: ' + $_.Exception.Message); $code = 3 }
             if (Test-Path -LiteralPath $detail) { Get-Content -LiteralPath $detail -Encoding UTF8 | ForEach-Object { [Console]::Out.WriteLine($_) }; Remove-Item -LiteralPath $detail -Force -ErrorAction SilentlyContinue }
             $report.Installed = Test-Installed
