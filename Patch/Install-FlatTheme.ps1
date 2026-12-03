@@ -4,7 +4,9 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
 # Official Windows theme files, current user only, no UAC:
-#   - visual style: the ORIGINAL Windows 11 aero.msstyles (the Windows 10 one breaks File Explorer on 26300)
+#   - visual style: the ORIGINAL Windows 11 aero.msstyles (the Windows 10 one breaks File Explorer on 26300);
+#     1.4.4.0: if a third-party style is active (UltraUXThemePatcher) it is KEPT (-VisualStyle Auto, default):
+#     only wallpaper, accent and light/dark change. -VisualStyle Windows forces aero.msstyles.
 #   - wallpaper: original #OGD Productions designs (Assets\OGD-Wallpapers: Onde, Aurora, Orizzonte, light/dark)
 #     or the Windows 10 one (Assets\Win10\Wallpaper\img0.jpg); Windows 10 blue accent #0078D7
 #   - transparency off, accent not taken from the wallpaper, Light or Dark
@@ -20,10 +22,12 @@ param(
     [ValidateSet('Inspect', 'Install', 'Apply', 'Remove')][string]$Action = 'Inspect',
     [ValidateSet('Light', 'Dark')][string]$Mode = 'Light',
     [ValidateSet('Onde', 'Aurora', 'Orizzonte', 'Windows10')][string]$Wallpaper = 'Onde',
+    [ValidateSet('Auto', 'Windows')][string]$VisualStyle = 'Auto',
+    [string]$StylePath,   # tests: use this .msstyles as the "current" third-party style
     [string]$ReportPath
 )
 $ErrorActionPreference = 'Stop'
-$version = '1.4.3.5 PRE-ALPHA'
+$version = '1.4.4.0 PRE-ALPHA'
 $themeDir = Join-Path $env:LOCALAPPDATA 'Microsoft\Windows\Themes\OGD RetroShell'
 $stateFile = Join-Path $env:LOCALAPPDATA 'OGD\RetroShell\FlatTheme\original-theme.json'
 $wallSource = Join-Path $PSScriptRoot 'Assets\Win10\Wallpaper\img0.jpg'
@@ -31,6 +35,24 @@ $ogdWallDir = Join-Path $PSScriptRoot 'Assets\OGD-Wallpapers'
 $designs = @('Onde', 'Aurora', 'Orizzonte', 'Windows10')
 $themesKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes'
 function V([string]$m) { [Console]::Out.WriteLine('[Tema] ' + $m) }
+$tmKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\ThemeManager'
+$windowsStyle = @{ Path = '%SystemRoot%\resources\themes\Aero\Aero.msstyles'; Color = 'NormalColor'; Size = 'NormalSize'; ThirdParty = $false }
+function Test-WindowsStyle([string]$path) {
+    $full = [Environment]::ExpandEnvironmentVariables($path)
+    $full.StartsWith((Join-Path $env:WINDIR 'Resources\Themes\Aero\'), [StringComparison]::OrdinalIgnoreCase) -or $full.StartsWith((Join-Path $env:WINDIR 'Resources\Ease of Access Themes\'), [StringComparison]::OrdinalIgnoreCase)
+}
+# 1.4.4.0: the visual style written into the .theme files. A third-party .msstyles that is selected and exists
+# (UltraUXThemePatcher) is kept with its own colour scheme and size; otherwise Windows 11's aero.msstyles.
+function Get-ThemeStyle {
+    if ($VisualStyle -eq 'Windows') { return $windowsStyle }
+    $tm = Get-ItemProperty -LiteralPath $tmKey -ErrorAction SilentlyContinue
+    $path = if ($StylePath) { $StylePath } elseif ($tm) { [string]$tm.DllName } else { '' }
+    if (-not $path -or (Test-WindowsStyle $path) -or -not (Test-Path -LiteralPath ([Environment]::ExpandEnvironmentVariables($path)))) { return $windowsStyle }
+    $color = if ($tm -and $tm.ColorName -and -not $StylePath) { [string]$tm.ColorName } else { 'NormalColor' }
+    $size = if ($tm -and $tm.SizeName -and -not $StylePath) { [string]$tm.SizeName } else { 'NormalSize' }
+    @{ Path = [Environment]::ExpandEnvironmentVariables($path); Color = $color; Size = $size; ThirdParty = $true }
+}
+$script:style = $null
 function ThemeName([string]$m, [string]$w) { 'OGD RetroShell - ' + $(if ($w -eq 'Windows10') { 'Piatto' } else { $w }) + ' ' + $(if ($m -eq 'Light') { 'chiaro' } else { 'scuro' }) }
 function ThemePath([string]$m, [string]$w = $Wallpaper) { Join-Path $themeDir ((ThemeName $m $w) + '.theme') }
 # Stable GUID per theme name: re-installing replaces the same theme instead of adding a copy.
@@ -47,7 +69,7 @@ function New-ThemeText([string]$m, [string]$wallpaper, [string]$w) {
     $cursor = '%SystemRoot%\cursors\'
     return @"
 ; OGD RetroShell $version - tema di aiuto "Piatto" ($sys)
-; Stile originale di Windows 11, sfondo $w, blu di Windows 10, trasparenze spente.
+; Stile: $(if ($script:style.ThirdParty) { 'di terze parti mantenuto (' + $script:style.Path + ')' } else { 'originale di Windows 11' }), sfondo $w, blu di Windows 10, trasparenze spente.
 ; Suoni e salvaschermo non sono nel file: restano quelli dell'utente.
 ; Copyright (C) 2026 #OGD Productions (Luigi Sestili Spurio) - GPL-3.0-or-later
 
@@ -62,9 +84,9 @@ WallpaperStyle=10
 Pattern=
 
 [VisualStyles]
-Path=%SystemRoot%\resources\themes\Aero\Aero.msstyles
-ColorStyle=NormalColor
-Size=NormalSize
+Path=$($script:style.Path)
+ColorStyle=$($script:style.Color)
+Size=$($script:style.Size)
 ColorizationColor=0XC40078D7
 Transparency=0
 AutoColorization=0
@@ -100,6 +122,9 @@ function Test-Installed { (Test-Path -LiteralPath (ThemePath 'Light' 'Onde')) -a
 function Get-CurrentTheme { (Get-ItemProperty -LiteralPath $themesKey -Name CurrentTheme -ErrorAction SilentlyContinue).CurrentTheme }
 function Install-Themes {
     New-Item -ItemType Directory -Path $themeDir -Force | Out-Null
+    $script:style = Get-ThemeStyle
+    if ($script:style.ThirdParty) { V ("stile di terze parti attivo (UltraUXThemePatcher): mantenuto nei temi -> {0} ({1}, {2})" -f $script:style.Path, $script:style.Color, $script:style.Size) }
+    else { V 'stile: originale di Windows 11 (aero.msstyles)' }
     $win10 = Join-Path $themeDir 'img0-windows10.jpg'
     if (Test-Path -LiteralPath $wallSource) { Copy-Item -LiteralPath $wallSource -Destination $win10 -Force; V "sfondo di Windows 10 copiato: $win10" }
     else { $win10 = '%SystemRoot%\Web\Wallpaper\Windows\img0.jpg'; V "sfondo di Windows 10 non trovato negli Assets: uso quello di Windows ($win10)" }
@@ -140,7 +165,10 @@ switch ($Action) {
         if (-not (Test-Path -LiteralPath $stateFile)) {
             New-Item -ItemType Directory -Path (Split-Path $stateFile) -Force | Out-Null
             $cur = Get-CurrentTheme
-            [IO.File]::WriteAllText($stateFile, ([ordered]@{ SavedUtc = [DateTime]::UtcNow.ToString('o'); CurrentTheme = $cur } | ConvertTo-Json), (New-Object Text.UTF8Encoding($false)))
+            # 1.4.4.0: also the visual style and wallpaper, so a third-party style comes back even if its .theme file is gone.
+            $tm = Get-ItemProperty -LiteralPath $tmKey -ErrorAction SilentlyContinue
+            $wp = (Get-ItemProperty -LiteralPath 'HKCU:\Control Panel\Desktop' -Name WallPaper -ErrorAction SilentlyContinue).WallPaper
+            [IO.File]::WriteAllText($stateFile, ([ordered]@{ SavedUtc = [DateTime]::UtcNow.ToString('o'); CurrentTheme = $cur; StyleDll = $(if ($tm) { [string]$tm.DllName } else { '' }); StyleColor = $(if ($tm) { [string]$tm.ColorName } else { '' }); StyleSize = $(if ($tm) { [string]$tm.SizeName } else { '' }); WallPaper = [string]$wp } | ConvertTo-Json), (New-Object Text.UTF8Encoding($false)))
             V "tema attuale salvato per il ripristino: $cur"
         }
         Invoke-Theme (ThemePath $Mode)
@@ -148,9 +176,20 @@ switch ($Action) {
     }
     'Remove' {
         if (Test-Path -LiteralPath $stateFile) {
-            $saved = (Get-Content -LiteralPath $stateFile -Raw | ConvertFrom-Json).CurrentTheme
+            $st = Get-Content -LiteralPath $stateFile -Raw | ConvertFrom-Json
+            $saved = $st.CurrentTheme
             $expanded = if ($saved) { [Environment]::ExpandEnvironmentVariables($saved) } else { $null }
+            $styleDll = if ($st.StyleDll) { [Environment]::ExpandEnvironmentVariables([string]$st.StyleDll) } else { '' }
             if ($expanded -and (Test-Path -LiteralPath $expanded) -and $expanded -notlike "$themeDir*") { Invoke-Theme $expanded }
+            elseif ($styleDll -and -not (Test-WindowsStyle $styleDll) -and (Test-Path -LiteralPath $styleDll)) {
+                # 1.4.4.0: the old .theme file is gone but the third-party style is still there: rebuild a theme with it.
+                $restore = Join-Path (Split-Path $stateFile) 'ripristino-stile.theme'
+                $wp = if ($st.WallPaper -and (Test-Path -LiteralPath ([Environment]::ExpandEnvironmentVariables([string]$st.WallPaper))) -and ([string]$st.WallPaper -notlike "$themeDir*")) { [string]$st.WallPaper } else { '%SystemRoot%\Web\Wallpaper\Windows\img0.jpg' }
+                $txt = "; OGD RetroShell - ripristino dello stile precedente`r`n[Theme]`r`nDisplayName=Stile precedente (ripristinato da OGD RetroShell)`r`n`r`n[Control Panel\Desktop]`r`nWallpaper=$wp`r`n`r`n[VisualStyles]`r`nPath=$styleDll`r`nColorStyle=$(if ($st.StyleColor) { $st.StyleColor } else { 'NormalColor' })`r`nSize=$(if ($st.StyleSize) { $st.StyleSize } else { 'NormalSize' })`r`nVisualStyleVersion=10`r`n`r`n[MasterThemeSelector]`r`nMTSM=RJSPBS`r`n"
+                [IO.File]::WriteAllText($restore, $txt, [Text.Encoding]::Unicode)
+                V "file del tema precedente non trovato ($saved): ricostruito con lo stile di terze parti $styleDll"
+                Invoke-Theme $restore
+            }
             else { V "tema precedente non piu disponibile ($saved): applico il tema predefinito di Windows"; Invoke-Theme (Join-Path $env:WINDIR 'Resources\Themes\aero.theme') }
             Rename-Item -LiteralPath $stateFile -NewName ('original-theme.restored-' + (Get-Date -Format 'yyyyMMdd-HHmmss') + '.json')
         } else { V 'nessun tema salvato: il tema attuale resta' }
@@ -159,6 +198,8 @@ switch ($Action) {
         $report.Messages += 'Tema precedente ripristinato'
     }
 }
+$report.ThirdPartyStyleKept = [bool]($script:style -and $script:style.ThirdParty)
+if ($script:style) { $report.VisualStyle = $script:style.Path }
 $report.Installed = Test-Installed
 $report.CurrentTheme = Get-CurrentTheme
 $report.Active = [bool]("$($report.CurrentTheme)" -like "$themeDir*")

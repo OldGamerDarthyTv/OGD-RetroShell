@@ -81,6 +81,28 @@ DWORD ReadDword(HKEY key, const wchar_t* name, DWORD fallback) {
     }
     return fallback;
 }
+
+// 1.4.4.0: true when the active visual style is not one of Windows' own (for example a theme enabled by
+// UltraUXThemePatcher). Windows' styles live in %WINDIR%\Resources\Themes\Aero and
+// %WINDIR%\Resources\Ease of Access Themes; anything else is a third-party .msstyles.
+bool IsThirdPartyVisualStyle() {
+    wchar_t raw[MAX_PATH * 2] = {};
+    DWORD size = sizeof(raw);
+    if (RegGetValueW(HKEY_CURRENT_USER, L"Software\\Microsoft\\Windows\\CurrentVersion\\ThemeManager", L"DllName",
+                     RRF_RT_REG_SZ | RRF_RT_REG_EXPAND_SZ | RRF_NOEXPAND, nullptr, raw, &size) != ERROR_SUCCESS ||
+        raw[0] == L'\0') {
+        return false;  // classic/high-contrast or not set: nothing to respect
+    }
+    wchar_t style[MAX_PATH * 2] = {};
+    if (ExpandEnvironmentStringsW(raw, style, MAX_PATH * 2) == 0) return false;
+    wchar_t windir[MAX_PATH] = {};
+    if (GetWindowsDirectoryW(windir, MAX_PATH) == 0) return false;
+    wchar_t aero[MAX_PATH * 2] = {};
+    wchar_t ease[MAX_PATH * 2] = {};
+    swprintf_s(aero, L"%s\\Resources\\Themes\\Aero\\", windir);
+    swprintf_s(ease, L"%s\\Resources\\Ease of Access Themes\\", windir);
+    return _wcsnicmp(style, aero, wcslen(aero)) != 0 && _wcsnicmp(style, ease, wcslen(ease)) != 0;
+}
 }  // namespace
 
 Settings LoadSettings() {
@@ -100,6 +122,16 @@ Settings LoadSettings() {
     settings.accentTitleBar = ReadDword(key, L"AccentTitleBar", 0) != 0;
     settings.flatEverywhere = ReadDword(key, L"FlatEverywhere", 0) != 0;
     settings.trace = ReadDword(key, L"Trace", 0) != 0;
+    // 1.4.4.0: with a third-party visual style (UltraUXThemePatcher) its own title bar and border colours win,
+    // unless RespectThemeColors=0. Corners and Mica are still handled.
+    settings.thirdPartyStyle = IsThirdPartyVisualStyle();
+    if (settings.thirdPartyStyle && ReadDword(key, L"RespectThemeColors", 1) != 0) {
+        if (settings.accentTitleBar || settings.flatBorderAccent) {
+            Log(L"Settings: third-party visual style active, title bar/border colours left to the theme");
+        }
+        settings.accentTitleBar = false;
+        settings.flatBorderAccent = false;
+    }
     RegCloseKey(key);
     return settings;
 }

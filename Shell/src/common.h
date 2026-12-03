@@ -24,6 +24,8 @@ namespace ogd {
 //   InstantWindows      DWORD  0/1  (1.4.2) no open/close/minimise animation on Explorer windows
 //   AccentTitleBar      DWORD  0/1  (1.4.2) active Explorer window: title bar in the accent colour
 //   FlatEverywhere      DWORD  0/1  (1.4.2) flat look on every captioned window of explorer.exe
+//   RespectThemeColors  DWORD  0/1  (1.4.4.0, default 1) with a third-party visual style (UltraUXThemePatcher)
+//                                   do not colour title bars and borders: the theme's own colours win
 constexpr wchar_t kSettingsKey[] = L"Software\\OGD\\RetroShell\\Shell";
 
 enum class CommandUI : DWORD { Windows11 = 0, Ribbon = 1 };
@@ -39,6 +41,7 @@ struct Settings {
     bool instantWindows = false;
     bool accentTitleBar = false;
     bool flatEverywhere = false;
+    bool thirdPartyStyle = false;  // 1.4.4.0: active .msstyles is not one of Windows' own
     bool trace = false;  // HKCU\...\Shell\Trace=1: log COM requests (diagnostics only)
 };
 

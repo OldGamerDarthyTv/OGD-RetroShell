@@ -20,7 +20,7 @@ $ErrorActionPreference = 'Stop'
 $script:itemErrors = @()
 $script:skipped = @()
 $script:finalExit = 0
-$version = '1.4.3.5 PRE-ALPHA'
+$version = '1.4.4.0 PRE-ALPHA'
 $userStateFile = Join-Path $env:LOCALAPPDATA 'OGD\RetroShell\Performance\original-state.json'
 $machineStateFile = Join-Path $env:ProgramData 'OGD\RetroShell\Performance\original-state-machine.json'
 
@@ -53,6 +53,18 @@ $userValues = @(
     @{ Path = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer'; Name = 'ShowFrequent'; Kind = 'DWord'; Value = 0; Why = 'Home senza cartelle frequenti calcolate' }
     @{ Path = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer'; Name = 'ShowCloudFilesInQuickAccess'; Kind = 'DWord'; Value = 0; Why = 'Niente file cloud/Office.com in Home' }
     @{ Path = 'HKCU:\Software\Classes\CLSID\{e88865ea-0e1c-4e20-9aa6-edcd0212c87c}'; Name = 'System.IsPinnedToNameSpaceTree'; Kind = 'DWord'; Value = 0; Why = 'Galleria nascosta nel riquadro di spostamento' }
+    # 1.4.4.0 - more speed: no artificial delay for the desktop and startup apps after sign-in,
+    # no silent app installs or suggestions (less background work and network).
+    @{ Path = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Serialize'; Name = 'StartupDelayInMSec'; Kind = 'DWord'; Value = 0; Why = 'Programmi di avvio senza il ritardo artificiale dopo l''accesso (1.4.4.0)' }
+    @{ Path = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Serialize'; Name = 'WaitForIdleState'; Kind = 'DWord'; Value = 0; Why = 'Desktop pronto senza aspettare che il sistema sia inattivo (1.4.4.0)' }
+    @{ Path = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager'; Name = 'SilentInstalledAppsEnabled'; Kind = 'DWord'; Value = 0; Why = 'Niente app suggerite installate in silenzio (1.4.4.0)' }
+    @{ Path = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager'; Name = 'SystemPaneSuggestionsEnabled'; Kind = 'DWord'; Value = 0; Why = 'Niente suggerimenti di app (1.4.4.0)' }
+    @{ Path = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager'; Name = 'SoftLandingEnabled'; Kind = 'DWord'; Value = 0; Why = 'Niente consigli e trucchi di Windows (1.4.4.0)' }
+    @{ Path = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager'; Name = 'SubscribedContent-338388Enabled'; Kind = 'DWord'; Value = 0; Why = 'Niente suggerimenti nello Start (1.4.4.0)' }
+    @{ Path = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager'; Name = 'SubscribedContent-338389Enabled'; Kind = 'DWord'; Value = 0; Why = 'Niente suggerimenti durante l''uso di Windows (1.4.4.0)' }
+    @{ Path = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager'; Name = 'SubscribedContent-353694Enabled'; Kind = 'DWord'; Value = 0; Why = 'Niente contenuti suggeriti in Impostazioni (1.4.4.0)' }
+    @{ Path = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager'; Name = 'SubscribedContent-353696Enabled'; Kind = 'DWord'; Value = 0; Why = 'Niente contenuti suggeriti in Impostazioni (2) (1.4.4.0)' }
+    @{ Path = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced'; Name = 'ShowSyncProviderNotifications'; Kind = 'DWord'; Value = 0; Why = 'Niente notifiche pubblicitarie dei provider in Esplora file (1.4.4.0)' }
 )
 # HKCU\Software\Policies is writable only with an administrator token, so these per-user
 # policies are applied (and backed up) by the elevated part, which runs as the same user.
@@ -61,6 +73,15 @@ $machineValues = @(
     @{ Path = 'HKCU:\Software\Policies\Microsoft\Windows\WindowsCopilot'; Name = 'TurnOffWindowsCopilot'; Kind = 'DWord'; Value = 1; Why = 'Copilot integrato disattivato (policy utente documentata)' }
     @{ Path = 'HKLM:\SOFTWARE\Policies\Microsoft\Dsh'; Name = 'AllowNewsAndInterests'; Kind = 'DWord'; Value = 0; Why = 'Widget disattivati (policy documentata)' }
     @{ Path = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsAI'; Name = 'DisableAIDataAnalysis'; Kind = 'DWord'; Value = 1; Why = 'Recall/istantanee disattivate (policy documentata)' }
+    # 1.4.4.0 - less background work (documented policies) and lighter disk/CPU scheduling.
+    @{ Path = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\DataCollection'; Name = 'AllowTelemetry'; Kind = 'DWord'; Value = 1; Why = 'Telemetria al minimo consentito (dati obbligatori) (1.4.4.0)' }
+    @{ Path = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\DataCollection'; Name = 'DoNotShowFeedbackNotifications'; Kind = 'DWord'; Value = 1; Why = 'Niente richieste di feedback (1.4.4.0)' }
+    @{ Path = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\System'; Name = 'EnableActivityFeed'; Kind = 'DWord'; Value = 0; Why = 'Cronologia attivita spenta (1.4.4.0)' }
+    @{ Path = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\System'; Name = 'PublishUserActivities'; Kind = 'DWord'; Value = 0; Why = 'Attivita utente non registrate (1.4.4.0)' }
+    @{ Path = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\System'; Name = 'UploadUserActivities'; Kind = 'DWord'; Value = 0; Why = 'Attivita utente non inviate (1.4.4.0)' }
+    @{ Path = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\DeliveryOptimization'; Name = 'DODownloadMode'; Kind = 'DWord'; Value = 0; Why = 'Aggiornamenti scaricati solo da Microsoft: niente invio ad altri PC in sottofondo (1.4.4.0)' }
+    @{ Path = 'HKLM:\SYSTEM\CurrentControlSet\Control\FileSystem'; Name = 'NtfsDisableLastAccessUpdate'; Kind = 'DWord'; Value = -2147483647; Why = 'NTFS: niente scrittura della data di ultimo accesso a ogni lettura (0x80000001, attivo dal riavvio) (1.4.4.0)' }
+    @{ Path = 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile'; Name = 'SystemResponsiveness'; Kind = 'DWord'; Value = 10; OnlyLower = $true; Why = 'Riserva CPU per attivita multimediali di sfondo dal 20% al 10% (mai alzata) (1.4.4.0)' }
 )
 
 # SystemParametersInfo animation switches (user scope, applied live).
@@ -202,7 +223,16 @@ switch ($Action) {
                 $state.Spi += [ordered]@{ Name = 'MinMaxAnimation'; Value = (Get-MinMaxAnimation) }
                 Save-Json $userStateFile $state; V ("stato originale utente salvato: {0}" -f $userStateFile)
                 $report.Messages += "Stato originale utente salvato in $userStateFile"
-            } else { $report.Messages += 'Stato originale utente gia salvato: non sovrascritto' }
+            } else {
+                # 1.4.4.0: older backups may lack entries added later - record their originals before changing them.
+                $saved = Get-Content -LiteralPath $userStateFile -Raw | ConvertFrom-Json
+                $missing = @($userValues | Where-Object { $d = $_; -not @($saved.Registry | Where-Object { $_.Path -eq $d.Path -and $_.Name -eq $d.Name }).Count })
+                if ($missing.Count) {
+                    $state = [ordered]@{ Version = $saved.Version; SavedUtc = $saved.SavedUtc; Registry = @($saved.Registry) + @($missing | ForEach-Object { Get-Original $_ }); Spi = @($saved.Spi) }
+                    Save-Json $userStateFile $state; V ("backup utente completato con {0} voci nuove (valori originali)" -f $missing.Count)
+                }
+                $report.Messages += 'Stato originale utente gia salvato: non sovrascritto'
+            }
             foreach ($d in $userValues) {
                 $skip = $false
                 if ($d.OnlyLower) { $cur = 0; if ([int]::TryParse([string](Current $d), [ref]$cur) -and $cur -le [int]$d.Value) { $skip = $true } }
@@ -239,6 +269,10 @@ switch ($Action) {
                 # One protected key (e.g. the widgets policy, refused even to administrators on some builds) must not
                 # stop the others: each value is tried on its own and failures are reported, not hidden.
                 foreach ($d in $machineValues) {
+                    if ($d.OnlyLower) {
+                        $cur = 0
+                        if ([int]::TryParse([string](Current $d), [ref]$cur) -and $cur -le [int]$d.Value) { V ("{0}\{1}: lasciato a {2} (gia migliore del profilo)" -f $d.Path, $d.Name, $cur); continue }
+                    }
                     try { Set-Value $d; $report.Items += [ordered]@{ Setting = "$($d.Path)\$($d.Name)"; Now = (Current $d); Why = $d.Why } }
                     catch {
                         # A key Windows protects even from administrators (e.g. Dsh on 26200+) is skipped, not an error:

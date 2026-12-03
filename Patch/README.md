@@ -1,4 +1,4 @@
-# OGD RetroShell 1.4.3.5 PRE-ALPHA
+# OGD RetroShell 1.4.4.0 PRE-ALPHA
 
 Obiettivo: **tema di Windows 10 su Windows 11, leggero e piatto**, senza spostare niente.
 Menu, Start, taskbar e opzioni di Windows 11 restano dove sono: cambia solo l'aspetto.
@@ -38,6 +38,7 @@ Menu, Start, taskbar e opzioni di Windows 11 restano dove sono: cambia solo l'as
 | `Install-FlatTheme.ps1` | Tema di aiuto "Piatto" chiaro/scuro: stile di Windows 11, sfondo e blu di Windows 10, trasparenze spente |
 | `Startup-UI.ps1` | Splash, liberatoria obbligatoria (`LEGGIMI-PRIMA.txt` / `README-FIRST.txt`, accettazione salvata in HKCU) e crediti |
 | `Win10Icons.ps1` | Icone stile Windows 10 modernizzato (desktop, cartelle speciali e Pannello di controllo per l'utente; cartella e unita con UAC). 1.4.3.5: `-SystemWide` (tipi di file, altri elementi del Pannello, Home, unita di rete, freccia dei collegamenti) e `-Style Modern|Light` |
+| `UxTheme-Compat.ps1` | 1.4.4.0: sola lettura - UltraUXThemePatcher installato, stile scelto e stile caricato (avvisa se un aggiornamento ha annullato la patch) |
 | `Remove-RecallWidgets.ps1` | 1.4.3.5: disinstalla davvero Widget (Windows Web Experience Pack) e Recall (DISM) e li rimette con il ripristino |
 | `Explorer-Restart.ps1` | Riavvio pulito di Esplora risorse: azzera/ripristina le viste delle cartelle (con backup) e ricostruisce la cache delle icone |
 | `FlatLook.ps1` | Aspetto piatto e veloce, chiaro/scuro (Inspect / Apply / Rollback) |

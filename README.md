@@ -19,6 +19,7 @@ Menu, Start, barra delle applicazioni e opzioni restano quelli di Windows 11. Ca
 - **Icone** stile Windows 10 modernizzato, anche in tutto il sistema (tipi di file, Pannello di controllo, unita), stile Moderne o Light.
 - **Extra**: menu contestuale classico, profilo Prestazioni (widget, Copilot, Recall), disinstallazione vera di Widget e Recall.
 - Interfaccia in **italiano o inglese**, tema **chiaro o scuro**.
+- **Compatibile con UltraUXThemePatcher**: uno stile di terze parti attivo viene mantenuto e i suoi colori non vengono coperti.
 - **Livello DLL** facoltativo (`C:\Windows\dxgi.dll`): finestre di Esplora file, dialoghi e menu squadrati e senza Mica.
 
 Tutto è **reversibile**: punto di ripristino verificato prima di ogni modifica, stato originale salvato, pulsante **Rimuovi tutto**.

@@ -1,5 +1,5 @@
 #requires -Version 5.1
-# OGD RetroShell 1.4.3.5 PRE-ALPHA - graphical launcher (WinForms, Italiano / English, light / dark)
+# OGD RetroShell 1.4.4.0 PRE-ALPHA - graphical launcher (WinForms, Italiano / English, light / dark)
 # Copyright (C) 2026 #OGD Productions (Luigi Sestili Spurio)
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Start with AVVIA.cmd (STA) next to this folder's scripts. Every change goes through the module scripts next to this file,
@@ -9,7 +9,7 @@ $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing
 [Windows.Forms.Application]::EnableVisualStyles()
 
-$version = '1.4.3.5 PRE-ALPHA'
+$version = '1.4.4.0 PRE-ALPHA'
 $here = $PSScriptRoot
 $psExe = Join-Path $env:WINDIR 'System32\WindowsPowerShell\v1.0\powershell.exe'
 $reports = if ($ReportsFolder) { $ReportsFolder } else { Join-Path ([Environment]::GetFolderPath('Desktop')) 'OGD-RetroShell-reports' }
@@ -34,6 +34,9 @@ $T = @{
         OptAI = 'Disinstalla davvero Widget e Recall (UAC; tornano con "Rimuovi tutto")'
         AIApplied = 'Widget e Recall disinstallati.'; AIRestart = 'Recall: la disinstallazione si completa al prossimo riavvio del PC.'; AIRemoved = 'Widget e Recall reinstallati come prima.'; AIPartial = 'Widget/Recall: alcune voci non riuscite (dettagli nel riquadro verbose).'
         StAI = 'Widget: {0}  -  Recall: {1}'; Installed = 'installati'; NotInstalled = 'disinstallati'
+        StUxtpOn = 'UltraUXThemePatcher {0}: installato'; StUxtpOff = 'UltraUXThemePatcher: non installato'; StStyle3rd = 'stile di terze parti "{0}" (mantenuto)'; StStyleWin = 'stile di Windows'
+        StStyleNotLoaded = 'ATTENZIONE: lo stile scelto non e caricato da Windows (un aggiornamento ha annullato la patch?): esegui di nuovo UltraUXThemePatcher come amministratore e riavvia.'
+        UxKeep = 'Stile di terze parti: il Tema lo mantiene (cambia solo sfondo, colore e chiaro/scuro); barra del titolo e bordo d''accento disattivati per lasciare i colori del tema.'
         IconsApplied = 'Icone applicate (alcune cambiano dopo il riavvio di Esplora risorse).'; IconsRemoved = 'Icone originali ripristinate.'
         ThemeApplied = 'Tema "Piatto" applicato.'; ThemeRemoved = 'Tema precedente ripristinato.'
         FlatApplied = 'Aspetto piatto applicato.'; FlatRemoved = 'Aspetto originale ripristinato.'; ModeLight = 'chiaro'; ModeDark = 'scuro'; ModeMixed = 'misto'
@@ -61,7 +64,7 @@ $T = @{
         StBackup = 'Backup per il ripristino: menu {0}, prestazioni {1}'; Yes = 'si'; No = 'no'
         Busy = 'Operazione in corso, attendi...'; Done = 'Fatto.'; Failed = 'ERRORE: {0}'
         NothingSelected = 'Seleziona almeno una voce.'
-        MissingFiles = "Cartella incompleta: mancano questi file accanto al launcher:`n`n{0}`n`nCopia l'intera cartella OGD_RetroShell_1.4.3.5_PRE-ALPHA (non solo alcuni file). Applica e Rimuovi restano bloccati finche mancano."
+        MissingFiles = "Cartella incompleta: mancano questi file accanto al launcher:`n`n{0}`n`nCopia l'intera cartella OGD_RetroShell_1.4.4.0_PRE-ALPHA (non solo alcuni file). Applica e Rimuovi restano bloccati finche mancano."
         ConfirmApply = "Verra creato un punto di ripristino e poi applicato:`n{0}`nEsplora risorse verra riavviato. Continuare?"
         ConfirmRemove = "Tutte le impostazioni modificate verranno riportate allo stato originale salvato.`nEsplora risorse verra riavviato. Continuare?"
         RestoreFail = 'Punto di ripristino NON verificato: nessuna modifica eseguita. Dettagli in punto-ripristino.json.'
@@ -86,6 +89,9 @@ $T = @{
         OptAI = 'Really uninstall Widgets and Recall (UAC; they come back with "Remove all")'
         AIApplied = 'Widgets and Recall uninstalled.'; AIRestart = 'Recall: removal completes at the next PC restart.'; AIRemoved = 'Widgets and Recall reinstalled as before.'; AIPartial = 'Widgets/Recall: some steps failed (details in the verbose panel).'
         StAI = 'Widgets: {0}  -  Recall: {1}'; Installed = 'installed'; NotInstalled = 'uninstalled'
+        StUxtpOn = 'UltraUXThemePatcher {0}: installed'; StUxtpOff = 'UltraUXThemePatcher: not installed'; StStyle3rd = 'third-party style "{0}" (kept)'; StStyleWin = 'Windows style'
+        StStyleNotLoaded = 'WARNING: the selected style is not loaded by Windows (an update undid the patch?): run UltraUXThemePatcher again as administrator and restart.'
+        UxKeep = 'Third-party style: Theme keeps it (only wallpaper, accent and light/dark change); accent title bar and border are off so the theme keeps its colours.'
         IconsApplied = 'Icons applied (some change after File Explorer restarts).'; IconsRemoved = 'Original icons restored.'
         ThemeApplied = '"Flat" theme applied.'; ThemeRemoved = 'Previous theme restored.'
         FlatApplied = 'Flat look applied.'; FlatRemoved = 'Original look restored.'; ModeLight = 'light'; ModeDark = 'dark'; ModeMixed = 'mixed'
@@ -113,7 +119,7 @@ $T = @{
         StBackup = 'Restore backups: menu {0}, performance {1}'; Yes = 'yes'; No = 'no'
         Busy = 'Working, please wait...'; Done = 'Done.'; Failed = 'ERROR: {0}'
         NothingSelected = 'Select at least one item.'
-        MissingFiles = "Incomplete folder: these files are missing next to the launcher:`n`n{0}`n`nCopy the whole OGD_RetroShell_1.4.3.5_PRE-ALPHA folder (not just some files). Apply and Remove stay locked while they are missing."
+        MissingFiles = "Incomplete folder: these files are missing next to the launcher:`n`n{0}`n`nCopy the whole OGD_RetroShell_1.4.4.0_PRE-ALPHA folder (not just some files). Apply and Remove stay locked while they are missing."
         ConfirmApply = "A restore point will be created, then this will be applied:`n{0}`nFile Explorer will restart. Continue?"
         ConfirmRemove = "Every changed setting will be restored to the saved original state.`nFile Explorer will restart. Continue?"
         RestoreFail = 'Restore point NOT verified: nothing was changed. Details in punto-ripristino.json.'
@@ -165,7 +171,7 @@ if (-not $env:OGD_LAUNCHER_SELFTEST) {
 # ---------------------------------------------------------------------------
 # Every module the launcher can call. Checked at start-up so an incomplete copy is reported once,
 # clearly, instead of every module failing with "file does not exist" and the log still saying "Done".
-$requiredModules = @('FlatLook.ps1', 'Install-FlatTheme.ps1', 'Win10Icons.ps1', 'Remove-RecallWidgets.ps1', 'Explorer-Restart.ps1', 'ClassicMenu.ps1', 'Performance-Patch.ps1', 'ExplorerPatcherProfile.ps1', 'Win10Style.ps1',
+$requiredModules = @('FlatLook.ps1', 'Install-FlatTheme.ps1', 'Win10Icons.ps1', 'Remove-RecallWidgets.ps1', 'UxTheme-Compat.ps1', 'Explorer-Restart.ps1', 'ClassicMenu.ps1', 'Performance-Patch.ps1', 'ExplorerPatcherProfile.ps1', 'Win10Style.ps1',
     'Shell-Patch.ps1', 'New-RestorePoint.ps1', 'Measure-Responsiveness.ps1', 'Compare-Measurements.ps1', 'Get-PatchState.ps1')
 function Get-MissingModules { @($requiredModules | Where-Object { -not (Test-Path -LiteralPath (Join-Path $here $_)) }) }
 $script:missingModules = @()
@@ -223,6 +229,15 @@ function Add-Verbose([string]$text) {
     }
 }
 function Add-Log([string]$text) { $log.AppendText((Get-Date -Format 'HH:mm:ss') + '  ' + $text + [Environment]::NewLine); Add-Verbose ('== ' + $text) }
+# 1.4.4.0: with a third-party visual style (UltraUXThemePatcher) the theme's own title bar and border colours win:
+# the two colour options of the DLL are switched off and greyed (the DLL also ignores them by itself).
+$script:thirdStyle = $false
+function Update-DllSubs([bool]$on) {
+    $chkInstant.Enabled = $on; $chkEverywhere.Enabled = $on
+    $col = $on -and -not $script:thirdStyle
+    $chkAccent.Enabled = $col; $chkTitle.Enabled = $col
+    if ($script:thirdStyle) { $chkAccent.Checked = $false; $chkTitle.Checked = $false }
+}
 function Set-Busy([bool]$busy) {
     foreach ($b in @($btnCheck, $btnApply, $btnRemove, $btnMeasure, $cmbLang)) { $b.Enabled = -not $busy }
     if ($script:missingModules.Count) { foreach ($b in @($btnCheck, $btnApply, $btnRemove, $btnMeasure)) { $b.Enabled = $false } }
@@ -232,7 +247,7 @@ function Set-Busy([bool]$busy) {
     foreach ($b in @($rbStyleNone, $rbStyleLight, $rbStyleDark)) { $b.Enabled = (-not $busy) -and $chkFlat.Checked }
     $chkFlat.Enabled = -not $busy; $chkTheme.Enabled = -not $busy; $cmbWall.Enabled = -not $busy; $chkIcons.Enabled = -not $busy; $chkOgdIcons.Enabled = (-not $busy) -and $chkIcons.Checked; $chkFast.Enabled = -not $busy
     $chkIconsAll.Enabled = (-not $busy) -and $chkIcons.Checked; $cmbIconStyle.Enabled = (-not $busy) -and $chkIcons.Checked; $chkAI.Enabled = -not $busy; $cmbTheme.Enabled = -not $busy
-    if ($busy) { $chkEP.Enabled = $false; $chkAccent.Enabled = $false; $chkInstant.Enabled = $false; $chkTitle.Enabled = $false; $chkEverywhere.Enabled = $false } elseif (Get-Variable -Name dllAvailable -Scope Script -ErrorAction SilentlyContinue) { $chkEP.Enabled = $script:dllAvailable; $sub = $script:dllAvailable -and $chkEP.Checked; $chkAccent.Enabled = $sub; $chkInstant.Enabled = $sub; $chkTitle.Enabled = $sub; $chkEverywhere.Enabled = $sub }
+    if ($busy) { $chkEP.Enabled = $false; $chkAccent.Enabled = $false; $chkInstant.Enabled = $false; $chkTitle.Enabled = $false; $chkEverywhere.Enabled = $false } elseif (Get-Variable -Name dllAvailable -Scope Script -ErrorAction SilentlyContinue) { $chkEP.Enabled = $script:dllAvailable; $sub = $script:dllAvailable -and $chkEP.Checked; Update-DllSubs $sub }
     $form.UseWaitCursor = $busy
     if ($busy) { Add-Log (S 'Busy') }
 }
@@ -299,7 +314,7 @@ $chkAccent = New-Object Windows.Forms.CheckBox; $chkAccent.Location = '540,258';
 $chkInstant = New-Object Windows.Forms.CheckBox; $chkInstant.Location = '34,284'; $chkInstant.Size = '200,22'; $chkInstant.Checked = $true; $chkInstant.Enabled = $false
 $chkTitle = New-Object Windows.Forms.CheckBox; $chkTitle.Location = '240,284'; $chkTitle.Size = '250,22'; $chkTitle.Checked = $false; $chkTitle.Enabled = $false
 $chkEverywhere = New-Object Windows.Forms.CheckBox; $chkEverywhere.Location = '496,284'; $chkEverywhere.Size = '230,22'; $chkEverywhere.Checked = $true; $chkEverywhere.Enabled = $false
-$chkEP.Add_CheckedChanged({ $on = $chkEP.Checked -and $chkEP.Enabled; $chkAccent.Enabled = $on; $chkInstant.Enabled = $on; $chkTitle.Enabled = $on; $chkEverywhere.Enabled = $on })
+$chkEP.Add_CheckedChanged({ Update-DllSubs ($chkEP.Checked -and $chkEP.Enabled) })
 $chkRestore = New-Object Windows.Forms.CheckBox; $chkRestore.Location = '14,336'; $chkRestore.Size = '700,22'; $chkRestore.Checked = $true; $chkRestore.Enabled = $false
 $grpOpt.Size = '732,368'
 $grpOpt.Controls.AddRange(@($chkFlat, $chkTheme, $cmbWall, $chkIcons, $chkOgdIcons, $chkIconsAll, $lblIconStyle, $cmbIconStyle, $chkAI, $chkFast, $chkMenu, $chkPerf, $lblStyle, $rbStyleNone, $rbStyleLight, $rbStyleDark, $chkEP, $chkAccent, $chkInstant, $chkTitle, $chkEverywhere, $chkRestore))
@@ -392,9 +407,20 @@ function Update-Status {
     [void](Invoke-Module 'Remove-RecallWidgets.ps1' @('-Action', 'Inspect', '-ReportPath', (Join-Path $reports 'check-recallwidgets.json')))
     $aw = Read-Report 'check-recallwidgets.json'
     if ($aw) { $lines += ((S 'StAI') -f $(if ($aw.WidgetsInstalled) { S 'Installed' } else { S 'NotInstalled' }), $aw.Recall) }
+    # 1.4.4.0: UltraUXThemePatcher and the active visual style.
+    [void](Invoke-Module 'UxTheme-Compat.ps1' @('-ReportPath', (Join-Path $reports 'check-uxtheme.json')))
+    $ux = Read-Report 'check-uxtheme.json'
+    $script:thirdStyle = [bool]($ux -and $ux.Style.ThirdParty)
+    if ($ux) {
+        $patcher = if ($ux.UltraUXThemePatcher.Installed) { (S 'StUxtpOn') -f $ux.UltraUXThemePatcher.Version } else { S 'StUxtpOff' }
+        $styleTxt = if ($ux.Style.ThirdParty) { (S 'StStyle3rd') -f $ux.Style.StyleName } else { S 'StStyleWin' }
+        $lines += ($patcher + '  -  ' + $styleTxt)
+        if ($ux.Style.NotLoaded) { $lines += (S 'StStyleNotLoaded'); Add-Log (S 'StStyleNotLoaded') }
+        if ($ux.Style.ThirdParty) { Add-Verbose ('[UXTP] ' + (S 'UxKeep')) }
+    }
     $chkEP.Enabled = $script:dllAvailable
     if (-not $script:dllAvailable) { $chkEP.Checked = $false }
-    $chkAccent.Enabled = $script:dllAvailable -and $chkEP.Checked; $chkInstant.Enabled = $chkAccent.Enabled; $chkTitle.Enabled = $chkAccent.Enabled; $chkEverywhere.Enabled = $chkAccent.Enabled
+    Update-DllSubs ($script:dllAvailable -and $chkEP.Checked)
     $yn = { param($v) if ($v) { S 'Yes' } else { S 'No' } }
     $lines += ((S 'StBackup') -f (& $yn ($m -and $m.BackupPresent)), (& $yn ($p -and $p.UserBackupPresent)))
     $lblStatus.Text = $lines -join [Environment]::NewLine

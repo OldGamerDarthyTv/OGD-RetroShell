@@ -44,7 +44,7 @@ Write-Host ("Windows {0}, PowerShell {1}, admin: {2}" -f [Environment]::OSVersio
     ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator))
 
 # --- Inspect of every module: read only, must always work -----------------------------------
-foreach ($m in 'FlatLook', 'ClassicMenu', 'Win10Icons', 'Performance-Patch', 'Shell-Patch', 'Win10Style', 'Install-FlatTheme', 'Remove-RecallWidgets') {
+foreach ($m in 'FlatLook', 'ClassicMenu', 'Win10Icons', 'Performance-Patch', 'Shell-Patch', 'Win10Style', 'Install-FlatTheme', 'Remove-RecallWidgets', 'UxTheme-Compat') {
     $r = Run "$m.ps1" @('-Action', 'Inspect', '-ReportPath', (Rep "inspect-$m"))
     Code "Inspect $m" $r
     Check "Inspect $m report JSON" (JsonOk (Rep "inspect-$m"))
@@ -151,6 +151,18 @@ foreach ($t in $themes) {
     Check "Tema $($t.BaseName): sfondo esistente" ((Test-Path -LiteralPath ([Environment]::ExpandEnvironmentVariables($wall)))) "($wall)"
     Check "Tema $($t.BaseName): niente suoni/screensaver" ($txt -notmatch '\[Sounds\]' -and $txt -notmatch 'SCRNSAVE')
 }
+# 1.4.4.0: UltraUXThemePatcher compatibility - a third-party .msstyles is kept in the theme files.
+$fakeDir = Join-Path $env:TEMP 'OGD-FakeStyle'; New-Item -ItemType Directory -Path $fakeDir -Force | Out-Null
+$fake = Join-Path $fakeDir 'FakeThirdParty.msstyles'; [IO.File]::WriteAllBytes($fake, [byte[]](1, 2, 3))
+$r = Run 'Install-FlatTheme.ps1' @('-Action', 'Install', '-StylePath', $fake, '-ReportPath', (Rep 'theme-install-3rd')); Code 'Temi Install con stile di terze parti' $r
+$t3 = [IO.File]::ReadAllText((Get-ChildItem -LiteralPath $themeDir -Filter *.theme | Select-Object -First 1).FullName)
+Check 'Temi: stile di terze parti mantenuto' ($t3 -match [regex]::Escape("Path=$fake")) "($(([regex]::Match($t3, '(?m)^Path=.*$')).Value))"
+$r = Run 'Install-FlatTheme.ps1' @('-Action', 'Install', '-StylePath', $fake, '-VisualStyle', 'Windows', '-ReportPath', (Rep 'theme-install-win')); Code 'Temi Install stile Windows forzato' $r
+$tw = [IO.File]::ReadAllText((Get-ChildItem -LiteralPath $themeDir -Filter *.theme | Select-Object -First 1).FullName)
+Check 'Temi: -VisualStyle Windows usa aero.msstyles' ($tw -match '(?mi)^Path=%SystemRoot%\\resources\\themes\\Aero\\Aero\.msstyles')
+Remove-Item -LiteralPath $fakeDir -Recurse -Force -ErrorAction SilentlyContinue
+$r = Run 'UxTheme-Compat.ps1' @('-ReportPath', (Rep 'uxtheme')); Code 'UltraUXThemePatcher: controllo' $r
+Check 'UltraUXThemePatcher: report valido' (JsonOk (Rep 'uxtheme'))
 $r = Run 'Install-FlatTheme.ps1' @('-Action', 'Remove', '-ReportPath', (Rep 'theme-remove')) 120; Code 'Temi Remove' $r @(0, 2)
 
 # --- Explorer clean restart: views reset and restored ---------------------------------------
@@ -170,6 +182,20 @@ $r = Run 'Performance-Patch.ps1' @('-Action', 'Apply', '-Scope', 'User', '-Repor
 Check 'Prestazioni: file recenti nello Start spenti' ((Reg $adv 'Start_TrackDocs') -eq 0)
 $r = Run 'Performance-Patch.ps1' @('-Action', 'Rollback', '-Scope', 'User', '-ReportPath', (Rep 'perf-rollback')); Code 'Prestazioni Rollback utente' $r @(0, 2)
 Check 'Prestazioni: valore originale' ((Reg $adv 'Start_TrackDocs') -eq $track) "(prima $track, ora $(Reg $adv 'Start_TrackDocs'))"
+# 1.4.4.0: new items and an OLD backup without them (backup completed with the real original value).
+$ser = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Serialize'
+New-Item -Path $ser -Force | Out-Null; New-ItemProperty -LiteralPath $ser -Name 'StartupDelayInMSec' -Value 77 -PropertyType DWord -Force | Out-Null
+$r = Run 'Performance-Patch.ps1' @('-Action', 'Apply', '-Scope', 'User', '-ReportPath', (Rep 'perf-apply2')); Code 'Prestazioni Apply utente (1.4.4.0)' $r @(0, 2)
+Check 'Prestazioni: avvio senza ritardo' ((Reg $ser 'StartupDelayInMSec') -eq 0)
+$pf = Join-Path $env:LOCALAPPDATA 'OGD\RetroShell\Performance\original-state.json'
+$pj = Get-Content $pf -Raw | ConvertFrom-Json
+$pj.Registry = @($pj.Registry | Where-Object { $_.Name -ne 'StartupDelayInMSec' })
+[IO.File]::WriteAllText($pf, ($pj | ConvertTo-Json -Depth 6), (New-Object Text.UTF8Encoding($false)))
+New-ItemProperty -LiteralPath $ser -Name 'StartupDelayInMSec' -Value 55 -PropertyType DWord -Force | Out-Null
+$r = Run 'Performance-Patch.ps1' @('-Action', 'Apply', '-Scope', 'User', '-ReportPath', (Rep 'perf-apply3')); Code 'Prestazioni Apply con backup vecchio' $r @(0, 2)
+$r = Run 'Performance-Patch.ps1' @('-Action', 'Rollback', '-Scope', 'User', '-ReportPath', (Rep 'perf-rollback2')); Code 'Prestazioni Rollback (backup completato)' $r @(0, 2)
+Check 'Prestazioni: voce nuova ripristinata dal backup completato' ((Reg $ser 'StartupDelayInMSec') -eq 55) "($(Reg $ser 'StartupDelayInMSec'))"
+Remove-ItemProperty -LiteralPath $ser -Name 'StartupDelayInMSec' -ErrorAction SilentlyContinue
 
 # --- DLL settings (1.4.2): power-ups written only when asked, all reset by the Windows11 profile ---
 $shellKey = 'HKCU:\Software\OGD\RetroShell\Shell'
