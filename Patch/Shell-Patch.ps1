@@ -220,6 +220,9 @@ function Restart-Explorer {
     # A deliberate restart is not a crash: reset the start-up crash counter first.
     if (Test-Path -LiteralPath $settingsKey) { New-ItemProperty -LiteralPath $settingsKey -Name CrashCount -Value 0 -PropertyType DWord -Force | Out-Null }
     $session = (Get-Process -Id $PID).SessionId
+    # 1.4.5.0: the clean restart module, which never starts File Explorer as administrator.
+    $restart = Join-Path $PSScriptRoot 'Explorer-Restart.ps1'
+    if (Test-Path -LiteralPath $restart) { & $restart -Action Restart | Out-Null; return }
     Get-Process explorer -ErrorAction SilentlyContinue | Where-Object { $_.SessionId -eq $session } | Stop-Process -Force
     Start-Sleep -Milliseconds 2500
     if (-not (Get-Process explorer -ErrorAction SilentlyContinue | Where-Object { $_.SessionId -eq $session })) {

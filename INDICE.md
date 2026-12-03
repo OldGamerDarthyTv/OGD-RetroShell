@@ -4,7 +4,7 @@
 |---|---|
 | `Patch/` | Prodotto: `AVVIA.cmd` (interfaccia unica), motore tema `Win10Style.ps1`, extra facoltativi, motore v1.0 legacy, `Assets/` (215 asset Win10) |
 | `Shell/` | Sorgenti C++ del livello Shell (proxy `dxgi.dll` + finestre piatte, GPL-3.0). **Prima di usare il livello DLL: `Shell\BUILD-E-AGGIORNA.cmd`** (compila, firma se c e un certificato - `Shell\FIRMA-LEGGIMI.txt` - e aggiorna `Patch\Shell`) |
-| `Docs/` | `STATO-SVILUPPO.md` (diario tecnico), `CHANGELOG-1.4.4.0.md`, `CHANGELOG-1.4.3.5.md`, `CHANGELOG-1.4.2.md`, `CHANGELOG-1.4.1.md`, `CHANGELOG-1.4.0.md`, `CHANGELOG-1.3.9.md`, `CHANGELOG-1.3.8.md`, `CHANGELOG-1.3.7.md`, `CHANGELOG-1.3.6.md`, `CHANGELOG-1.3.5.md`, `CHANGELOG-1.3.1.md`, `CHANGELOG-1.3.0.md`, `CHANGELOG-1.2.0.md` |
+| `Docs/` | `STATO-SVILUPPO.md` (diario tecnico), `CHANGELOG-1.4.5.0.md`, `CHANGELOG-1.4.4.0.md`, `CHANGELOG-1.4.3.5.md`, `CHANGELOG-1.4.2.md`, `CHANGELOG-1.4.1.md`, `CHANGELOG-1.4.0.md`, `CHANGELOG-1.3.9.md`, `CHANGELOG-1.3.8.md`, `CHANGELOG-1.3.7.md`, `CHANGELOG-1.3.6.md`, `CHANGELOG-1.3.5.md`, `CHANGELOG-1.3.1.md`, `CHANGELOG-1.3.0.md`, `CHANGELOG-1.2.0.md` |
 
 `Lab/` (Ghidra, JDK, ProcMon, ricerche) e `Patch/Reports/` restano nella cartella di lavoro precedente `OGD_RetroShell_Patch`: non fanno parte del prodotto.
 

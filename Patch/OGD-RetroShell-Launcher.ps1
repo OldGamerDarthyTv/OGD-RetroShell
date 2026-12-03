@@ -4,8 +4,28 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Start with AVVIA.cmd (STA) next to this folder's scripts. Every change goes through the module scripts next to this file,
 # which save the original state and restore it exactly.
-param([string]$ReportsFolder)
+param([string]$ReportsFolder, [string]$OriginalUserSid)
 $ErrorActionPreference = 'Stop'
+
+# 1.4.5.0: the app runs as administrator from the start - ONE UAC prompt here instead of one per module.
+# (OGD_RETROSHELL_NOADMIN=1 or a declined prompt: old behaviour, every admin part asks on its own.)
+$script:isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
+$script:adminDeclined = $false
+if (-not $script:isAdmin -and -not $env:OGD_LAUNCHER_SELFTEST -and $env:OGD_RETROSHELL_NOADMIN -ne '1') {
+    $self = [Diagnostics.Process]::GetCurrentProcess().MainModule.FileName
+    $sid = [Security.Principal.WindowsIdentity]::GetCurrent().User.Value
+    $argList = @('-NoProfile', '-STA', '-ExecutionPolicy', 'Bypass', '-File', ('"' + $PSCommandPath + '"'), '-OriginalUserSid', $sid)
+    if ($ReportsFolder) { $argList += @('-ReportsFolder', ('"' + $ReportsFolder + '"')) }
+    try {
+        Write-Host 'OGD RetroShell: richiesta di avvio come amministratore (una sola conferma UAC)...' -ForegroundColor Yellow
+        Start-Process -FilePath $self -Verb RunAs -ArgumentList $argList -WorkingDirectory $PSScriptRoot -ErrorAction Stop | Out-Null
+        Write-Host 'Avviata come amministratore: il verbose continua nella nuova finestra PowerShell.' -ForegroundColor Green
+        exit 0
+    } catch {
+        $script:adminDeclined = $true
+        Write-Host 'UAC rifiutato: l''app parte senza amministratore e ogni parte che lo richiede chiedera conferma.' -ForegroundColor Yellow
+    }
+}
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing
 [Windows.Forms.Application]::EnableVisualStyles()
 
@@ -78,6 +98,7 @@ $T = @{
         Busy = 'Operazione in corso, attendi...'; Done = 'Fatto.'; Failed = 'ERRORE: {0}'
         NothingSelected = 'Seleziona almeno una voce.'
         MissingFiles = "Cartella incompleta: mancano questi file accanto al launcher:`n`n{0}`n`nCopia l'intera cartella OGD_RetroShell_1.4.5.0_PRE-ALPHA (non solo alcuni file). Applica e Rimuovi restano bloccati finche mancano."
+        Applying = 'Applico (prima un punto di ripristino, poi riavvio di Esplora risorse): {0}'
         ConfirmApply = "Verra creato un punto di ripristino e poi applicato:`n{0}`nEsplora risorse verra riavviato. Continuare?"
         ConfirmRemove = "Tutte le impostazioni modificate verranno riportate allo stato originale salvato.`nEsplora risorse verra riavviato. Continuare?"
         RestoreFail = 'Punto di ripristino NON verificato: nessuna modifica eseguita. Dettagli in punto-ripristino.json.'
@@ -133,6 +154,7 @@ $T = @{
         Busy = 'Working, please wait...'; Done = 'Done.'; Failed = 'ERROR: {0}'
         NothingSelected = 'Select at least one item.'
         MissingFiles = "Incomplete folder: these files are missing next to the launcher:`n`n{0}`n`nCopy the whole OGD_RetroShell_1.4.5.0_PRE-ALPHA folder (not just some files). Apply and Remove stay locked while they are missing."
+        Applying = 'Applying (restore point first, then File Explorer restart): {0}'
         ConfirmApply = "A restore point will be created, then this will be applied:`n{0}`nFile Explorer will restart. Continue?"
         ConfirmRemove = "Every changed setting will be restored to the saved original state.`nFile Explorer will restart. Continue?"
         RestoreFail = 'Restore point NOT verified: nothing was changed. Details in punto-ripristino.json.'
@@ -144,6 +166,8 @@ $T = @{
         MeasureDone = 'Measurement saved in {0}'; Uac = '(a UAC window may ask for approval)'
     }
 }
+# 1.4.5.0: already administrator -> no per-module UAC prompts, so no UAC warnings in the activity log.
+if ($script:isAdmin) { $T.it.Uac = ''; $T.en.Uac = '' }
 $lang = 'it'
 # 1.4.3.5: app theme (light/dark) saved with the language; first start follows the Windows app mode.
 $appDark = ((Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize' -Name AppsUseLightTheme -ErrorAction SilentlyContinue).AppsUseLightTheme -eq 0)
@@ -283,7 +307,18 @@ function Restart-Explorer([string[]]$extra = @()) {
     $session = (Get-Process -Id $PID).SessionId
     $t0 = Get-Date
     while (-not (Get-Process explorer -ErrorAction SilentlyContinue | Where-Object { $_.SessionId -eq $session }) -and ((Get-Date) - $t0).TotalSeconds -lt 3) { [Windows.Forms.Application]::DoEvents(); Start-Sleep -Milliseconds 100 }
-    if (-not (Get-Process explorer -ErrorAction SilentlyContinue | Where-Object { $_.SessionId -eq $session })) { Start-Process (Join-Path $env:WINDIR 'explorer.exe'); Add-Verbose 'explorer.exe riavviato dal launcher' }
+    if (-not (Get-Process explorer -ErrorAction SilentlyContinue | Where-Object { $_.SessionId -eq $session })) {
+        # 1.4.5.0: as administrator, never start File Explorer elevated: a one-shot task with normal rights.
+        if ($script:isAdmin) {
+            try {
+                $task = 'OGD RetroShell - Esplora risorse'
+                Register-ScheduledTask -TaskName $task -Action (New-ScheduledTaskAction -Execute (Join-Path $env:WINDIR 'explorer.exe')) -Principal (New-ScheduledTaskPrincipal -UserId ([Security.Principal.WindowsIdentity]::GetCurrent().Name) -LogonType Interactive -RunLevel Limited) -Force | Out-Null
+                Start-ScheduledTask -TaskName $task; Start-Sleep -Seconds 2
+                Unregister-ScheduledTask -TaskName $task -Confirm:$false -ErrorAction SilentlyContinue
+            } catch { Start-Process (Join-Path $env:WINDIR 'explorer.exe') }
+        } else { Start-Process (Join-Path $env:WINDIR 'explorer.exe') }
+        Add-Verbose 'explorer.exe riavviato dal launcher'
+    }
     if ($xr.Code -ne 0) { Add-Log ((S 'Failed') -f 'Explorer-Restart.ps1') }
 }
 
@@ -470,7 +505,9 @@ $btnApply.Add_Click({
         $what += ' - ' + (S 'OptEP') + $(if ($chkAccent.Checked) { ' + ' + (S 'OptAccent') } else { '' }) + $(if ($chkInstant.Checked) { ' + ' + (S 'OptInstant') } else { '' }) + $(if ($chkTitle.Checked) { ' + ' + (S 'OptTitle') } else { '' }) + $(if ($chkEverywhere.Checked) { ' + ' + (S 'OptEverywhere') } else { '' })
         if ($script:sacState -in @('On', 'Evaluation') -and [Windows.Forms.MessageBox]::Show(((S 'DllConfirmSac') -f $script:sacState), (S 'Title'), 'YesNo', 'Warning') -ne 'Yes') { return }
     }
-    if ([Windows.Forms.MessageBox]::Show(((S 'ConfirmApply') -f ($what -join "`n")), (S 'Title'), 'YesNo', 'Question') -ne 'Yes') { return }
+    # 1.4.5.0: no "Apply?" dialog any more (too many clicks): the list goes to the activity log, and a restore
+    # point is still created first.
+    Add-Log ((S 'Applying') -f ($what -join '; '))
     Set-Busy $true
     $dllToVerify = $false; $dllSince = $null
     try {
@@ -635,7 +672,20 @@ $cmbLang.Add_SelectedIndexChanged({
     Update-Texts
     if ($form.Visible) { Set-Busy $true; try { Update-Status } finally { Set-Busy $false } }
 })
+# 1.4.5.0: PowerShell script limits removed only while the app is open, put back as they were when it closes.
+$script:policyApplied = $false
+$form.Add_FormClosed({
+    if ($script:policyApplied) { Add-Verbose '== Chiusura: ripristino dei limiti di PowerShell originali...'; try { [void](Invoke-Module 'Set-PowerShellPolicy.ps1' @('-Action', 'Rollback', '-ReportPath', (Join-Path $reports 'powershell-rollback.json'))) } catch { } }
+})
 $form.Add_Shown({
+    if (-not $env:OGD_LAUNCHER_SELFTEST) {
+        Add-Verbose $(if ($script:isAdmin) { '== Avviata come amministratore: nessuna altra richiesta UAC.' } elseif ($script:adminDeclined) { '== Senza amministratore (UAC rifiutato): le parti che lo richiedono chiederanno conferma.' } else { '== Senza amministratore.' })
+        if ($OriginalUserSid -and $OriginalUserSid -ne [Security.Principal.WindowsIdentity]::GetCurrent().User.Value) {
+            Add-Log 'ATTENZIONE: l''amministratore e un account diverso dal tuo: le impostazioni dell''utente andrebbero a quell''account. Accedi con un account amministratore o avvia con OGD_RETROSHELL_NOADMIN=1.'
+        }
+        Add-Verbose '== Limiti di PowerShell tolti finche l''app e aperta...'
+        try { $pr = Invoke-Module 'Set-PowerShellPolicy.ps1' @('-Action', 'Apply', '-ReportPath', (Join-Path $reports 'powershell-apply.json')); $script:policyApplied = ($pr.Code -eq 0) } catch { }
+    }
     $script:missingModules = Get-MissingModules
     if ($script:missingModules.Count) {
         $list = ($script:missingModules | ForEach-Object { ' - ' + $_ }) -join [Environment]::NewLine

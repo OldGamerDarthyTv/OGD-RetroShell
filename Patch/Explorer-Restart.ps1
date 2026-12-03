@@ -45,6 +45,32 @@ if ($Action -eq 'Inspect') {
 }
 
 $session = (Get-Process -Id $PID).SessionId
+# 1.4.5.0: the app may run as administrator. File Explorer must NEVER start elevated (every program opened
+# from it would be elevated too): from an elevated process it is started through a one-shot scheduled task
+# with the user's normal (limited) rights.
+function Start-ExplorerAsUser {
+    $exe = Join-Path $env:WINDIR 'explorer.exe'
+    $admin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
+    if (-not $admin) { Start-Process $exe; V 'explorer.exe riavviato'; return }
+    # Windows (Winlogon) usually restarts the shell by itself, as the user: give it a moment first.
+    $deadline = (Get-Date).AddSeconds(4)
+    while (-not (Get-Explorers).Count -and (Get-Date) -lt $deadline) { Start-Sleep -Milliseconds 250 }
+    if ((Get-Explorers).Count) { V 'explorer.exe riavviato da Windows (con i permessi normali)'; return }
+    $task = 'OGD RetroShell - Esplora risorse'
+    try {
+        $user = [Security.Principal.WindowsIdentity]::GetCurrent().Name
+        $act = New-ScheduledTaskAction -Execute $exe
+        $pri = New-ScheduledTaskPrincipal -UserId $user -LogonType Interactive -RunLevel Limited
+        Register-ScheduledTask -TaskName $task -Action $act -Principal $pri -Force | Out-Null
+        Start-ScheduledTask -TaskName $task
+        $deadline = (Get-Date).AddSeconds(6)
+        while (-not (Get-Explorers).Count -and (Get-Date) -lt $deadline) { Start-Sleep -Milliseconds 250 }
+        V 'explorer.exe riavviato con i permessi normali (non amministratore)'
+    } catch {
+        V ("avvio con i permessi normali non riuscito ({0}): avvio diretto" -f $_.Exception.Message)
+        Start-Process $exe
+    } finally { Unregister-ScheduledTask -TaskName $task -Confirm:$false -ErrorAction SilentlyContinue }
+}
 function Get-Explorers { @(Get-Process explorer -ErrorAction SilentlyContinue | Where-Object { $_.SessionId -eq $session }) }
 $errors = @()
 # A deliberate restart is not a crash: the DLL counts every start that does not stay up a few seconds,
@@ -111,7 +137,7 @@ try {
 finally {
     # 4. Always start File Explorer again, whatever happened above.
     Reset-DllCrashCount
-    if (-not (Get-Explorers).Count) { Start-Process (Join-Path $env:WINDIR 'explorer.exe'); V 'explorer.exe riavviato' }
+    if (-not (Get-Explorers).Count) { Start-ExplorerAsUser }
     else { V 'explorer.exe riavviato da Windows' }
 }
 $report.ViewsBackupPresent = Test-Path -LiteralPath $backupInfo
