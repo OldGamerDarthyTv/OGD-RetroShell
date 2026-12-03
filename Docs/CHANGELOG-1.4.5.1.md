@@ -30,3 +30,7 @@ Correzioni:
 - Stato dei Widget letto dal registro delle app (istantaneo); i comandi Appx servono solo per disinstallare/reinstallare, e il modulo Widget/Recall gira sempre in Windows PowerShell 5.1, dove sono nativi.
 - Limiti di PowerShell: un solo avvio per PowerShell, nessuna modifica se gia impostati, un solo PowerShell 7 (tutti i 7.x condividono la stessa impostazione utente).
 - Nel verbose: durata del controllo iniziale ("Controllo iniziale completato in X s").
+
+## Limiti di PowerShell anche dopo una chiusura forzata
+Problema: se l'app veniva chiusa a forza (Task Manager, finestra PowerShell chiusa, crash), i limiti restavano su `Bypass` fino al successivo avvio e chiusura normale.
+Correzione: all'avvio parte un "guardiano" nascosto (Windows PowerShell) che aspetta la fine dell'app, in qualunque modo avvenga, e rimette i limiti originali. Dopo una chiusura normale il ripristino e gia fatto e il guardiano non fa niente. Resta comunque `RIPRISTINA-POWERSHELL.cmd` per l'emergenza.

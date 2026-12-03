@@ -685,6 +685,17 @@ $form.Add_Shown({
         }
         Add-Verbose '== Limiti di PowerShell tolti finche l''app e aperta...'
         try { $pr = Invoke-Module 'Set-PowerShellPolicy.ps1' @('-Action', 'Apply', '-ReportPath', (Join-Path $reports 'powershell-apply.json')); $script:policyApplied = ($pr.Code -eq 0) } catch { }
+        # 1.4.5.1: guardian - a hidden Windows PowerShell waits for this app to end in ANY way (closed, killed,
+        # console closed, crash) and then restores the original limits. After a normal close the backup is already
+        # gone, so the guardian has nothing to do.
+        if ($script:policyApplied) {
+            try {
+                $policyScript = Join-Path $PSScriptRoot 'Set-PowerShellPolicy.ps1'
+                $guard = "try { Wait-Process -Id $PID -ErrorAction SilentlyContinue } catch { }; Start-Sleep -Seconds 2; & '$($policyScript.Replace("'", "''"))' -Action Rollback -Quiet"
+                Start-Process -FilePath $ps51 -WindowStyle Hidden -ArgumentList @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', $guard) | Out-Null
+                Add-Verbose '== Guardiano attivo: i limiti di PowerShell tornano come prima anche se l''app viene chiusa a forza.'
+            } catch { Add-Verbose ('guardiano non avviato: ' + $_.Exception.Message) }
+        }
     }
     $script:missingModules = Get-MissingModules
     if ($script:missingModules.Count) {
