@@ -10,7 +10,7 @@
 #   - which style Windows really loaded (uxtheme GetCurrentThemeName): a third-party style selected but not
 #     loaded usually means a Windows update replaced the patched files -> run UltraUXThemePatcher again.
 [CmdletBinding()]
-param([string]$ReportPath)
+param([ValidateSet('Inspect')][string]$Action = 'Inspect', [string]$ReportPath)
 $ErrorActionPreference = 'Stop'
 $version = '1.4.4.0 PRE-ALPHA'
 
