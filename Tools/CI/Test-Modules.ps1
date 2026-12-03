@@ -227,6 +227,7 @@ $null = $p.Handle
 if (-not $p.WaitForExit(240000)) { try { $p.Kill() } catch { } }
 Remove-Item Env:\OGD_LAUNCHER_SELFTEST
 Check 'Launcher: finestra costruita e chiusa' ((Test-Path $dump) -and ((Get-Content $dump -Raw) -match 'OGD RetroShell')) "(exit $($p.ExitCode))"
+Check 'Launcher: pulsante Riavvia Explorer presente' ((Test-Path $dump) -and ((Get-Content $dump -Raw) -match 'Riavvia Explorer'))
 Check 'Launcher: tema app e nuove opzioni presenti' ((Test-Path $dump) -and ((Get-Content $dump -Raw) -match 'Tema app') -and ((Get-Content $dump -Raw) -match 'Recall'))
 if (Test-Path (Join-Path $out 'launcher.err')) { $le = Get-Content (Join-Path $out 'launcher.err') -Raw; if ($le) { Write-Host "launcher.err: $le" } }
 

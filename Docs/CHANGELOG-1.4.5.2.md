@@ -11,3 +11,9 @@ Base: 1.4.5.1 PRE-ALPHA, provata sul PC il 03/12 alle 23:23: controllo iniziale 
 - CPU e memoria di Explorer misurate solo sul processo della shell (quello di desktop e barra delle applicazioni, trovato con GetShellWindow). La misura diventa non valida solo se si riavvia davvero la shell.
 - Nuova riga "Memoria tutti gli explorer (MB, N processi)" per vedere anche il totale; il report salva quanti explorer.exe c'erano prima e dopo il test.
 - Il confronto mostra "n.d." quando un valore manca in una misura vecchia, e la nota spiega come fare un confronto vero: misura PRIMA di applicare (o dopo "Rimuovi tutto"), poi DOPO, 2-3 volte ciascuna.
+
+## Icone che smettono di rispondere (segnalato dall'utente)
+A volte, con Esplora risorse acceso, le icone nelle cartelle (forse anche sul desktop) non si cliccano e non si trascinano finche non si riavvia la cartella o explorer.exe.
+- Causa piu probabile: un trascinamento rimasto "a meta" dentro Windows (difetto noto di Windows 11, ad esempio quando una finestra da amministratore o una richiesta UAC prende il mouse durante un clic). Spesso basta premere **Esc** nella finestra.
+- Da escludere: la DLL di RetroShell (lavora dentro Explorer). Prova suggerita: se succede di nuovo, annotare se la DLL era attiva; eventualmente provare qualche giorno con "Livello DLL" spento.
+- Nuovo pulsante **"Riavvia Explorer"** nell'app e nuovo **`Patch\RIAVVIA-ESPLORA-RISORSE.cmd`** (doppio clic anche ad app chiusa): riavvio pulito di Esplora risorse come nel file .bat dell'utente, senza azzerare le viste, senza UAC, con Esplora risorse che riparte con i permessi normali.

@@ -90,7 +90,7 @@ $T = @{
         PerfPartialRemove = 'Profilo Prestazioni ripristinato, tranne alcune voci di sistema rifiutate da Windows (righe NON ripristinato nei Dettagli).'
         PerfPartial = 'Profilo Prestazioni applicato in parte: Windows ha rifiutato alcune voci di sistema (righe NON applicato nei Dettagli).'
         EPApplied = 'Profilo Windows 10 di ExplorerPatcher applicato.'; EPRemoved = 'Impostazioni ExplorerPatcher ripristinate.'
-        BtnCheck = 'Verifica'; BtnApply = 'Applica'; BtnRemove = 'Rimuovi tutto'; BtnMeasure = 'Misura'; BtnReports = 'Rapporti'; BtnClose = 'Chiudi'
+        BtnCheck = 'Verifica'; BtnApply = 'Applica'; BtnRemove = 'Rimuovi tutto'; BtnMeasure = 'Misura'; BtnReports = 'Rapporti'; BtnExplorer = 'Riavvia Explorer'; ExplorerRestarted = 'Esplora risorse riavviato (le icone tornano a rispondere).'; ExplorerTip = 'Se le icone non rispondono a clic e trascinamento, prova prima a premere Esc nella finestra: spesso e un trascinamento rimasto bloccato in Windows.'; BtnClose = 'Chiudi'
         StMenuOn = 'Menu classico: ATTIVO'; StMenuOff = 'Menu classico: non attivo (menu Windows 11)'
         StPerf = 'Prestazioni: {0} impostazioni su {1} gia come nel profilo'
         StSac = 'Smart App Control: {0} (con On o Valutazione la DLL serve firmata)'; StLook = 'Tema: {0}  -  Icone: {1}  -  Viste cartelle: {2}'; StNotOgd = 'non OGD'; StIconsOn = 'attive, {1} (marchio OGD: {0})'; StIconsOff = 'originali'; StViewsOn = 'azzerate (backup salvato)'; StViewsOff = 'originali'; StDllOld = 'Livello DLL RetroShell installato in C:\Windows (si toglie con "Rimuovi tutto")'; StDllNone = 'Nessun file aggiunto in C:\Windows'
@@ -146,7 +146,7 @@ $T = @{
         PerfPartialRemove = 'Performance profile restored, except some system values refused by Windows (NON ripristinato lines in Details).'
         PerfPartial = 'Performance profile partly applied: Windows refused some system values (NON applicato lines in Details).'
         EPApplied = 'ExplorerPatcher Windows 10 profile applied.'; EPRemoved = 'ExplorerPatcher settings restored.'
-        BtnCheck = 'Check'; BtnApply = 'Apply'; BtnRemove = 'Remove all'; BtnMeasure = 'Measure'; BtnReports = 'Reports'; BtnClose = 'Close'
+        BtnCheck = 'Check'; BtnApply = 'Apply'; BtnRemove = 'Remove all'; BtnMeasure = 'Measure'; BtnReports = 'Reports'; BtnExplorer = 'Restart Explorer'; ExplorerRestarted = 'File Explorer restarted (icons respond again).'; ExplorerTip = 'If icons ignore clicks and dragging, first try pressing Esc in the window: it is often a drag operation stuck in Windows.'; BtnClose = 'Close'
         StMenuOn = 'Classic menu: ACTIVE'; StMenuOff = 'Classic menu: not active (Windows 11 menu)'
         StPerf = 'Performance: {0} of {1} settings already match the profile'
         StSac = 'Smart App Control: {0} (On or Evaluation: the DLL must be signed)'; StLook = 'Theme: {0}  -  Icons: {1}  -  Folder views: {2}'; StNotOgd = 'not OGD'; StIconsOn = 'active, {1} (OGD mark: {0})'; StIconsOff = 'original'; StViewsOn = 'reset (backup saved)'; StViewsOff = 'original'; StDllOld = 'RetroShell DLL layer installed in C:\Windows (removed by "Remove all")'; StDllNone = 'No files added to C:\Windows'
@@ -285,7 +285,7 @@ function Update-DllSubs([bool]$on) {
     if ($script:thirdStyle) { $chkAccent.Checked = $false; $chkTitle.Checked = $false }
 }
 function Set-Busy([bool]$busy) {
-    foreach ($b in @($btnCheck, $btnApply, $btnRemove, $btnMeasure, $cmbLang)) { $b.Enabled = -not $busy }
+    foreach ($b in @($btnCheck, $btnApply, $btnRemove, $btnMeasure, $btnExplorer, $cmbLang)) { $b.Enabled = -not $busy }
     if ($script:missingModules.Count) { foreach ($b in @($btnCheck, $btnApply, $btnRemove, $btnMeasure)) { $b.Enabled = $false } }
     # Windows 10 window theme: kept visible but disabled. In the 21/11/2026 VM test (build 26300) the original
     # Windows 10 aero.msstyles stopped File Explorer from opening folders in BOTH Light and Dark (see StyleDev).
@@ -376,12 +376,14 @@ $chkRestore = New-Object Windows.Forms.CheckBox; $chkRestore.Location = '14,336'
 $grpOpt.Size = '732,368'
 $grpOpt.Controls.AddRange(@($chkFlat, $chkTheme, $cmbWall, $chkIcons, $chkOgdIcons, $chkIconsAll, $lblIconStyle, $cmbIconStyle, $chkAI, $chkFast, $chkMenu, $chkPerf, $lblStyle, $rbStyleNone, $rbStyleLight, $rbStyleDark, $chkEP, $chkAccent, $chkInstant, $chkTitle, $chkEverywhere, $chkRestore))
 
-$btnCheck = New-Object Windows.Forms.Button; $btnCheck.Location = '16,596'; $btnCheck.Size = '110,32'
-$btnApply = New-Object Windows.Forms.Button; $btnApply.Location = '134,596'; $btnApply.Size = '110,32'; $btnApply.Font = New-Object Drawing.Font('Segoe UI Semibold', 9.5)
-$btnRemove = New-Object Windows.Forms.Button; $btnRemove.Location = '252,596'; $btnRemove.Size = '130,32'
-$btnMeasure = New-Object Windows.Forms.Button; $btnMeasure.Location = '390,596'; $btnMeasure.Size = '110,32'
-$btnReports = New-Object Windows.Forms.Button; $btnReports.Location = '508,596'; $btnReports.Size = '110,32'
-$btnClose = New-Object Windows.Forms.Button; $btnClose.Location = '638,596'; $btnClose.Size = '110,32'
+$btnCheck = New-Object Windows.Forms.Button; $btnCheck.Location = '16,596'; $btnCheck.Size = '90,32'
+$btnApply = New-Object Windows.Forms.Button; $btnApply.Location = '112,596'; $btnApply.Size = '90,32'; $btnApply.Font = New-Object Drawing.Font('Segoe UI Semibold', 9.5)
+$btnRemove = New-Object Windows.Forms.Button; $btnRemove.Location = '208,596'; $btnRemove.Size = '112,32'
+$btnMeasure = New-Object Windows.Forms.Button; $btnMeasure.Location = '326,596'; $btnMeasure.Size = '90,32'
+# 1.4.5.2: quick File Explorer restart (no view reset, no UAC, never elevated) for when icons stop responding.
+$btnExplorer = New-Object Windows.Forms.Button; $btnExplorer.Location = '422,596'; $btnExplorer.Size = '130,32'
+$btnReports = New-Object Windows.Forms.Button; $btnReports.Location = '558,596'; $btnReports.Size = '90,32'
+$btnClose = New-Object Windows.Forms.Button; $btnClose.Location = '654,596'; $btnClose.Size = '94,32'
 
 $grpLog = New-Object Windows.Forms.GroupBox; $grpLog.Location = '16,636'; $grpLog.Size = '732,150'
 $log = New-Object Windows.Forms.TextBox; $log.Multiline = $true; $log.ReadOnly = $true; $log.ScrollBars = 'Vertical'; $log.Location = '10,22'; $log.Size = '712,118'; $log.Font = New-Object Drawing.Font('Consolas', 9)
@@ -395,7 +397,7 @@ $verboseBox.BackColor = [Drawing.Color]::FromArgb(20, 20, 20); $verboseBox.ForeC
 $grpVerbose.Controls.Add($verboseBox)
 $form.Size = New-Object Drawing.Size(780, 1048); $form.MinimumSize = $form.Size
 
-$form.Controls.AddRange(@($lblTitle, $btnCredits, $lblTheme, $cmbTheme, $lblLang, $cmbLang, $lblSub, $grpStatus, $grpOpt, $btnCheck, $btnApply, $btnRemove, $btnMeasure, $btnReports, $btnClose, $grpLog, $grpVerbose))
+$form.Controls.AddRange(@($lblTitle, $btnCredits, $lblTheme, $cmbTheme, $lblLang, $cmbLang, $lblSub, $grpStatus, $grpOpt, $btnCheck, $btnApply, $btnRemove, $btnMeasure, $btnExplorer, $btnReports, $btnClose, $grpLog, $grpVerbose))
 
 function Update-Texts {
     $form.Text = (S 'Title') + ' - #OGD Productions'; $lblTitle.Text = S 'Title'; $btnCredits.Text = S 'Credits'; $lblLang.Text = S 'Lang'; $lblSub.Text = S 'Subtitle'
@@ -406,7 +408,7 @@ function Update-Texts {
     $script:themeLoading = $true; $keepTheme = $cmbTheme.SelectedIndex; $cmbTheme.Items.Clear(); [void]$cmbTheme.Items.AddRange(@((S 'AppLight'), (S 'AppDark'))); $cmbTheme.SelectedIndex = $(if ($keepTheme -ge 0) { $keepTheme } elseif ($script:appDark) { 1 } else { 0 }); $script:themeLoading = $false
     $keepStyle = $cmbIconStyle.SelectedIndex; $cmbIconStyle.Items.Clear(); [void]$cmbIconStyle.Items.AddRange(@((S 'IconModern'), (S 'IconLight'))); $cmbIconStyle.SelectedIndex = [Math]::Max(0, $keepStyle)
     $chkEP.Text = S 'OptEP'; $chkAccent.Text = S 'OptAccent'; $chkInstant.Text = S 'OptInstant'; $chkTitle.Text = S 'OptTitle'; $chkEverywhere.Text = S 'OptEverywhere'
-    $btnCheck.Text = S 'BtnCheck'; $btnApply.Text = S 'BtnApply'; $btnRemove.Text = S 'BtnRemove'; $btnMeasure.Text = S 'BtnMeasure'; $btnReports.Text = S 'BtnReports'; $btnClose.Text = S 'BtnClose'
+    $btnCheck.Text = S 'BtnCheck'; $btnApply.Text = S 'BtnApply'; $btnRemove.Text = S 'BtnRemove'; $btnMeasure.Text = S 'BtnMeasure'; $btnReports.Text = S 'BtnReports'; $btnExplorer.Text = S 'BtnExplorer'; $btnClose.Text = S 'BtnClose'
 }
 
 function Update-Status {
@@ -656,6 +658,11 @@ $btnMeasure.Add_Click({
 })
 
 $btnReports.Add_Click({ Start-Process explorer.exe $reports })
+$btnExplorer.Add_Click({
+    Set-Busy $true
+    try { Add-Log (S 'ExplorerTip'); Restart-Explorer; Add-Log (S 'ExplorerRestarted') }
+    catch { Add-Log ((S 'Failed') -f $_.Exception.Message) } finally { Set-Busy $false }
+})
 $chkIcons.Add_CheckedChanged({ $chkOgdIcons.Enabled = $chkIcons.Checked; $chkIconsAll.Enabled = $chkIcons.Checked; $cmbIconStyle.Enabled = $chkIcons.Checked; if (-not $chkIcons.Checked) { $chkOgdIcons.Checked = $false } })
 $cmbTheme.Add_SelectedIndexChanged({
     if ($script:themeLoading) { return }
@@ -707,7 +714,7 @@ $form.Add_Shown({
     else { Set-Busy $true; $sw = [Diagnostics.Stopwatch]::StartNew(); try { Update-Status; Add-Log (S 'Done') } catch { Add-Log ((S 'Failed') -f $_.Exception.Message) } finally { Set-Busy $false; Add-Verbose ("== Controllo iniziale completato in {0:N1} s" -f $sw.Elapsed.TotalSeconds) } }
     # Self-test (read-only): OGD_LAUNCHER_SELFTEST=<file> dumps what the window shows, then closes.
     if ($env:OGD_LAUNCHER_SELFTEST) {
-        $buttons = (@($btnCheck, $btnApply, $btnRemove, $btnMeasure, $btnReports, $btnClose) | ForEach-Object { $_.Text }) -join ' | '
+        $buttons = (@($btnCheck, $btnApply, $btnRemove, $btnMeasure, $btnExplorer, $btnReports, $btnClose) | ForEach-Object { $_.Text }) -join ' | '
         $dump = @($form.Text, $lblSub.Text, '--', $lblStatus.Text, '--', $chkFlat.Text, $chkTheme.Text, $chkIcons.Text, $chkOgdIcons.Text, $chkIconsAll.Text, ($lblIconStyle.Text + ' ' + $cmbIconStyle.Text), $chkAI.Text, ('Tema app: ' + $cmbTheme.Text), $chkFast.Text, $chkMenu.Text, $chkPerf.Text, $chkRestore.Text, '--', $buttons, '--', $log.Text)
         [IO.File]::WriteAllText($env:OGD_LAUNCHER_SELFTEST, ($dump -join [Environment]::NewLine), (New-Object Text.UTF8Encoding($false)))
         $form.Close()

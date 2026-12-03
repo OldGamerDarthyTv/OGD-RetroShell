@@ -6,6 +6,7 @@ Menu, Start, taskbar e opzioni di Windows 11 restano dove sono: cambia solo l'as
 ## Avvio
 
 1. Apri `AVVIA.cmd`.
+   (Se le icone di cartelle o desktop smettono di rispondere a clic e trascinamento: premi Esc nella finestra, oppure `RIAVVIA-ESPLORA-RISORSE.cmd` o il pulsante "Riavvia Explorer" nell'app.)
 2. Premi **Verifica**.
 3. **Aspetto piatto e veloce** (spuntato di default): scegli *Lascia com'e*, *Chiaro* o *Scuro*.
    Toglie trasparenze (Mica/Acrylic), ombre e animazioni con sole impostazioni ufficiali per utente:
