@@ -119,7 +119,7 @@ namespace OGD.Start
                 string name = null, id = null;
                 try { name = (string)item.Name; id = (string)item.Path; } catch { }
                 if (string.IsNullOrWhiteSpace(name) || string.IsNullOrWhiteSpace(id) || Categories.IsHidden(name)) continue;
-                list.Add(new AppEntry { Name = name.Trim(), Id = id, IsStoreApp = id.Contains('!') });
+                list.Add(new AppEntry { Name = name.Trim(), Id = id });
             }
             return list;
         }
