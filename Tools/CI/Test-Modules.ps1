@@ -123,12 +123,23 @@ Check 'Icone: Sistema (Pannello) applicata' ([string](Reg $sysPanel '(default)')
 Check 'Icone: Documenti resta moderna (nessuna versione light)' ([string](Reg $docs '(default)') -like '*\Icons\Documenti.ico*') "($(Reg $docs '(default)'))"
 Check "Icone: tipo file .txt ($txtProg)" ([string](Reg $txtIcon '(default)') -like '*File-di-testo.ico*') "($(Reg $txtIcon '(default)'))"
 Check 'Icone: tipi di file non scritti sotto CLSID' (-not (Test-Path ('HKCU:\Software\Classes\CLSID\' + $txtProg)))
+# 1.4.5.3: icon guardian - a lost icon comes back with -Action Repair (what the hourly task runs)
+Check 'Icone: guardiano installato (attivita pianificata)' ([bool](Get-ScheduledTask -TaskName 'OGD RetroShell - Guardiano icone' -ErrorAction SilentlyContinue))
+$hk = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey('Software\Classes\CLSID\{f874310e-b6b7-47dc-bc84-b9e6b38f5903}\DefaultIcon', $true); if ($hk) { $hk.DeleteValue('', $false); $hk.Close() }
+Check 'Icone: simulata la perdita dell''icona Home' (-not (Reg $homeKey '(default)'))
+$guardScript = Join-Path $env:LOCALAPPDATA 'OGD\RetroShell\Icons\Guardiano\Win10Icons.ps1'
+Check 'Icone: copia del modulo per il guardiano' (Test-Path $guardScript)
+$p = Start-Process -FilePath $ps -ArgumentList @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', ('"' + $guardScript + '"'), '-Action', 'Repair', '-ReportPath', ('"' + (Rep 'icons-repair') + '"')) -Wait -PassThru -WindowStyle Hidden
+Check 'Icone: Repair eseguito' ($p.ExitCode -eq 0) "(exit $($p.ExitCode))"
+Check 'Icone: Home rimessa dal guardiano (stile Light)' ([string](Reg $homeKey '(default)') -like '*\Icons\Light\Home.ico*') "($(Reg $homeKey '(default)'))"
+Check 'Icone: riparazione registrata nel log' ((Get-Content (Join-Path $env:LOCALAPPDATA 'OGD\RetroShell\Icons\riparazioni.log') -Raw -ErrorAction SilentlyContinue) -match 'riparata: Home')
 $r = Run 'Win10Icons.ps1' @('-Action', 'Apply', '-Scope', 'User', '-ReportPath', (Rep 'icons-apply-base-again')); Code 'Icone Apply senza tutto il sistema' $r
 Check 'Icone: Home ripristinata togliendo la spunta' (-not (Reg $homeKey '(default)')) "($(Reg $homeKey '(default)'))"
 Check 'Icone: .txt ripristinato togliendo la spunta' ((Reg $txtIcon '(default)') -eq $txtBefore) "($(Reg $txtIcon '(default)'))"
 Check 'Icone: Documenti tornata moderna' ([string](Reg $docs '(default)') -notlike '*\Light\*')
 $r = Run 'Win10Icons.ps1' @('-Action', 'Rollback', '-Scope', 'User', '-ReportPath', (Rep 'icons-rollback-all')); Code 'Icone Rollback dopo tutto il sistema' $r
 Check 'Icone: Sistema (Pannello) predefinita dopo Rollback' (-not (Reg $sysPanel '(default)'))
+Check 'Icone: guardiano tolto con il ripristino' (-not (Get-ScheduledTask -TaskName 'OGD RetroShell - Guardiano icone' -ErrorAction SilentlyContinue))
 $drive = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\DriveIcons\' + $env:SystemDrive.TrimEnd(':') + '\DefaultIcon'
 $r = Run 'Win10Icons.ps1' @('-Action', 'Apply', '-Scope', 'Machine', '-SystemWide', '-ReportPath', (Rep 'icons-apply-machine-all')); Code 'Icone Apply macchina tutto il sistema' $r
 Check 'Icone: freccia dei collegamenti (Shell Icons 29)' ([string](Reg $shellIcons '29') -like '*Freccia-collegamento.ico*') "($(Reg $shellIcons '29'))"

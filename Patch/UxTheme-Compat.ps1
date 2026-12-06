@@ -12,7 +12,7 @@
 [CmdletBinding()]
 param([ValidateSet('Inspect')][string]$Action = 'Inspect', [string]$ReportPath)
 $ErrorActionPreference = 'Stop'
-$version = '1.4.5.2 PRE-ALPHA'
+$version = '1.4.5.3 PRE-ALPHA'
 
 if (-not ('OGDUx.Theme' -as [type])) {
 Add-Type -Namespace OGDUx -Name Theme -MemberDefinition @'

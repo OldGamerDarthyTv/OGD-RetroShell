@@ -28,7 +28,7 @@ param(
     [string]$ReportPath
 )
 $ErrorActionPreference = 'Stop'
-$version = '1.4.5.2 PRE-ALPHA'
+$version = '1.4.5.3 PRE-ALPHA'
 $themeDir = Join-Path $env:LOCALAPPDATA 'Microsoft\Windows\Themes\OGD RetroShell'
 $stateFile = Join-Path $env:LOCALAPPDATA 'OGD\RetroShell\FlatTheme\original-theme.json'
 $wallSource = Join-Path $PSScriptRoot 'Assets\Win10\Wallpaper\img0.jpg'

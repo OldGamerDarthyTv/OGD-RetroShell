@@ -19,7 +19,8 @@
 # Not covered (drawn by XAML or inside system files): notification area, Start, Settings, app icons.
 [CmdletBinding()]
 param(
-    [ValidateSet('Inspect', 'Apply', 'Rollback')][string]$Action = 'Inspect',
+    [ValidateSet('Inspect', 'Apply', 'Rollback', 'Repair')][string]$Action = 'Inspect',
+    [switch]$NoGuardian,   # 1.4.5.3: do not install the icon guardian (scheduled task that repairs lost icons)
     [ValidateSet('User', 'Machine', 'Both')][string]$Scope = 'Both',
     [switch]$IncludeOgdBranded,
     [ValidateSet('Modern', 'Light')][string]$Style = 'Modern',
@@ -29,12 +30,19 @@ param(
     [string]$ReportPath
 )
 $ErrorActionPreference = 'Stop'
-$version = '1.4.5.2 PRE-ALPHA'
+$version = '1.4.5.3 PRE-ALPHA'
 $src = Join-Path $PSScriptRoot 'Assets\Win10Modern'
 $srcLight = Join-Path $PSScriptRoot 'Assets\Win10Light'
 $userDir = Join-Path $env:LOCALAPPDATA 'OGD\RetroShell\Icons'
 $machineDir = Join-Path $env:ProgramData 'OGD\RetroShell\Icons'
 $userState = Join-Path $env:LOCALAPPDATA 'OGD\RetroShell\Icons\original-state.json'
+# 1.4.5.3: icon guardian. Store apps (Notepad, Photos, Media Player, PowerShell...) rewrite their registration when
+# they update and drop our icon; a new default app has no icon either. A hidden per-user scheduled task (no UAC)
+# runs "-Action Repair" at sign-in and every hour: it puts back only what Windows removed, and logs it.
+$guardDir = Join-Path $userDir 'Guardiano'
+$guardConfig = Join-Path $userDir 'guardiano.json'
+$guardLog = Join-Path $userDir 'riparazioni.log'
+$guardTask = 'OGD RetroShell - Guardiano icone'
 $machineState = Join-Path $env:ProgramData 'OGD\RetroShell\Icons\original-state-machine.json'
 $script:itemErrors = @()
 # 1.3.9: icons carrying the OGD mark. Installed ONLY with -IncludeOgdBranded (explicit tick in the launcher);
@@ -346,6 +354,60 @@ function Invoke-ElevatedMachine([string]$what) {
     return $true
 }
 
+function Install-Guardian {
+    try {
+        New-Item -ItemType Directory -Path $guardDir -Force | Out-Null
+        Copy-Item -LiteralPath $PSCommandPath -Destination (Join-Path $guardDir 'Win10Icons.ps1') -Force
+        [IO.File]::WriteAllText($guardConfig, ([ordered]@{ Version = $version; Style = $Style; SystemWide = [bool]$SystemWide; IncludeOgdBranded = [bool]$IncludeOgdBranded; SavedUtc = [DateTime]::UtcNow.ToString('o') } | ConvertTo-Json), (New-Object Text.UTF8Encoding($false)))
+        $ps = Join-Path $env:WINDIR 'System32\WindowsPowerShell\v1.0\powershell.exe'
+        $psArgs = '-NoProfile -NonInteractive -WindowStyle Hidden -ExecutionPolicy Bypass -File "' + (Join-Path $guardDir 'Win10Icons.ps1') + '" -Action Repair'
+        # conhost --headless: no console window flashing every hour.
+        $act = New-ScheduledTaskAction -Execute (Join-Path $env:WINDIR 'System32\conhost.exe') -Argument ('--headless "' + $ps + '" ' + $psArgs)
+        $user = [Security.Principal.WindowsIdentity]::GetCurrent().Name
+        $atLogon = New-ScheduledTaskTrigger -AtLogOn -User $user
+        $hourly = New-ScheduledTaskTrigger -Once -At (Get-Date).AddMinutes(5) -RepetitionInterval (New-TimeSpan -Hours 1)
+        $set = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -StartWhenAvailable -ExecutionTimeLimit (New-TimeSpan -Minutes 5) -MultipleInstances IgnoreNew
+        $pri = New-ScheduledTaskPrincipal -UserId $user -LogonType Interactive -RunLevel Limited
+        Register-ScheduledTask -TaskName $guardTask -Action $act -Trigger @($atLogon, $hourly) -Settings $set -Principal $pri -Description 'OGD RetroShell: rimette le icone che Windows toglie (aggiornamenti delle app dello Store, nuove app predefinite). Si toglie con "Rimuovi tutto".' -Force | Out-Null
+        V ("guardiano delle icone attivo: attivita pianificata '{0}' (all'accesso e ogni ora, nascosta, senza UAC); registro: {1}" -f $guardTask, $guardLog)
+    } catch { V ("guardiano delle icone NON installato: {0}" -f $_.Exception.Message) }
+}
+function Remove-Guardian {
+    Unregister-ScheduledTask -TaskName $guardTask -Confirm:$false -ErrorAction SilentlyContinue
+    if (Test-Path -LiteralPath $guardDir) { Remove-Item -LiteralPath $guardDir -Recurse -Force -ErrorAction SilentlyContinue }
+    if (Test-Path -LiteralPath $guardConfig) { Remove-Item -LiteralPath $guardConfig -Force -ErrorAction SilentlyContinue }
+    V 'guardiano delle icone tolto'
+}
+function GLog([string]$m) { try { Add-Content -LiteralPath $guardLog -Value ((Get-Date -Format 'yyyy-MM-dd HH:mm:ss') + '  ' + $m) -Encoding UTF8 } catch { } }
+# Repair: user part only, no copy from the package (the icons are already in the user's folder), only places
+# whose value is not ours any more. Options come from guardiano.json (the last Apply).
+function Invoke-Repair {
+    if (-not (Test-Path -LiteralPath $userState) -or -not (Test-Path -LiteralPath $guardConfig)) { V 'icone non applicate: niente da riparare'; return }
+    $cfg = Get-Content -LiteralPath $guardConfig -Raw | ConvertFrom-Json
+    $script:Style = [string]$cfg.Style; $script:SystemWide = [bool]$cfg.SystemWide; $script:IncludeOgdBranded = [bool]$cfg.IncludeOgdBranded
+    Set-Variable -Name Style -Value $script:Style -Scope Script; Set-Variable -Name SystemWide -Value ([switch]$script:SystemWide) -Scope Script; Set-Variable -Name IncludeOgdBranded -Value ([switch]$script:IncludeOgdBranded) -Scope Script
+    $state = @(Read-State $userState)
+    $added = 0; $fixed = @()
+    foreach ($i in @($userItems + $extUserItems + @(Get-FileTypeItems))) {
+        if (Test-Wanted $i) { continue }
+        $leaf = Split-Path $i.Icon -Leaf
+        $dest = if ($Style -eq 'Light' -and (Test-Path -LiteralPath (Join-Path (Join-Path $userDir 'Light') $leaf))) { Join-Path (Join-Path $userDir 'Light') $leaf } else { Join-Path $userDir $leaf }
+        if (-not (Test-Path -LiteralPath $dest)) { continue }
+        $want = $dest + ',0'
+        $o = Get-RegValue $i.Path $i.Name
+        if ([string]$o.Value -eq $want) { continue }
+        if (-not ($state | Where-Object { $_.Path -eq $i.Path -and $_.Name -eq $i.Name })) {
+            # A new place (e.g. a new default app): save its original first, so "Remove all" can restore it.
+            $state += [pscustomobject][ordered]@{ Path = $i.Path; Name = $i.Name; KeyExisted = $o.KeyExisted; Exists = $o.Exists; Value = $o.Value; Kind = $o.Kind }; $added++
+        }
+        try { Set-RegString $i.Path $i.Name $want; $fixed += $i.Why; GLog ("riparata: {0}  (Windows aveva messo: {1})" -f $i.Why, $(if ($o.Value) { $o.Value } else { 'niente' })) }
+        catch { GLog ("NON riparata: {0}: {1}" -f $i.Why, $_.Exception.Message) }
+    }
+    if ($added) { Write-State $userState $state }
+    if ($fixed.Count) { Refresh-Icons; V ("riparate {0} icone: {1}" -f $fixed.Count, ($fixed -join '; ')) } else { V 'tutte le icone sono al loro posto' }
+    $script:report.Repaired = $fixed
+}
+
 $report = [ordered]@{ Version = $version; Action = $Action; Scope = $Scope; Style = $Style; SystemWide = [bool]$SystemWide; Items = @(); Messages = @() }
 $doUser = $Scope -in @('User', 'Both') -and -not $Elevated
 $doMachine = $Scope -in @('Machine', 'Both')
@@ -355,7 +417,10 @@ try {
             foreach ($i in @($userItems + $extUserItems + @(Get-FileTypeItems) + $machineItems + $extMachineItems)) { $report.Items += [ordered]@{ Item = $i.Why; Current = (Get-RegValue $i.Path $i.Name).Value } }
         }
         'Apply' {
-            if ($doUser) { Apply-Items @($userItems + $extUserItems + @(Get-FileTypeItems)) $userDir $userState }
+            if ($doUser) {
+                Apply-Items @($userItems + $extUserItems + @(Get-FileTypeItems)) $userDir $userState
+                if ($NoGuardian) { Remove-Guardian } else { Install-Guardian }
+            }
             if ($doMachine) { if (-not (Invoke-ElevatedMachine 'Apply')) { Apply-Items @($machineItems + $extMachineItems) $machineDir $machineState } }
             if (-not $Elevated) {
                 Refresh-Icons
@@ -366,8 +431,9 @@ try {
                 else { V ("controllo finale: {0} valori scritti, tutti ancora presenti" -f $script:written.Count) }
             }
         }
+        'Repair' { Invoke-Repair }
         'Rollback' {
-            if ($doUser) { Rollback-Items $userState }
+            if ($doUser) { Remove-Guardian; Rollback-Items $userState }
             # No UAC prompt when the machine part was never applied.
             if ($doMachine -and (Test-Path -LiteralPath $machineState)) { if (-not (Invoke-ElevatedMachine 'Rollback')) { Rollback-Items $machineState } }
             if (-not $Elevated) { Refresh-Icons }
@@ -380,6 +446,7 @@ try {
 }
 if ($script:applied.Count) { $report.Items = $script:applied }
 $report.UserApplied = Test-Path -LiteralPath $userState
+$report.Guardian = [bool](Get-ScheduledTask -TaskName $guardTask -ErrorAction SilentlyContinue)
 $report.MachineApplied = Test-Path -LiteralPath $machineState
 if ($script:itemErrors.Count) { $report.ItemErrors = $script:itemErrors }
 $json = $report | ConvertTo-Json -Depth 5
