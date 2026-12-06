@@ -11,3 +11,7 @@ Patch/Assets/Win10/
 # compiled DLL goes to GitHub Releases, not to the repository
 Patch/Shell/dxgi.dll
 
+# OGD Start build output (Start\BUILD-OGD-START.cmd) and .NET intermediates
+Patch/Start/
+Start/OGD.Start/bin/
+Start/OGD.Start/obj/

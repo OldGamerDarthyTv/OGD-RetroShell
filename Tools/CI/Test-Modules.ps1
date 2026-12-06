@@ -47,7 +47,7 @@ Write-Host ("Windows {0}, PowerShell {1}, admin: {2}" -f [Environment]::OSVersio
     ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator))
 
 # --- Inspect of every module: read only, must always work -----------------------------------
-foreach ($m in 'FlatLook', 'ClassicMenu', 'Win10Icons', 'Performance-Patch', 'Shell-Patch', 'Win10Style', 'Install-FlatTheme', 'Remove-RecallWidgets', 'UxTheme-Compat') {
+foreach ($m in 'FlatLook', 'ClassicMenu', 'Win10Icons', 'Performance-Patch', 'Shell-Patch', 'Win10Style', 'Install-FlatTheme', 'Remove-RecallWidgets', 'UxTheme-Compat', 'OgdStart') {
     $r = Run "$m.ps1" @('-Action', 'Inspect', '-ReportPath', (Rep "inspect-$m"))
     Code "Inspect $m" $r
     Check "Inspect $m report JSON" (JsonOk (Rep "inspect-$m"))
@@ -252,6 +252,7 @@ Check 'Launcher: finestra costruita e chiusa' ((Test-Path $dump) -and ((Get-Cont
 Check 'Launcher: OGD Themes Pack presente' ((Test-Path $dump) -and ((Get-Content $dump -Raw) -match 'OGD Themes Pack'))
 Check 'Launcher: pulsante Riavvia Explorer presente' ((Test-Path $dump) -and ((Get-Content $dump -Raw) -match 'Riavvia Explorer|Restart Explorer'))
 Check 'Launcher: tema app e nuove opzioni presenti' ((Test-Path $dump) -and ((Get-Content $dump -Raw) -match 'Tema app') -and ((Get-Content $dump -Raw) -match 'Recall'))
+Check 'Launcher: opzione OGD Start presente' ((Test-Path $dump) -and ((Get-Content $dump -Raw) -match 'OGD Start'))
 if (Test-Path (Join-Path $out 'launcher.err')) { $le = Get-Content (Join-Path $out 'launcher.err') -Raw; if ($le) { Write-Host "launcher.err: $le" } }
 
 # --- Compare with invalid values -----------------------------------------------------------

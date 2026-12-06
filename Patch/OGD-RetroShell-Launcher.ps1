@@ -1,5 +1,5 @@
 #requires -Version 5.1
-# OGD RetroShell 1.4.5.3 PRE-ALPHA - graphical launcher (WinForms, Italiano / English, light / dark)
+# OGD RetroShell 1.5.0.0 PRE-ALPHA - graphical launcher (WinForms, Italiano / English, light / dark)
 # Copyright (C) 2026 #OGD Productions (Luigi Sestili Spurio)
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Start with AVVIA.cmd (STA) next to this folder's scripts. Every change goes through the module scripts next to this file,
@@ -29,7 +29,7 @@ if (-not $script:isAdmin -and -not $env:OGD_LAUNCHER_SELFTEST -and $env:OGD_RETR
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing
 [Windows.Forms.Application]::EnableVisualStyles()
 
-$version = '1.4.5.3 PRE-ALPHA'
+$version = '1.5.0.0 PRE-ALPHA'
 $here = $PSScriptRoot
 # 1.4.5.0: modules run with PowerShell 7 when it is installed (OGD_RETROSHELL_PS=5 forces 5.1), with
 # Windows PowerShell 5.1 otherwise. The restore point module always uses 5.1: its cmdlets do not exist in 7.
@@ -74,7 +74,10 @@ $T = @{
         IconsApplied = 'Icone applicate (alcune cambiano dopo il riavvio di Esplora risorse).'; IconsRemoved = 'Icone originali ripristinate.'
         ThemeApplied = 'Tema "Piatto" applicato.'; ThemeRemoved = 'Tema precedente ripristinato.'
         FlatApplied = 'Aspetto piatto applicato.'; FlatRemoved = 'Aspetto originale ripristinato.'; ModeLight = 'chiaro'; ModeDark = 'scuro'; ModeMixed = 'misto'
-        OptMenu = 'Extra - menu contestuale classico (cambia il menu del tasto destro)'
+        OptMenu = 'Extra - menu contestuale classico (tasto destro)'
+        OptStart = 'Extra - OGD Start e Impostazioni OGD'; StStartOn = 'OGD Start: attivo (tasto Windows = menu a categorie)'; StStartOff = 'OGD Start: non installato'
+        StartApplied = 'OGD Start installato: premi il tasto Windows. Impostazioni OGD e'' nel menu Start, cartella OGD RetroShell.'; StartRemoved = 'OGD Start tolto: torna il menu Start di Windows.'
+        StartNoRuntime = 'OGD Start: manca il .NET 11 Desktop Runtime. Installalo con:  winget install Microsoft.DotNet.DesktopRuntime.11'; StartNotBuilt = 'OGD Start: programma non presente nel pacchetto (Patch\Start). Compilalo con Start\BUILD-OGD-START.cmd.'
         OptPerf = 'Extra - profilo Prestazioni (disattiva widget/Copilot/Recall e cambia lo Start)'
         OptRestore = 'Crea e verifica un punto di ripristino prima di modificare (obbligatorio)'
         OptStyle = 'Tema finestre Windows 10 (in sviluppo):'; StyleNone = 'Lascia com''e'; StyleLight = 'Chiaro'; StyleDark = 'Scuro'
@@ -98,7 +101,7 @@ $T = @{
         StBackup = 'Backup per il ripristino: menu {0}, prestazioni {1}'; Yes = 'si'; No = 'no'
         Busy = 'Operazione in corso, attendi...'; Done = 'Fatto.'; Failed = 'ERRORE: {0}'
         NothingSelected = 'Seleziona almeno una voce.'
-        MissingFiles = "Cartella incompleta: mancano questi file accanto al launcher:`n`n{0}`n`nCopia l'intera cartella OGD_RetroShell_1.4.5.3_PRE-ALPHA (non solo alcuni file). Applica e Rimuovi restano bloccati finche mancano."
+        MissingFiles = "Cartella incompleta: mancano questi file accanto al launcher:`n`n{0}`n`nCopia l'intera cartella OGD_RetroShell_1.5.0.0_PRE-ALPHA (non solo alcuni file). Applica e Rimuovi restano bloccati finche mancano."
         Applying = 'Applico (prima un punto di ripristino, poi riavvio di Esplora risorse): {0}'
         ConfirmApply = "Verra creato un punto di ripristino e poi applicato:`n{0}`nEsplora risorse verra riavviato. Continuare?"
         ConfirmRemove = "Tutte le impostazioni modificate verranno riportate allo stato originale salvato.`nEsplora risorse verra riavviato. Continuare?"
@@ -131,7 +134,10 @@ $T = @{
         IconsApplied = 'Icons applied (some change after File Explorer restarts).'; IconsRemoved = 'Original icons restored.'
         ThemeApplied = '"Flat" theme applied.'; ThemeRemoved = 'Previous theme restored.'
         FlatApplied = 'Flat look applied.'; FlatRemoved = 'Original look restored.'; ModeLight = 'light'; ModeDark = 'dark'; ModeMixed = 'mixed'
-        OptMenu = 'Extra - classic context menu (changes the right-click menu)'
+        OptMenu = 'Extra - classic context menu (right-click)'
+        OptStart = 'Extra - OGD Start and OGD Settings'; StStartOn = 'OGD Start: on (Windows key = category menu)'; StStartOff = 'OGD Start: not installed'
+        StartApplied = 'OGD Start installed: press the Windows key. OGD Settings is in the Start menu, OGD RetroShell folder.'; StartRemoved = 'OGD Start removed: the Windows Start menu is back.'
+        StartNoRuntime = 'OGD Start: the .NET 11 Desktop Runtime is missing. Install it with:  winget install Microsoft.DotNet.DesktopRuntime.11'; StartNotBuilt = 'OGD Start: program not in the package (Patch\Start). Build it with Start\BUILD-OGD-START.cmd.'
         OptPerf = 'Extra - performance profile (turns off Widgets/Copilot/Recall, changes Start)'
         OptRestore = 'Create and verify a restore point before any change (mandatory)'
         OptStyle = 'Windows 10 window theme (in development):'; StyleNone = 'Keep as is'; StyleLight = 'Light'; StyleDark = 'Dark'
@@ -155,7 +161,7 @@ $T = @{
         StBackup = 'Restore backups: menu {0}, performance {1}'; Yes = 'yes'; No = 'no'
         Busy = 'Working, please wait...'; Done = 'Done.'; Failed = 'ERROR: {0}'
         NothingSelected = 'Select at least one item.'
-        MissingFiles = "Incomplete folder: these files are missing next to the launcher:`n`n{0}`n`nCopy the whole OGD_RetroShell_1.4.5.3_PRE-ALPHA folder (not just some files). Apply and Remove stay locked while they are missing."
+        MissingFiles = "Incomplete folder: these files are missing next to the launcher:`n`n{0}`n`nCopy the whole OGD_RetroShell_1.5.0.0_PRE-ALPHA folder (not just some files). Apply and Remove stay locked while they are missing."
         Applying = 'Applying (restore point first, then File Explorer restart): {0}'
         ConfirmApply = "A restore point will be created, then this will be applied:`n{0}`nFile Explorer will restart. Continue?"
         ConfirmRemove = "Every changed setting will be restored to the saved original state.`nFile Explorer will restart. Continue?"
@@ -210,7 +216,7 @@ if (-not $env:OGD_LAUNCHER_SELFTEST) {
 # ---------------------------------------------------------------------------
 # Every module the launcher can call. Checked at start-up so an incomplete copy is reported once,
 # clearly, instead of every module failing with "file does not exist" and the log still saying "Done".
-$requiredModules = @('FlatLook.ps1', 'Install-FlatTheme.ps1', 'Win10Icons.ps1', 'Remove-RecallWidgets.ps1', 'UxTheme-Compat.ps1', 'Explorer-Restart.ps1', 'ClassicMenu.ps1', 'Performance-Patch.ps1', 'ExplorerPatcherProfile.ps1', 'Win10Style.ps1',
+$requiredModules = @('FlatLook.ps1', 'Install-FlatTheme.ps1', 'Win10Icons.ps1', 'Remove-RecallWidgets.ps1', 'UxTheme-Compat.ps1', 'Explorer-Restart.ps1', 'ClassicMenu.ps1', 'OgdStart.ps1', 'Performance-Patch.ps1', 'ExplorerPatcherProfile.ps1', 'Win10Style.ps1',
     'Shell-Patch.ps1', 'New-RestorePoint.ps1', 'Measure-Responsiveness.ps1', 'Compare-Measurements.ps1', 'Get-PatchState.ps1')
 function Get-MissingModules { @($requiredModules | Where-Object { -not (Test-Path -LiteralPath (Join-Path $here $_)) }) }
 $script:missingModules = @()
@@ -293,7 +299,7 @@ function Set-Busy([bool]$busy) {
     # Windows 10 aero.msstyles stopped File Explorer from opening folders in BOTH Light and Dark (see StyleDev).
     # The radio buttons choose Light/Dark for the flat look (the original Windows 10 msstyles stays disabled, see StyleDev).
     foreach ($b in @($rbStyleNone, $rbStyleLight, $rbStyleDark)) { $b.Enabled = (-not $busy) -and $chkFlat.Checked }
-    $chkFlat.Enabled = -not $busy; $chkTheme.Enabled = -not $busy; $cmbWall.Enabled = -not $busy; $chkPack.Enabled = (-not $busy) -and $chkTheme.Checked; $chkIcons.Enabled = -not $busy; $chkOgdIcons.Enabled = (-not $busy) -and $chkIcons.Checked; $chkFast.Enabled = -not $busy
+    $chkFlat.Enabled = -not $busy; $chkTheme.Enabled = -not $busy; $cmbWall.Enabled = -not $busy; $chkPack.Enabled = (-not $busy) -and $chkTheme.Checked; $chkIcons.Enabled = -not $busy; $chkOgdIcons.Enabled = (-not $busy) -and $chkIcons.Checked; $chkFast.Enabled = -not $busy; $chkStart.Enabled = -not $busy
     $chkIconsAll.Enabled = (-not $busy) -and $chkIcons.Checked; $cmbIconStyle.Enabled = (-not $busy) -and $chkIcons.Checked; $chkAI.Enabled = -not $busy; $cmbTheme.Enabled = -not $busy
     if ($busy) { $chkEP.Enabled = $false; $chkAccent.Enabled = $false; $chkInstant.Enabled = $false; $chkTitle.Enabled = $false; $chkEverywhere.Enabled = $false } elseif (Get-Variable -Name dllAvailable -Scope Script -ErrorAction SilentlyContinue) { $chkEP.Enabled = $script:dllAvailable; $sub = $script:dllAvailable -and $chkEP.Checked; Update-DllSubs $sub }
     $form.UseWaitCursor = $busy
@@ -363,7 +369,8 @@ $chkIconsAll = New-Object Windows.Forms.CheckBox; $chkIconsAll.Location = '34,15
 $lblIconStyle = New-Object Windows.Forms.Label; $lblIconStyle.Location = '556,156'; $lblIconStyle.Size = '46,20'; $lblIconStyle.TextAlign = 'MiddleRight'
 $cmbIconStyle = New-Object Windows.Forms.ComboBox; $cmbIconStyle.Location = '604,153'; $cmbIconStyle.Size = '118,24'; $cmbIconStyle.DropDownStyle = 'DropDownList'; $cmbIconStyle.Enabled = $false
 $chkFast = New-Object Windows.Forms.CheckBox; $chkFast.Location = '14,310'; $chkFast.Size = '700,22'; $chkFast.Checked = $true
-$chkMenu = New-Object Windows.Forms.CheckBox; $chkMenu.Location = '14,180'; $chkMenu.Size = '700,22'; $chkMenu.Checked = $false
+$chkMenu = New-Object Windows.Forms.CheckBox; $chkMenu.Location = '14,180'; $chkMenu.Size = '350,22'; $chkMenu.Checked = $false
+$chkStart = New-Object Windows.Forms.CheckBox; $chkStart.Location = '370,180'; $chkStart.Size = '354,22'; $chkStart.Checked = $false
 $chkPerf = New-Object Windows.Forms.CheckBox; $chkPerf.Location = '14,206'; $chkPerf.Size = '700,22'; $chkPerf.Checked = $false
 $chkAI = New-Object Windows.Forms.CheckBox; $chkAI.Location = '14,232'; $chkAI.Size = '700,22'; $chkAI.Checked = $false
 $lblStyle = New-Object Windows.Forms.Label; $lblStyle.Location = '16,52'; $lblStyle.Size = '300,22'
@@ -379,7 +386,7 @@ $chkEverywhere = New-Object Windows.Forms.CheckBox; $chkEverywhere.Location = '4
 $chkEP.Add_CheckedChanged({ Update-DllSubs ($chkEP.Checked -and $chkEP.Enabled) })
 $chkRestore = New-Object Windows.Forms.CheckBox; $chkRestore.Location = '14,336'; $chkRestore.Size = '700,22'; $chkRestore.Checked = $true; $chkRestore.Enabled = $false
 $grpOpt.Size = '732,368'
-$grpOpt.Controls.AddRange(@($chkFlat, $chkTheme, $cmbWall, $chkPack, $chkIcons, $chkOgdIcons, $chkIconsAll, $lblIconStyle, $cmbIconStyle, $chkAI, $chkFast, $chkMenu, $chkPerf, $lblStyle, $rbStyleNone, $rbStyleLight, $rbStyleDark, $chkEP, $chkAccent, $chkInstant, $chkTitle, $chkEverywhere, $chkRestore))
+$grpOpt.Controls.AddRange(@($chkFlat, $chkTheme, $cmbWall, $chkPack, $chkIcons, $chkOgdIcons, $chkIconsAll, $lblIconStyle, $cmbIconStyle, $chkAI, $chkFast, $chkMenu, $chkStart, $chkPerf, $lblStyle, $rbStyleNone, $rbStyleLight, $rbStyleDark, $chkEP, $chkAccent, $chkInstant, $chkTitle, $chkEverywhere, $chkRestore))
 
 $btnCheck = New-Object Windows.Forms.Button; $btnCheck.Location = '16,596'; $btnCheck.Size = '90,32'
 $btnApply = New-Object Windows.Forms.Button; $btnApply.Location = '112,596'; $btnApply.Size = '90,32'; $btnApply.Font = New-Object Drawing.Font('Segoe UI Semibold', 9.5)
@@ -407,7 +414,7 @@ $form.Controls.AddRange(@($lblTitle, $btnCredits, $lblTheme, $cmbTheme, $lblLang
 function Update-Texts {
     $form.Text = (S 'Title') + ' - #OGD Productions'; $lblTitle.Text = S 'Title'; $btnCredits.Text = S 'Credits'; $lblLang.Text = S 'Lang'; $lblSub.Text = S 'Subtitle'
     $grpStatus.Text = S 'Status'; $grpOpt.Text = S 'Options'; $grpLog.Text = S 'Log'; $grpVerbose.Text = S 'Verbose'
-    $chkFlat.Text = S 'OptFlat'; $chkTheme.Text = S 'OptTheme'; $chkPack.Text = S 'OptPack'; $chkIcons.Text = S 'OptIcons'; $chkOgdIcons.Text = S 'OptOgdIcons'; $chkFast.Text = S 'OptFast'; $chkMenu.Text = S 'OptMenu'; $chkPerf.Text = S 'OptPerf'; $chkRestore.Text = S 'OptRestore'
+    $chkFlat.Text = S 'OptFlat'; $chkTheme.Text = S 'OptTheme'; $chkPack.Text = S 'OptPack'; $chkIcons.Text = S 'OptIcons'; $chkOgdIcons.Text = S 'OptOgdIcons'; $chkFast.Text = S 'OptFast'; $chkMenu.Text = S 'OptMenu'; $chkStart.Text = S 'OptStart'; $chkPerf.Text = S 'OptPerf'; $chkRestore.Text = S 'OptRestore'
     $lblStyle.Text = S 'FlatMode'; $rbStyleNone.Text = S 'StyleNone'; $rbStyleLight.Text = S 'StyleLight'; $rbStyleDark.Text = S 'StyleDark'
     $lblTheme.Text = S 'AppTheme'; $chkIconsAll.Text = S 'OptIconsAll'; $lblIconStyle.Text = S 'IconStyle'; $chkAI.Text = S 'OptAI'
     $script:themeLoading = $true; $keepTheme = $cmbTheme.SelectedIndex; $cmbTheme.Items.Clear(); [void]$cmbTheme.Items.AddRange(@((S 'AppLight'), (S 'AppDark'))); $cmbTheme.SelectedIndex = $(if ($keepTheme -ge 0) { $keepTheme } elseif ($script:appDark) { 1 } else { 0 }); $script:themeLoading = $false
@@ -427,6 +434,10 @@ function Update-Status {
     [void](Invoke-Module 'ClassicMenu.ps1' @('-Action', 'Inspect', '-ReportPath', (Join-Path $reports 'check-menu.json')))
     $m = Read-Report 'check-menu.json'
     $lines += $(if ($m -and $m.ClassicMenuActive) { (S 'StMenuOn') + $(if ($m.ProvidedByExplorerPatcher) { ' (ExplorerPatcher)' } else { '' }) } else { S 'StMenuOff' })
+    [void](Invoke-Module 'OgdStart.ps1' @('-Action', 'Inspect', '-ReportPath', (Join-Path $reports 'check-start.json')))
+    $st = Read-Report 'check-start.json'
+    $lines[-1] = $lines[-1] + '   |   ' + $(if ($st -and $st.Installed) { S 'StStartOn' } else { S 'StStartOff' })
+    if ($st -and $st.Installed) { $chkStart.Checked = $true }
     [void](Invoke-Module 'Performance-Patch.ps1' @('-Action', 'Inspect', '-ReportPath', (Join-Path $reports 'check-performance.json')))
     $p = Read-Report 'check-performance.json'
     if ($p) {
@@ -498,7 +509,7 @@ $btnCheck.Add_Click({ Set-Busy $true; try { Update-Status; Add-Log (S 'Done') } 
 $btnApply.Add_Click({
     $dllToVerify = $false; $dllSince = $null
     $flatMode = if ($rbStyleLight.Checked) { 'Light' } elseif ($rbStyleDark.Checked) { 'Dark' } else { 'Keep' }
-    if (-not $chkFlat.Checked -and -not $chkTheme.Checked -and -not $chkIcons.Checked -and -not $chkFast.Checked -and -not $chkMenu.Checked -and -not $chkPerf.Checked -and -not $chkEP.Checked -and -not $chkAI.Checked) { [void][Windows.Forms.MessageBox]::Show((S 'NothingSelected'), (S 'Title')); return }
+    if (-not $chkFlat.Checked -and -not $chkTheme.Checked -and -not $chkIcons.Checked -and -not $chkFast.Checked -and -not $chkMenu.Checked -and -not $chkStart.Checked -and -not $chkPerf.Checked -and -not $chkEP.Checked -and -not $chkAI.Checked) { [void][Windows.Forms.MessageBox]::Show((S 'NothingSelected'), (S 'Title')); return }
     $what = @()
     if ($chkFlat.Checked) { $what += ' - ' + (S 'OptFlat') + $(if ($flatMode -eq 'Light') { ' (' + (S 'ModeLight') + ')' } elseif ($flatMode -eq 'Dark') { ' (' + (S 'ModeDark') + ')' } else { '' }) }
     if ($chkTheme.Checked) { $what += ' - ' + (S 'OptTheme') + ' ' + $cmbWall.SelectedItem + $(if ($chkPack.Checked) { ' + ' + (S 'OptPack') } else { '' }) }
@@ -507,7 +518,7 @@ $btnApply.Add_Click({
     if ($chkIcons.Checked) { $what += '   ' + (S 'IconStyle') + ' ' + $cmbIconStyle.SelectedItem + $(if ($chkIconsAll.Checked) { ', ' + (S 'OptIconsAll') } else { '' }) }
     if ($chkAI.Checked) { $what += ' - ' + (S 'OptAI') }
     if ($chkFast.Checked) { $what += ' - ' + (S 'OptFast') }
-    if ($chkMenu.Checked) { $what += ' - ' + (S 'OptMenu') }; if ($chkPerf.Checked) { $what += ' - ' + (S 'OptPerf') }
+    if ($chkMenu.Checked) { $what += ' - ' + (S 'OptMenu') }; if ($chkStart.Checked) { $what += ' - ' + (S 'OptStart') }; if ($chkPerf.Checked) { $what += ' - ' + (S 'OptPerf') }
     if ($chkEP.Checked) {
         $what += ' - ' + (S 'OptEP') + $(if ($chkAccent.Checked) { ' + ' + (S 'OptAccent') } else { '' }) + $(if ($chkInstant.Checked) { ' + ' + (S 'OptInstant') } else { '' }) + $(if ($chkTitle.Checked) { ' + ' + (S 'OptTitle') } else { '' }) + $(if ($chkEverywhere.Checked) { ' + ' + (S 'OptEverywhere') } else { '' })
         if ($script:sacState -in @('On', 'Evaluation') -and [Windows.Forms.MessageBox]::Show(((S 'DllConfirmSac') -f $script:sacState), (S 'Title'), 'YesNo', 'Warning') -ne 'Yes') { return }
@@ -554,6 +565,13 @@ $btnApply.Add_Click({
         if ($chkMenu.Checked) {
             $mr = Invoke-Module 'ClassicMenu.ps1' @('-Action', 'Apply', '-ReportPath', (Join-Path $reports 'menu-apply.json'))
             if ($mr.Code -eq 0) { Add-Log (S 'MenuApplied') } else { Add-Log ((S 'Failed') -f 'ClassicMenu.ps1') }
+        }
+        if ($chkStart.Checked) {
+            $sr = Invoke-Module 'OgdStart.ps1' @('-Action', 'Install', '-ReportPath', (Join-Path $reports 'start-install.json'))
+            $sj = Read-Report 'start-install.json'
+            if ($sj -and $sj.Error -eq 'RuntimeMissing') { Add-Log (S 'StartNoRuntime') }
+            elseif ($sj -and $sj.Error -eq 'PackageMissing') { Add-Log (S 'StartNotBuilt') }
+            elseif ($sr.Code -eq 0) { Add-Log (S 'StartApplied') } else { Add-Log ((S 'Failed') -f 'OgdStart.ps1') }
         }
         if ($chkPerf.Checked) {
             Add-Log ('Performance ' + (S 'Uac'))
@@ -620,6 +638,10 @@ $btnRemove.Add_Click({
         $icb = Invoke-Module 'Win10Icons.ps1' @('-Action', 'Rollback', '-ReportPath', (Join-Path $reports 'icons-rollback.json'))
         if ($icb.Code -eq 0) { Add-Log (S 'IconsRemoved') }
         [void](Invoke-Module 'ClassicMenu.ps1' @('-Action', 'Rollback', '-ReportPath', (Join-Path $reports 'menu-rollback.json')))
+        if (Test-Path (Join-Path $env:LOCALAPPDATA 'OGD\RetroShell\Start\bin')) {
+            $stb = Invoke-Module 'OgdStart.ps1' @('-Action', 'Rollback', '-ReportPath', (Join-Path $reports 'start-rollback.json'))
+            if ($stb.Code -eq 0) { Add-Log (S 'StartRemoved') }
+        }
         # 1.4.3.5: Widgets/Recall come back only if they were installed before (UAC only when a backup exists).
         if (Test-Path (Join-Path $env:ProgramData 'OGD\RetroShell\RecallWidgets\original-state.json')) {
             Add-Log ((S 'AIRemoved').Split('.')[0] + '... ' + (S 'Uac'))
@@ -724,7 +746,7 @@ $form.Add_Shown({
     # Self-test (read-only): OGD_LAUNCHER_SELFTEST=<file> dumps what the window shows, then closes.
     if ($env:OGD_LAUNCHER_SELFTEST) {
         $buttons = (@($btnCheck, $btnApply, $btnRemove, $btnMeasure, $btnExplorer, $btnReports, $btnClose) | ForEach-Object { $_.Text }) -join ' | '
-        $dump = @($form.Text, $lblSub.Text, '--', $lblStatus.Text, '--', $chkFlat.Text, $chkTheme.Text, $chkPack.Text, $chkIcons.Text, $chkOgdIcons.Text, $chkIconsAll.Text, ($lblIconStyle.Text + ' ' + $cmbIconStyle.Text), $chkAI.Text, ('Tema app: ' + $cmbTheme.Text), $chkFast.Text, $chkMenu.Text, $chkPerf.Text, $chkRestore.Text, '--', $buttons, '--', $log.Text)
+        $dump = @($form.Text, $lblSub.Text, '--', $lblStatus.Text, '--', $chkFlat.Text, $chkTheme.Text, $chkPack.Text, $chkIcons.Text, $chkOgdIcons.Text, $chkIconsAll.Text, ($lblIconStyle.Text + ' ' + $cmbIconStyle.Text), $chkAI.Text, ('Tema app: ' + $cmbTheme.Text), $chkFast.Text, $chkMenu.Text, $chkStart.Text, $chkPerf.Text, $chkRestore.Text, '--', $buttons, '--', $log.Text)
         [IO.File]::WriteAllText($env:OGD_LAUNCHER_SELFTEST, ($dump -join [Environment]::NewLine), (New-Object Text.UTF8Encoding($false)))
         $form.Close()
     }

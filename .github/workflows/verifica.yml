@@ -83,3 +83,25 @@ jobs:
         with:
           name: prova-moduli-ps7
           path: ci-out/
+
+  ogd-start:
+    name: OGD Start (.NET 11) - compilazione, self-test, Installa / Ripristina
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '11.0.x'
+      - name: Compila (dotnet publish in Patch\Start)
+        shell: pwsh
+        run: dotnet publish Start/OGD.Start/OGD.Start.csproj -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -o Patch/Start
+      - name: Prova OGD Start
+        shell: pwsh
+        run: ./Tools/CI/Test-OgdStart.ps1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ogd-start
+          path: |
+            ci-out/
+            Patch/Start/
