@@ -133,6 +133,13 @@ $p = Start-Process -FilePath $ps -ArgumentList @('-NoProfile', '-ExecutionPolicy
 Check 'Icone: Repair eseguito' ($p.ExitCode -eq 0) "(exit $($p.ExitCode))"
 Check 'Icone: Home rimessa dal guardiano (stile Light)' ([string](Reg $homeKey '(default)') -like '*\Icons\Light\Home.ico*') "($(Reg $homeKey '(default)'))"
 Check 'Icone: riparazione registrata nel log' ((Get-Content (Join-Path $env:LOCALAPPDATA 'OGD\RetroShell\Icons\riparazioni.log') -Raw -ErrorAction SilentlyContinue) -match 'riparata: Home')
+# 1.4.5.3: an icon file that disappeared must not leave a blank icon: Repair puts the Windows one back
+$sysPanelVal = [string](Reg $sysPanel '(default)')
+$sysFile = $sysPanelVal -replace ',\-?\d+$', ''
+if ($sysFile -and (Test-Path $sysFile)) { Remove-Item -LiteralPath $sysFile -Force }
+$p = Start-Process -FilePath $ps -ArgumentList @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', ('"' + $guardScript + '"'), '-Action', 'Repair') -Wait -PassThru -WindowStyle Hidden
+$sysNow = [string](Reg $sysPanel '(default)')
+Check 'Icone: file dell''icona sparito -> nessuna icona rotta' ((-not $sysNow) -or (Test-Path ($sysNow -replace ',\-?\d+$', ''))) "(prima $sysPanelVal, ora $sysNow)"
 $r = Run 'Win10Icons.ps1' @('-Action', 'Apply', '-Scope', 'User', '-ReportPath', (Rep 'icons-apply-base-again')); Code 'Icone Apply senza tutto il sistema' $r
 Check 'Icone: Home ripristinata togliendo la spunta' (-not (Reg $homeKey '(default)')) "($(Reg $homeKey '(default)'))"
 Check 'Icone: .txt ripristinato togliendo la spunta' ((Reg $txtIcon '(default)') -eq $txtBefore) "($(Reg $txtIcon '(default)'))"

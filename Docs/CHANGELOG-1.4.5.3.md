@@ -12,6 +12,7 @@ Base: 1.4.5.2 PRE-ALPHA. Segnalazione dell'utente: "le nuove icone dopo un po' i
 - Esegue `Win10Icons.ps1 -Action Repair` (copia in `%LOCALAPPDATA%\OGD\RetroShell\Icons\Guardiano`): rimette solo le icone che non sono piu al loro posto, con lo stesso stile (Moderne o Light) e le stesse scelte dell'ultimo Applica (tutto il sistema, marchio OGD). Vale anche per i nuovi programmi predefiniti, di cui salva prima il valore originale (cosi "Rimuovi tutto" lo ripristina).
 - Ogni riparazione va in `%LOCALAPPDATA%\OGD\RetroShell\Icons\riparazioni.log` (quale icona, quando, cosa aveva messo Windows): serve a capire quali app la tolgono.
 - "Rimuovi tutto" toglie anche l'attivita pianificata. `-NoGuardian` per non installarla.
+- Se un file di icona sparisce (cartella pulita, account diverso), il guardiano rimette l'icona di Windows invece di lasciare una pagina bianca o una cartella gialla (caso visto sul PC della mamma dell'utente, 07/12: voci del Pannello di controllo con icona bianca o cartella).
 - Le icone della parte amministratore (cartelle, unita, freccia dei collegamenti) sono nel registro di sistema e non vengono toccate dagli aggiornamenti delle app: non servono al guardiano.
 
 ## Verifica automatica

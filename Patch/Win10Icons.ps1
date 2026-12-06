@@ -403,6 +403,19 @@ function Invoke-Repair {
         try { Set-RegString $i.Path $i.Name $want; $fixed += $i.Why; GLog ("riparata: {0}  (Windows aveva messo: {1})" -f $i.Why, $(if ($o.Value) { $o.Value } else { 'niente' })) }
         catch { GLog ("NON riparata: {0}: {1}" -f $i.Why, $_.Exception.Message) }
     }
+    # 1.4.5.3: never leave broken icons. A place that points to one of OUR files that no longer exists (folder
+    # cleaned, other account...) shows a blank page or a yellow folder: give it the original Windows icon back.
+    foreach ($e in @($state)) {
+        $cur = [string](Get-RegValue $e.Path $e.Name).Value
+        if (-not $cur -or -not $cur.StartsWith($userDir, [StringComparison]::OrdinalIgnoreCase)) { continue }
+        $file = ($cur -replace ',\-?\d+$', '')
+        if (Test-Path -LiteralPath $file) { continue }
+        try {
+            if ($e.Exists) { Set-RegString $e.Path $e.Name ([string]$e.Value) } else { Remove-RegValue $e.Path $e.Name }
+            $fixed += "$($e.Path) (icona mancante)"
+            GLog ("icona mancante ({0}): rimessa quella di Windows in {1}" -f $file, $e.Path)
+        } catch { GLog ("icona mancante NON sistemata: {0}: {1}" -f $e.Path, $_.Exception.Message) }
+    }
     if ($added) { Write-State $userState $state }
     if ($fixed.Count) { Refresh-Icons; V ("riparate {0} icone: {1}" -f $fixed.Count, ($fixed -join '; ')) } else { V 'tutte le icone sono al loro posto' }
     $script:report.Repaired = $fixed
