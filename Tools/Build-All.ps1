@@ -57,7 +57,7 @@ function Test-Tools {
     $sdk = $null; try { $sdk = @(& dotnet --list-sdks 2>$null) | Where-Object { $_ -match '^(\d+)\.' -and [int]$Matches[1] -ge 11 } | Select-Object -Last 1 } catch { }
     if (-not $sdk) { $m += @{ Name = '.NET 11 SDK'; Id = 'Microsoft.DotNet.SDK.11' } } else { Ok (".NET SDK " + ($sdk -split ' ')[0]) }
     if (-not (Get-Command npm -ErrorAction SilentlyContinue)) { $m += @{ Name = 'Node.js LTS'; Id = 'OpenJS.NodeJS.LTS' } } else { Ok ("Node.js " + (& node -v)) }
-    if (-not $SenzaSetup) { $i = Find-Iscc; if (-not $i) { $m += @{ Name = 'Inno Setup 7'; Id = 'JRSoftware.InnoSetup' } } else { Ok ("Inno Setup " + (Get-Item $i).VersionInfo.ProductVersion) } }
+    if (-not $SenzaSetup) { $i = Find-Iscc; if (-not $i) { $m += @{ Name = 'Inno Setup 7'; Id = 'JRSoftware.InnoSetup' } } else { Ok ((Split-Path (Split-Path $i) -Leaf) + ' (' + $i + ')') } }
     return , $m
 }
 $missing = Test-Tools
