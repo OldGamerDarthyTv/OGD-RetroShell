@@ -169,7 +169,10 @@ namespace OGD.RetroShell.Engine
                 "[pscustomobject]@{P=$p;A=$a} | ConvertTo-Json -Depth 3 -Compress";
             var (code, outp) = PowerShell(script);
             if (code != 0 || string.IsNullOrWhiteSpace(outp)) { Program.Log("elenco app non letto: " + outp); return apps; }
-            var j = JsonNode.Parse(outp.Trim());
+            int b0 = outp.IndexOf('{'), b1 = outp.LastIndexOf('}');
+            if (b0 < 0 || b1 < b0) { Program.Log("elenco app: risposta senza JSON: " + outp); return apps; }
+            JsonNode j;
+            try { j = JsonNode.Parse(outp[b0..(b1 + 1)]); } catch (Exception ex) { Program.Log("elenco app non valido: " + ex.Message); return apps; }
             var prov = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
             foreach (var p in AsArray(j["P"])) if (p?["DisplayName"] != null) prov[(string)p["DisplayName"]] = (string)p["PackageName"];
             foreach (var a in AsArray(j["A"]))
@@ -423,21 +426,30 @@ namespace OGD.RetroShell.Engine
         }
         public static (int, string) Run(string exe, string args, int timeoutSec = 120)
         {
+            var (c, o, e) = RunSplit(exe, args, timeoutSec);
+            return (c, o + e);
+        }
+        static (int, string, string) RunSplit(string exe, string args, int timeoutSec)
+        {
             try
             {
                 var psi = new ProcessStartInfo(exe, args) { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true };
                 using var p = Process.Start(psi);
                 var o = p.StandardOutput.ReadToEndAsync(); var e = p.StandardError.ReadToEndAsync();
-                if (!p.WaitForExit(timeoutSec * 1000)) { try { p.Kill(true); } catch { } return (-1, "timeout"); }
-                return (p.ExitCode, o.Result + e.Result);
+                if (!p.WaitForExit(timeoutSec * 1000)) { try { p.Kill(true); } catch { } return (-1, "", "timeout"); }
+                p.WaitForExit();
+                return (p.ExitCode, o.Result, e.Result);
             }
-            catch (Exception ex) { return (-2, ex.Message); }
+            catch (Exception ex) { return (-2, "", ex.Message); }
         }
+        /// <summary>Windows PowerShell 5.1 (Appx module). Returns stdout only on success; stdout+stderr on failure.
+        /// No progress records: with redirected output 5.1 writes them as "#&lt; CLIXML" blocks.</summary>
         public static (int, string) PowerShell(string script, int timeoutSec = 180)
         {
             string ps = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System), "WindowsPowerShell", "v1.0", "powershell.exe");
-            string enc = Convert.ToBase64String(Encoding.Unicode.GetBytes("[Console]::OutputEncoding=[Text.Encoding]::UTF8;" + script));
-            return Run(ps, "-NoProfile -NonInteractive -ExecutionPolicy Bypass -EncodedCommand " + enc, timeoutSec);
+            string enc = Convert.ToBase64String(Encoding.Unicode.GetBytes("$ProgressPreference='SilentlyContinue';[Console]::OutputEncoding=[Text.Encoding]::UTF8;" + script));
+            var (c, o, e) = RunSplit(ps, "-NoProfile -NonInteractive -ExecutionPolicy Bypass -EncodedCommand " + enc, timeoutSec);
+            return c == 0 ? (c, o) : (c, o + e);
         }
     }
 }
