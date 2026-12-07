@@ -35,7 +35,7 @@ Check 'Disinstallazione silenziosa' ($p.ExitCode -eq 0) "(exit $($p.ExitCode))"
 Check 'Disinstallazione: modifiche annullate (icona Home originale)' (-not ([string](Get-ItemProperty $homeKey -ErrorAction SilentlyContinue).'(default)' -like '*OGD\RetroShell\Icons*'))
 $log = Join-Path $env:ProgramData 'OGD\RetroShell\disinstallazione.log'
 Check 'Disinstallazione: registro di Remove-All' (Test-Path $log)
-Check 'Disinstallazione: Remove-All ha eseguito i ripristini' ((Test-Path $log) -and ((Get-Content $log -Raw) -match 'Win10Icons\.ps1 -Action Rollback: uscita 0') -and ((Get-Content $log -Raw) -match 'FlatLook\.ps1 -Action Rollback: uscita'))
+Check 'Disinstallazione: Remove-All ha eseguito i ripristini' ((Test-Path $log) -and ((Get-Content $log -Raw) -match 'Win10Icons\.ps1 -Action Rollback[^:]*: uscita 0') -and ((Get-Content $log -Raw) -match 'FlatLook\.ps1 -Action Rollback[^:]*: uscita'))
 if (Test-Path $log) { Get-Content $log -Tail 25 | Write-Host; Copy-Item $log $out }
 Check 'Disinstallazione: cartella del programma tolta' (-not (Test-Path (Join-Path $app 'OGD-RetroShell-Launcher.ps1')))
 Check 'Disinstallazione: collegamenti tolti' (-not (Test-Path (Join-Path $menu 'OGD RetroShell.lnk')))
