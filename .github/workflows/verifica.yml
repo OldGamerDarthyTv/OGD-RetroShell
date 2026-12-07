@@ -141,8 +141,12 @@ jobs:
         run: |
           Copy-Item -Recurse App/dist/win-unpacked Patch/App
           $is = Join-Path $env:RUNNER_TEMP 'is.exe'
-          Invoke-WebRequest 'https://jrsoftware.org/download.php/is.exe' -OutFile $is
-          Start-Process $is -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/ALLUSERS' -Wait
+          $ok = $false
+          foreach ($u in 'https://files.jrsoftware.org/is/7/innosetup-7.1.1-x64.exe', 'https://jrsoftware.org/download.php/is-x64.exe') {
+            try { Invoke-WebRequest $u -OutFile $is; $ok = $true; Write-Host "scaricato: $u"; break } catch { Write-Host "non disponibile: $u" }
+          }
+          if ($ok) { Start-Process $is -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/ALLUSERS' -Wait }
+          else { choco install innosetup -y --no-progress }
           $iscc = Get-ChildItem "$env:ProgramFiles","${env:ProgramFiles(x86)}" -Recurse -Filter ISCC.exe -ErrorAction SilentlyContinue | Select-Object -First 1
           if (-not $iscc) { throw 'ISCC.exe non trovato' }
           Write-Host "Inno Setup: $($iscc.FullName) $((Get-Item $iscc.FullName).VersionInfo.ProductVersion)"
