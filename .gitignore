@@ -15,3 +15,10 @@ Patch/Shell/dxgi.dll
 Patch/Start/
 Start/OGD.Start/bin/
 Start/OGD.Start/obj/
+# Electron interface and C# engine build output (App\BUILD-APP.cmd)
+App/node_modules/
+App/dist/
+App/engine/
+Patch/App/
+Engine/OGD.RetroShell.Engine/bin/
+Engine/OGD.RetroShell.Engine/obj/

@@ -11,7 +11,7 @@
 [CmdletBinding()]
 param([ValidateSet('Inspect', 'Apply', 'Rollback')][string]$Action = 'Inspect', [string]$ReportPath)
 $ErrorActionPreference = 'Stop'
-$version = '1.5.0.1 PRE-ALPHA'
+$version = '1.6.0.0 PRE-ALPHA'
 $stateFile = Join-Path $env:LOCALAPPDATA 'OGD\RetroShell\ExplorerPatcher\original-state.json'
 $ep = 'HKCU:\Software\ExplorerPatcher'
 $adv = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced'

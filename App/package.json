@@ -1,0 +1,34 @@
+{
+  "name": "ogd-retroshell",
+  "productName": "OGD RetroShell",
+  "version": "1.6.0",
+  "description": "OGD RetroShell - interfaccia #OGD (Retro Debloater e strumenti)",
+  "author": "#OGD Productions (Luigi Sestili Spurio)",
+  "license": "GPL-3.0-or-later",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win dir --x64"
+  },
+  "devDependencies": {
+    "electron": "45.6.1",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "it.ogdproductions.retroshell",
+    "productName": "OGD RetroShell",
+    "copyright": "Copyright (C) 2026 #OGD Productions (Luigi Sestili Spurio)",
+    "directories": { "output": "dist", "buildResources": "build" },
+    "files": ["main.js", "preload.js", "renderer/**/*", "package.json"],
+    "extraResources": [{ "from": "engine", "to": "engine", "filter": ["**/*"] }],
+    "win": {
+      "icon": "build/icon.ico",
+      "requestedExecutionLevel": "requireAdministrator",
+      "executableName": "OGD-RetroShell",
+      "signAndEditExecutable": true
+    },
+    "electronLanguages": ["it", "en-US"],
+    "asar": true
+  }
+}

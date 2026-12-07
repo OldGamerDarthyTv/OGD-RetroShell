@@ -1,0 +1,2422 @@
+{
+ "version": "1.6.0.0",
+ "groups": [
+  {
+   "id": "app",
+   "it": "App inutili",
+   "en": "Unneeded apps"
+  },
+  {
+   "id": "privacy",
+   "it": "Privacy e telemetria",
+   "en": "Privacy & telemetry"
+  },
+  {
+   "id": "aspetto",
+   "it": "Aspetto ed Esplora file",
+   "en": "Look & File Explorer"
+  },
+  {
+   "id": "gaming",
+   "it": "Gaming",
+   "en": "Gaming"
+  },
+  {
+   "id": "servizi",
+   "it": "Servizi (facoltativo)",
+   "en": "Services (optional)"
+  }
+ ],
+ "profiles": [
+  {
+   "id": "consigliato",
+   "it": "Consigliato",
+   "en": "Recommended",
+   "descIt": "Privacy, pubblicità e app preinstallate inutili. Sicuro per tutti.",
+   "descEn": "Privacy, ads and useless preinstalled apps. Safe for everyone."
+  },
+  {
+   "id": "gaming",
+   "it": "Gaming",
+   "en": "Gaming",
+   "descIt": "Consigliato + ottimizzazioni per giocare e servizi inutili fermati. Xbox, Store e login intatti.",
+   "descEn": "Recommended + gaming tweaks and useless services stopped. Xbox, Store and sign-in untouched."
+  },
+  {
+   "id": "massimo",
+   "it": "Massimo",
+   "en": "Maximum",
+   "descIt": "Tutto il possibile in sicurezza, compresi servizi meno comuni. Per utenti esperti.",
+   "descEn": "Everything safely possible, including less common services. For advanced users."
+  }
+ ],
+ "items": [
+  {
+   "id": "privacy.telemetria",
+   "group": "privacy",
+   "title": {
+    "it": "Telemetria e dati di diagnostica al minimo",
+    "en": "Telemetry and diagnostic data to minimum"
+   },
+   "desc": {
+    "it": "Riduce i dati inviati a Microsoft, ferma ID pubblicitario, esperienze personalizzate e raccolta di testo/inchiostro.",
+    "en": "Reduces data sent to Microsoft; turns off advertising ID, tailored experiences and ink/text collection."
+   },
+   "risk": "basso",
+   "profiles": [
+    "consigliato",
+    "gaming",
+    "massimo"
+   ],
+   "actions": [
+    {
+     "type": "reg",
+     "key": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\DataCollection",
+     "name": "AllowTelemetry",
+     "kind": "dword",
+     "value": 0
+    },
+    {
+     "type": "reg",
+     "key": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\AdvertisingInfo",
+     "name": "Enabled",
+     "kind": "dword",
+     "value": 0
+    },
+    {
+     "type": "reg",
+     "key": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Privacy",
+     "name": "TailoredExperiencesWithDiagnosticDataEnabled",
+     "kind": "dword",
+     "value": 0
+    },
+    {
+     "type": "reg",
+     "key": "HKCU\\Software\\Microsoft\\Speech_OneCore\\Settings\\OnlineSpeechPrivacy",
+     "name": "HasAccepted",
+     "kind": "dword",
+     "value": 0
+    },
+    {
+     "type": "reg",
+     "key": "HKCU\\Software\\Microsoft\\Input\\TIPC",
+     "name": "Enabled",
+     "kind": "dword",
+     "value": 0
+    },
+    {
+     "type": "reg",
+     "key": "HKCU\\Software\\Microsoft\\InputPersonalization",
+     "name": "RestrictImplicitInkCollection",
+     "kind": "dword",
+     "value": 1
+    },
+    {
+     "type": "reg",
+     "key": "HKCU\\Software\\Microsoft\\InputPersonalization",
+     "name": "RestrictImplicitTextCollection",
+     "kind": "dword",
+     "value": 1
+    },
+    {
+     "type": "reg",
+     "key": "HKCU\\Software\\Microsoft\\InputPersonalization\\TrainedDataStore",
+     "name": "HarvestContacts",
+     "kind": "dword",
+     "value": 0
+    },
+    {
+     "type": "reg",
+     "key": "HKCU\\Software\\Microsoft\\Siuf\\Rules",
+     "name": "NumberOfSIUFInPeriod",
+     "kind": "dword",
+     "value": 0
+    },
+    {
+     "type": "reg",
+     "key": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+     "name": "Start_TrackProgs",
+     "kind": "dword",
+     "value": 0
+    },
+    {
+     "type": "reg",
+     "key": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\System",
+     "name": "PublishUserActivities",
+     "kind": "dword",
+     "value": 0
+    },
+    {
+     "type": "service",
+     "name": "DiagTrack",
+     "start": "disabled"
+    },
+    {
+     "type": "service",
+     "name": "dmwappushservice",
+     "start": "disabled"
+    },
+    {
+     "type": "task",
+     "path": "\\Microsoft\\Windows\\Application Experience\\Microsoft Compatibility Appraiser"
+    },
+    {
+     "type": "task",
+     "path": "\\Microsoft\\Windows\\Application Experience\\ProgramDataUpdater"
+    },
+    {
+     "type": "task",
+     "path": "\\Microsoft\\Windows\\Customer Experience Improvement Program\\Consolidator"
+    },
+    {
+     "type": "task",
+     "path": "\\Microsoft\\Windows\\Customer Experience Improvement Program\\UsbCeip"
+    },
+    {
+     "type": "task",
+     "path": "\\Microsoft\\Windows\\Feedback\\Siuf\\DmClient"
+    },
+    {
+     "type": "task",
+     "path": "\\Microsoft\\Windows\\Feedback\\Siuf\\DmClientOnScenarioDownload"
+    }
+   ]
+  },
+  {
+   "id": "privacy.suggerimenti",
+   "group": "privacy",
+   "title": {
+    "it": "Niente suggerimenti, consigli e app installate di nascosto",
+    "en": "No suggestions, tips or silently installed apps"
+   },
+   "desc": {
+    "it": "Toglie pubblicità e suggerimenti da Start, Impostazioni, notifiche e schermata di blocco; blocca le app sponsorizzate installate da sole.",
+    "en": "Removes ads and suggestions from Start, Settings, notifications and lock screen; stops sponsored apps installing themselves."
+   },
+   "risk": "basso",
+   "profiles": [
+    "consigliato",
+    "gaming",
+    "massimo"
+   ],
+   "actions": [
+    {
+     "type": "reg",
+     "key": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+     "name": "SubscribedContent-310093Enabled",
+     "kind": "dword",
+     "value": 0
+    },
+    {
+     "type": "reg",
+     "key": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+     "name": "SubscribedContent-338388Enabled",
+     "kind": "dword",
+     "value": 0
+    },
+    {
+     "type": "reg",
+     "key": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+     "name": "SubscribedContent-338389Enabled",
+     "kind": "dword",
+     "value": 0
+    },
+    {
+     "type": "reg",
+     "key": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+     "name": "SubscribedContent-338393Enabled",
+     "kind": "dword",
+     "value": 0
+    },
+    {
+     "type": "reg",
+     "key": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+     "name": "SubscribedContent-353694Enabled",
+     "kind": "dword",
+     "value": 0
+    },
+    {
+     "type": "reg",
+     "key": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+     "name": "SubscribedContent-353696Enabled",
+     "kind": "dword",
+     "value": 0
+    },
+    {
+     "type": "reg",
+     "key": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+     "name": "SubscribedContent-353698Enabled",
+     "kind": "dword",
+     "value": 0
+    },
+    {
+     "type": "reg",
+     "key": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+     "name": "SubscribedContent-338387Enabled",
+     "kind": "dword",
+     "value": 0
+    },
+    {
+     "type": "reg",
+     "key": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+     "name": "SystemPaneSuggestionsEnabled",
+     "kind": "dword",
+     "value": 0
+    },
+    {
+     "type": "reg",
+     "key": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+     "name": "SoftLandingEnabled",
+     "kind": "dword",
+     "value": 0
+    },
+    {
+     "type": "reg",
+     "key": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+     "name": "SilentInstalledAppsEnabled",
+     "kind": "dword",
+     "value": 0
+    },
+    {
+     "type": "reg",
+     "key": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+     "name": "RotatingLockScreenOverlayEnabled",
+     "kind": "dword",
+     "value": 0
+    },
+    {
+     "type": "reg",
+     "key": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+     "name": "Start_IrisRecommendations",
+     "kind": "dword",
+     "value": 0
+    },
+    {
+     "type": "reg",
+     "key": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+     "name": "ShowSyncProviderNotifications",
+     "kind": "dword",
+     "value": 0
+    },
+    {
+     "type": "reg",
+     "key": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+     "name": "Start_AccountNotifications",
+     "kind": "dword",
+     "value": 0
+    },
+    {
+     "type": "reg",
+     "key": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\UserProfileEngagement",
+     "name": "ScoobeSystemSettingEnabled",
+     "kind": "dword",
+     "value": 0
+    },
+    {
+     "type": "reg",
+     "key": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Notifications\\Settings\\Windows.SystemToast.Suggested",
+     "name": "Enabled",
+     "kind": "dword",
+     "value": 0
+    },
+    {
+     "type": "reg",
+     "key": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\CloudContent",
+     "name": "DisableConsumerAccountStateContent",
+     "kind": "dword",
+     "value": 1
+    }
+   ]
+  },
+  {
+   "id": "privacy.bing",
+   "group": "privacy",
+   "title": {
+    "it": "Ricerca senza Bing e Cortana",
+    "en": "Search without Bing and Cortana"
+   },
+   "desc": {
+    "it": "La ricerca del menu Start cerca solo nel PC, senza risultati web.",
+    "en": "Start menu search looks only on the PC, no web results."
+   },
+   "risk": "basso",
+   "profiles": [
+    "consigliato",
+    "gaming",
+    "massimo"
+   ],
+   "actions": [
+    {
+     "type": "reg",
+     "key": "HKCU\\Software\\Policies\\Microsoft\\Windows\\Explorer",
+     "name": "DisableSearchBoxSuggestions",
+     "kind": "dword",
+     "value": 1
+    },
+    {
+     "type": "reg",
+     "key": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Search",
+     "name": "AllowCortana",
+     "kind": "dword",
+     "value": 0
+    }
+   ]
+  },
+  {
+   "id": "privacy.copilot",
+   "group": "privacy",
+   "title": {
+    "it": "Disattiva Copilot",
+    "en": "Turn off Copilot"
+   },
+   "desc": {
+    "it": "Toglie il pulsante e disattiva Copilot di Windows (l'app, se c'è, si toglie nella sezione App).",
+    "en": "Removes the button and turns off Windows Copilot."
+   },
+   "risk": "basso",
+   "profiles": [
+    "consigliato",
+    "gaming",
+    "massimo"
+   ],
+   "actions": [
+    {
+     "type": "reg",
+     "key": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+     "name": "ShowCopilotButton",
+     "kind": "dword",
+     "value": 0
+    },
+    {
+     "type": "reg",
+     "key": "HKCU\\Software\\Policies\\Microsoft\\Windows\\WindowsCopilot",
+     "name": "TurnOffWindowsCopilot",
+     "kind": "dword",
+     "value": 1
+    },
+    {
+     "type": "reg",
+     "key": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsCopilot",
+     "name": "TurnOffWindowsCopilot",
+     "kind": "dword",
+     "value": 1
+    }
+   ]
+  },
+  {
+   "id": "privacy.recall",
+   "group": "privacy",
+   "title": {
+    "it": "Disattiva Recall e Click to Do",
+    "en": "Turn off Recall and Click to Do"
+   },
+   "desc": {
+    "it": "Niente istantanee dello schermo salvate dall'IA di Windows.",
+    "en": "No AI screen snapshots saved by Windows."
+   },
+   "risk": "basso",
+   "profiles": [
+    "consigliato",
+    "gaming",
+    "massimo"
+   ],
+   "actions": [
+    {
+     "type": "reg",
+     "key": "HKCU\\Software\\Policies\\Microsoft\\Windows\\WindowsAI",
+     "name": "DisableAIDataAnalysis",
+     "kind": "dword",
+     "value": 1
+    },
+    {
+     "type": "reg",
+     "key": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsAI",
+     "name": "DisableAIDataAnalysis",
+     "kind": "dword",
+     "value": 1
+    },
+    {
+     "type": "reg",
+     "key": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsAI",
+     "name": "AllowRecallEnablement",
+     "kind": "dword",
+     "value": 0
+    },
+    {
+     "type": "reg",
+     "key": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsAI",
+     "name": "TurnOffSavingSnapshots",
+     "kind": "dword",
+     "value": 1
+    },
+    {
+     "type": "reg",
+     "key": "HKCU\\Software\\Policies\\Microsoft\\Windows\\WindowsAI",
+     "name": "DisableClickToDo",
+     "kind": "dword",
+     "value": 1
+    },
+    {
+     "type": "reg",
+     "key": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsAI",
+     "name": "DisableClickToDo",
+     "kind": "dword",
+     "value": 1
+    }
+   ]
+  },
+  {
+   "id": "privacy.edge",
+   "group": "privacy",
+   "title": {
+    "it": "Edge senza pubblicità e raccolta dati",
+    "en": "Edge without ads and data collection"
+   },
+   "desc": {
+    "it": "Nuova scheda pulita, niente assistente acquisti, niente dati di personalizzazione.",
+    "en": "Clean new tab, no shopping assistant, no personalization data."
+   },
+   "risk": "basso",
+   "profiles": [
+    "consigliato",
+    "gaming",
+    "massimo"
+   ],
+   "actions": [
+    {
+     "type": "reg",
+     "key": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge",
+     "name": "NewTabPageContentEnabled",
+     "kind": "dword",
+     "value": 0
+    },
+    {
+     "type": "reg",
+     "key": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge",
+     "name": "NewTabPageHideDefaultTopSites",
+     "kind": "dword",
+     "value": 1
+    },
+    {
+     "type": "reg",
+     "key": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge",
+     "name": "EdgeShoppingAssistantEnabled",
+     "kind": "dword",
+     "value": 0
+    },
+    {
+     "type": "reg",
+     "key": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge",
+     "name": "PersonalizationReportingEnabled",
+     "kind": "dword",
+     "value": 0
+    },
+    {
+     "type": "reg",
+     "key": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge",
+     "name": "DiagnosticData",
+     "kind": "dword",
+     "value": 0
+    }
+   ]
+  },
+  {
+   "id": "privacy.widget",
+   "group": "privacy",
+   "title": {
+    "it": "Disattiva Widget (Notizie e interessi)",
+    "en": "Turn off Widgets (News and interests)"
+   },
+   "desc": {
+    "it": "Niente pannello Widget e niente servizio in background.",
+    "en": "No Widgets panel and no background service."
+   },
+   "risk": "basso",
+   "profiles": [
+    "consigliato",
+    "gaming",
+    "massimo"
+   ],
+   "actions": [
+    {
+     "type": "reg",
+     "key": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Dsh",
+     "name": "AllowNewsAndInterests",
+     "kind": "dword",
+     "value": 0
+    },
+    {
+     "type": "reg",
+     "key": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+     "name": "TaskbarDa",
+     "kind": "dword",
+     "value": 0
+    }
+   ]
+  },
+  {
+   "id": "aspetto.estensioni",
+   "group": "aspetto",
+   "title": {
+    "it": "Mostra le estensioni dei file",
+    "en": "Show file extensions"
+   },
+   "desc": {
+    "it": "Vedi .exe, .txt, .jpg...: più sicuro contro i file falsi.",
+    "en": "See .exe, .txt, .jpg: safer against fake files."
+   },
+   "risk": "basso",
+   "profiles": [
+    "consigliato",
+    "gaming",
+    "massimo"
+   ],
+   "actions": [
+    {
+     "type": "reg",
+     "key": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+     "name": "HideFileExt",
+     "kind": "dword",
+     "value": 0
+    }
+   ]
+  },
+  {
+   "id": "aspetto.questopc",
+   "group": "aspetto",
+   "title": {
+    "it": "Esplora file si apre su Questo PC",
+    "en": "File Explorer opens on This PC"
+   },
+   "desc": {
+    "it": "Invece della Home con i file recenti.",
+    "en": "Instead of Home with recent files."
+   },
+   "risk": "basso",
+   "profiles": [
+    "consigliato",
+    "gaming",
+    "massimo"
+   ],
+   "actions": [
+    {
+     "type": "reg",
+     "key": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+     "name": "LaunchTo",
+     "kind": "dword",
+     "value": 1
+    }
+   ]
+  },
+  {
+   "id": "aspetto.galleria",
+   "group": "aspetto",
+   "title": {
+    "it": "Nascondi Galleria da Esplora file",
+    "en": "Hide Gallery from File Explorer"
+   },
+   "desc": {
+    "it": "Toglie la voce Galleria dal riquadro a sinistra.",
+    "en": "Removes Gallery from the left pane."
+   },
+   "risk": "basso",
+   "profiles": [
+    "consigliato",
+    "gaming",
+    "massimo"
+   ],
+   "actions": [
+    {
+     "type": "reg",
+     "key": "HKCU\\Software\\Classes\\CLSID\\{e88865ea-0e1c-4e20-9aa6-edcd0212c87c}",
+     "name": "System.IsPinnedToNameSpaceTree",
+     "kind": "dword",
+     "value": 0
+    }
+   ]
+  },
+  {
+   "id": "aspetto.terminaattivita",
+   "group": "aspetto",
+   "title": {
+    "it": "\"Termina attività\" nella barra",
+    "en": "\"End task\" in the taskbar"
+   },
+   "desc": {
+    "it": "Clic destro su un programma nella barra: Termina attività (utile con i giochi bloccati).",
+    "en": "Right-click a taskbar app: End task (handy for frozen games)."
+   },
+   "risk": "basso",
+   "profiles": [
+    "consigliato",
+    "gaming",
+    "massimo"
+   ],
+   "actions": [
+    {
+     "type": "reg",
+     "key": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\TaskbarDeveloperSettings",
+     "name": "TaskbarEndTask",
+     "kind": "dword",
+     "value": 1
+    }
+   ]
+  },
+  {
+   "id": "aspetto.ultimafinestra",
+   "group": "aspetto",
+   "title": {
+    "it": "Clic sulla barra = ultima finestra attiva",
+    "en": "Taskbar click = last active window"
+   },
+   "desc": {
+    "it": "Con più finestre dello stesso programma passa direttamente all'ultima usata.",
+    "en": "With several windows of an app, jumps straight to the last one used."
+   },
+   "risk": "basso",
+   "profiles": [
+    "consigliato",
+    "gaming",
+    "massimo"
+   ],
+   "actions": [
+    {
+     "type": "reg",
+     "key": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+     "name": "LastActiveClick",
+     "kind": "dword",
+     "value": 1
+    }
+   ]
+  },
+  {
+   "id": "aspetto.consigliati",
+   "group": "aspetto",
+   "title": {
+    "it": "Start senza sezione Consigliati",
+    "en": "Start without Recommended section"
+   },
+   "desc": {
+    "it": "Toglie i file e le app consigliate dal menu Start di Windows.",
+    "en": "Removes recommended files and apps from the Windows Start menu."
+   },
+   "risk": "basso",
+   "profiles": [
+    "consigliato",
+    "gaming",
+    "massimo"
+   ],
+   "actions": [
+    {
+     "type": "reg",
+     "key": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\Explorer",
+     "name": "HideRecommendedSection",
+     "kind": "dword",
+     "value": 1
+    },
+    {
+     "type": "reg",
+     "key": "HKLM\\SOFTWARE\\Microsoft\\PolicyManager\\current\\device\\Start",
+     "name": "HideRecommendedSection",
+     "kind": "dword",
+     "value": 1
+    },
+    {
+     "type": "reg",
+     "key": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+     "name": "Start_Layout",
+     "kind": "dword",
+     "value": 1
+    }
+   ]
+  },
+  {
+   "id": "aspetto.telefono",
+   "group": "aspetto",
+   "title": {
+    "it": "Niente Collegamento al telefono nello Start",
+    "en": "No Phone Link in Start"
+   },
+   "desc": {
+    "it": "Toglie il pannello del telefono dal menu Start.",
+    "en": "Removes the phone pane from Start."
+   },
+   "risk": "basso",
+   "profiles": [
+    "massimo"
+   ],
+   "actions": [
+    {
+     "type": "reg",
+     "key": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Start\\Companions\\Microsoft.YourPhone_8wekyb3d8bbwe",
+     "name": "IsEnabled",
+     "kind": "dword",
+     "value": 0
+    }
+   ]
+  },
+  {
+   "id": "aspetto.tastipermanenti",
+   "group": "aspetto",
+   "title": {
+    "it": "Niente finestra Tasti permanenti (5 volte Maiusc)",
+    "en": "No Sticky Keys popup (Shift x5)"
+   },
+   "desc": {
+    "it": "Premere Maiusc più volte in gioco non apre più la finestra.",
+    "en": "Pressing Shift repeatedly in games no longer opens the popup."
+   },
+   "risk": "basso",
+   "profiles": [
+    "gaming",
+    "massimo"
+   ],
+   "actions": [
+    {
+     "type": "reg",
+     "key": "HKCU\\Control Panel\\Accessibility\\StickyKeys",
+     "name": "Flags",
+     "kind": "string",
+     "value": "506"
+    }
+   ]
+  },
+  {
+   "id": "gaming.dvr",
+   "group": "gaming",
+   "title": {
+    "it": "Ferma la registrazione in background (Game DVR)",
+    "en": "Stop background recording (Game DVR)"
+   },
+   "desc": {
+    "it": "Libera GPU e disco: Windows non registra più gli ultimi minuti di gioco. Game Bar e Xbox restano installate.",
+    "en": "Frees GPU and disk: Windows stops recording the last minutes of gameplay. Game Bar and Xbox stay installed."
+   },
+   "risk": "basso",
+   "profiles": [
+    "gaming",
+    "massimo"
+   ],
+   "actions": [
+    {
+     "type": "reg",
+     "key": "HKCU\\System\\GameConfigStore",
+     "name": "GameDVR_Enabled",
+     "kind": "dword",
+     "value": 0
+    },
+    {
+     "type": "reg",
+     "key": "HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\GameDVR",
+     "name": "AppCaptureEnabled",
+     "kind": "dword",
+     "value": 0
+    }
+   ]
+  },
+  {
+   "id": "gaming.modalitagioco",
+   "group": "gaming",
+   "title": {
+    "it": "Modalità gioco attiva",
+    "en": "Game Mode on"
+   },
+   "desc": {
+    "it": "Windows dà la priorità al gioco in primo piano.",
+    "en": "Windows prioritizes the game in the foreground."
+   },
+   "risk": "basso",
+   "profiles": [
+    "gaming",
+    "massimo"
+   ],
+   "actions": [
+    {
+     "type": "reg",
+     "key": "HKCU\\Software\\Microsoft\\GameBar",
+     "name": "AutoGameModeEnabled",
+     "kind": "dword",
+     "value": 1
+    },
+    {
+     "type": "reg",
+     "key": "HKCU\\Software\\Microsoft\\GameBar",
+     "name": "AllowAutoGameMode",
+     "kind": "dword",
+     "value": 1
+    }
+   ]
+  },
+  {
+   "id": "gaming.gpuhags",
+   "group": "gaming",
+   "title": {
+    "it": "Pianificazione GPU con accelerazione hardware",
+    "en": "Hardware-accelerated GPU scheduling"
+   },
+   "desc": {
+    "it": "Meno latenza con schede video recenti (effetto dopo il riavvio).",
+    "en": "Lower latency on recent GPUs (after restart)."
+   },
+   "risk": "medio",
+   "profiles": [
+    "gaming",
+    "massimo"
+   ],
+   "actions": [
+    {
+     "type": "reg",
+     "key": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers",
+     "name": "HwSchMode",
+     "kind": "dword",
+     "value": 2
+    }
+   ]
+  },
+  {
+   "id": "gaming.mouse",
+   "group": "gaming",
+   "title": {
+    "it": "Mouse senza accelerazione",
+    "en": "Mouse without acceleration"
+   },
+   "desc": {
+    "it": "Toglie \"Precisione puntatore migliorata\": mira più costante nei giochi.",
+    "en": "Turns off \"Enhance pointer precision\": steadier aim in games."
+   },
+   "risk": "basso",
+   "profiles": [
+    "gaming",
+    "massimo"
+   ],
+   "actions": [
+    {
+     "type": "reg",
+     "key": "HKCU\\Control Panel\\Mouse",
+     "name": "MouseSpeed",
+     "kind": "string",
+     "value": "0"
+    },
+    {
+     "type": "reg",
+     "key": "HKCU\\Control Panel\\Mouse",
+     "name": "MouseThreshold1",
+     "kind": "string",
+     "value": "0"
+    },
+    {
+     "type": "reg",
+     "key": "HKCU\\Control Panel\\Mouse",
+     "name": "MouseThreshold2",
+     "kind": "string",
+     "value": "0"
+    }
+   ]
+  },
+  {
+   "id": "gaming.prestazioni",
+   "group": "gaming",
+   "title": {
+    "it": "Piano energetico Prestazioni elevate",
+    "en": "High performance power plan"
+   },
+   "desc": {
+    "it": "Il processore non scende ai minimi durante il gioco (consuma di più sui portatili).",
+    "en": "CPU does not drop to minimum during games (uses more power on laptops)."
+   },
+   "risk": "medio",
+   "profiles": [
+    "gaming",
+    "massimo"
+   ],
+   "actions": [
+    {
+     "type": "powerplan",
+     "plan": "8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c"
+    }
+   ]
+  },
+  {
+   "id": "gaming.priorita",
+   "group": "gaming",
+   "title": {
+    "it": "Priorità ai giochi per CPU e GPU",
+    "en": "CPU and GPU priority to games"
+   },
+   "desc": {
+    "it": "Profilo multimediale di Windows: i giochi ricevono più tempo di CPU/GPU, la rete non viene rallentata.",
+    "en": "Windows multimedia profile: games get more CPU/GPU time, network is not throttled."
+   },
+   "risk": "basso",
+   "profiles": [
+    "gaming",
+    "massimo"
+   ],
+   "actions": [
+    {
+     "type": "reg",
+     "key": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile",
+     "name": "SystemResponsiveness",
+     "kind": "dword",
+     "value": 10
+    },
+    {
+     "type": "reg",
+     "key": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games",
+     "name": "GPU Priority",
+     "kind": "dword",
+     "value": 8
+    },
+    {
+     "type": "reg",
+     "key": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games",
+     "name": "Priority",
+     "kind": "dword",
+     "value": 6
+    },
+    {
+     "type": "reg",
+     "key": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games",
+     "name": "Scheduling Category",
+     "kind": "string",
+     "value": "High"
+    },
+    {
+     "type": "reg",
+     "key": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games",
+     "name": "SFIO Priority",
+     "kind": "string",
+     "value": "High"
+    }
+   ]
+  },
+  {
+   "id": "gaming.trasparenza",
+   "group": "gaming",
+   "title": {
+    "it": "Niente trasparenze",
+    "en": "No transparency"
+   },
+   "desc": {
+    "it": "Finestre e barra senza effetto vetro: un po' meno lavoro per la GPU.",
+    "en": "Windows and taskbar without glass effect: a little less GPU work."
+   },
+   "risk": "basso",
+   "profiles": [
+    "massimo"
+   ],
+   "actions": [
+    {
+     "type": "reg",
+     "key": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize",
+     "name": "EnableTransparency",
+     "kind": "dword",
+     "value": 0
+    }
+   ]
+  },
+  {
+   "id": "servizio.DiagTrack",
+   "group": "servizi",
+   "title": {
+    "it": "Telemetria (Esperienze utente connesse)",
+    "en": "Telemetry (Connected User Experiences)"
+   },
+   "desc": {
+    "it": "Avvio: disattivato. Valore originale salvato, si ripristina.",
+    "en": "Startup: disabled. Saved and restorable."
+   },
+   "risk": "basso",
+   "profiles": [
+    "gaming",
+    "massimo"
+   ],
+   "actions": [
+    {
+     "type": "service",
+     "name": "DiagTrack",
+     "start": "disabled"
+    }
+   ]
+  },
+  {
+   "id": "servizio.dmwappushservice",
+   "group": "servizi",
+   "title": {
+    "it": "Instradamento messaggi push WAP (telemetria)",
+    "en": "WAP push message routing (telemetry)"
+   },
+   "desc": {
+    "it": "Avvio: disattivato. Valore originale salvato, si ripristina.",
+    "en": "Startup: disabled. Saved and restorable."
+   },
+   "risk": "basso",
+   "profiles": [
+    "gaming",
+    "massimo"
+   ],
+   "actions": [
+    {
+     "type": "service",
+     "name": "dmwappushservice",
+     "start": "disabled"
+    }
+   ]
+  },
+  {
+   "id": "servizio.WerSvc",
+   "group": "servizi",
+   "title": {
+    "it": "Segnalazione errori Windows (parte solo se serve)",
+    "en": "Windows Error Reporting (starts only when needed)"
+   },
+   "desc": {
+    "it": "Avvio: manuale. Valore originale salvato, si ripristina.",
+    "en": "Startup: manual. Saved and restorable."
+   },
+   "risk": "basso",
+   "profiles": [
+    "gaming",
+    "massimo"
+   ],
+   "actions": [
+    {
+     "type": "service",
+     "name": "WerSvc",
+     "start": "manual"
+    }
+   ]
+  },
+  {
+   "id": "servizio.MapsBroker",
+   "group": "servizi",
+   "title": {
+    "it": "Gestione mappe scaricate",
+    "en": "Downloaded Maps Manager"
+   },
+   "desc": {
+    "it": "Avvio: disattivato. Valore originale salvato, si ripristina.",
+    "en": "Startup: disabled. Saved and restorable."
+   },
+   "risk": "basso",
+   "profiles": [
+    "gaming",
+    "massimo"
+   ],
+   "actions": [
+    {
+     "type": "service",
+     "name": "MapsBroker",
+     "start": "disabled"
+    }
+   ]
+  },
+  {
+   "id": "servizio.RetailDemo",
+   "group": "servizi",
+   "title": {
+    "it": "Modalità demo per negozi",
+    "en": "Retail Demo"
+   },
+   "desc": {
+    "it": "Avvio: disattivato. Valore originale salvato, si ripristina.",
+    "en": "Startup: disabled. Saved and restorable."
+   },
+   "risk": "basso",
+   "profiles": [
+    "gaming",
+    "massimo"
+   ],
+   "actions": [
+    {
+     "type": "service",
+     "name": "RetailDemo",
+     "start": "disabled"
+    }
+   ]
+  },
+  {
+   "id": "servizio.Fax",
+   "group": "servizi",
+   "title": {
+    "it": "Fax",
+    "en": "Fax"
+   },
+   "desc": {
+    "it": "Avvio: disattivato. Valore originale salvato, si ripristina.",
+    "en": "Startup: disabled. Saved and restorable."
+   },
+   "risk": "basso",
+   "profiles": [
+    "gaming",
+    "massimo"
+   ],
+   "actions": [
+    {
+     "type": "service",
+     "name": "Fax",
+     "start": "disabled"
+    }
+   ]
+  },
+  {
+   "id": "servizio.WMPNetworkSvc",
+   "group": "servizi",
+   "title": {
+    "it": "Condivisione in rete di Windows Media Player",
+    "en": "Windows Media Player network sharing"
+   },
+   "desc": {
+    "it": "Avvio: disattivato. Valore originale salvato, si ripristina.",
+    "en": "Startup: disabled. Saved and restorable."
+   },
+   "risk": "basso",
+   "profiles": [
+    "gaming",
+    "massimo"
+   ],
+   "actions": [
+    {
+     "type": "service",
+     "name": "WMPNetworkSvc",
+     "start": "disabled"
+    }
+   ]
+  },
+  {
+   "id": "servizio.wisvc",
+   "group": "servizi",
+   "title": {
+    "it": "Programma Windows Insider",
+    "en": "Windows Insider service"
+   },
+   "desc": {
+    "it": "Avvio: disattivato. Valore originale salvato, si ripristina.",
+    "en": "Startup: disabled. Saved and restorable."
+   },
+   "risk": "basso",
+   "profiles": [
+    "gaming",
+    "massimo"
+   ],
+   "actions": [
+    {
+     "type": "service",
+     "name": "wisvc",
+     "start": "disabled"
+    }
+   ]
+  },
+  {
+   "id": "servizio.AJRouter",
+   "group": "servizi",
+   "title": {
+    "it": "Router AllJoyn (dispositivi IoT)",
+    "en": "AllJoyn Router (IoT devices)"
+   },
+   "desc": {
+    "it": "Avvio: disattivato. Valore originale salvato, si ripristina.",
+    "en": "Startup: disabled. Saved and restorable."
+   },
+   "risk": "basso",
+   "profiles": [
+    "gaming",
+    "massimo"
+   ],
+   "actions": [
+    {
+     "type": "service",
+     "name": "AJRouter",
+     "start": "disabled"
+    }
+   ]
+  },
+  {
+   "id": "servizio.PcaSvc",
+   "group": "servizi",
+   "title": {
+    "it": "Assistente compatibilità programmi",
+    "en": "Program Compatibility Assistant"
+   },
+   "desc": {
+    "it": "Avvio: manuale. Valore originale salvato, si ripristina.",
+    "en": "Startup: manual. Saved and restorable."
+   },
+   "risk": "basso",
+   "profiles": [
+    "gaming",
+    "massimo"
+   ],
+   "actions": [
+    {
+     "type": "service",
+     "name": "PcaSvc",
+     "start": "manual"
+    }
+   ]
+  },
+  {
+   "id": "servizio.TrkWks",
+   "group": "servizi",
+   "title": {
+    "it": "Rilevamento collegamenti distribuiti",
+    "en": "Distributed Link Tracking Client"
+   },
+   "desc": {
+    "it": "Avvio: manuale. Valore originale salvato, si ripristina.",
+    "en": "Startup: manual. Saved and restorable."
+   },
+   "risk": "basso",
+   "profiles": [
+    "gaming",
+    "massimo"
+   ],
+   "actions": [
+    {
+     "type": "service",
+     "name": "TrkWks",
+     "start": "manual"
+    }
+   ]
+  },
+  {
+   "id": "servizio.PhoneSvc",
+   "group": "servizi",
+   "title": {
+    "it": "Servizio telefono",
+    "en": "Phone Service"
+   },
+   "desc": {
+    "it": "Avvio: manuale. Valore originale salvato, si ripristina.",
+    "en": "Startup: manual. Saved and restorable."
+   },
+   "risk": "basso",
+   "profiles": [
+    "gaming",
+    "massimo"
+   ],
+   "actions": [
+    {
+     "type": "service",
+     "name": "PhoneSvc",
+     "start": "manual"
+    }
+   ]
+  },
+  {
+   "id": "servizio.WpcMonSvc",
+   "group": "servizi",
+   "title": {
+    "it": "Controllo genitori",
+    "en": "Parental Controls"
+   },
+   "desc": {
+    "it": "Avvio: manuale. Valore originale salvato, si ripristina.",
+    "en": "Startup: manual. Saved and restorable."
+   },
+   "risk": "basso",
+   "profiles": [
+    "massimo"
+   ],
+   "actions": [
+    {
+     "type": "service",
+     "name": "WpcMonSvc",
+     "start": "manual"
+    }
+   ]
+  },
+  {
+   "id": "servizio.lfsvc",
+   "group": "servizi",
+   "title": {
+    "it": "Geolocalizzazione (parte solo se un'app la chiede)",
+    "en": "Geolocation (starts only when an app asks)"
+   },
+   "desc": {
+    "it": "Avvio: manuale. Valore originale salvato, si ripristina.",
+    "en": "Startup: manual. Saved and restorable."
+   },
+   "risk": "medio",
+   "profiles": [
+    "massimo"
+   ],
+   "actions": [
+    {
+     "type": "service",
+     "name": "lfsvc",
+     "start": "manual"
+    }
+   ]
+  },
+  {
+   "id": "servizio.SysMain",
+   "group": "servizi",
+   "title": {
+    "it": "SysMain/Superfetch (utile solo con dischi meccanici)",
+    "en": "SysMain/Superfetch (useful only with hard disks)"
+   },
+   "desc": {
+    "it": "Avvio: manuale. Valore originale salvato, si ripristina.",
+    "en": "Startup: manual. Saved and restorable."
+   },
+   "risk": "medio",
+   "profiles": [
+    "massimo"
+   ],
+   "actions": [
+    {
+     "type": "service",
+     "name": "SysMain",
+     "start": "manual"
+    }
+   ]
+  },
+  {
+   "id": "servizio.WSearch",
+   "group": "servizi",
+   "title": {
+    "it": "Indicizzazione della ricerca (la ricerca file diventa più lenta)",
+    "en": "Search indexing (file search becomes slower)"
+   },
+   "desc": {
+    "it": "Avvio: manuale. Valore originale salvato, si ripristina.",
+    "en": "Startup: manual. Saved and restorable."
+   },
+   "risk": "medio",
+   "profiles": [],
+   "actions": [
+    {
+     "type": "service",
+     "name": "WSearch",
+     "start": "manual"
+    }
+   ]
+  },
+  {
+   "id": "servizio.Spooler",
+   "group": "servizi",
+   "title": {
+    "it": "Stampa (scegli solo se non hai stampanti)",
+    "en": "Printing (pick only if you have no printer)"
+   },
+   "desc": {
+    "it": "Avvio: manuale. Valore originale salvato, si ripristina.",
+    "en": "Startup: manual. Saved and restorable."
+   },
+   "risk": "medio",
+   "profiles": [],
+   "actions": [
+    {
+     "type": "service",
+     "name": "Spooler",
+     "start": "manual"
+    }
+   ]
+  },
+  {
+   "id": "app.Microsoft.BingNews",
+   "group": "app",
+   "title": {
+    "it": "Notizie",
+    "en": "News"
+   },
+   "desc": {
+    "it": "Toglie l'app (si reinstalla dallo Store quando vuoi).",
+    "en": "Removes the app (can be reinstalled from the Store anytime)."
+   },
+   "risk": "basso",
+   "profiles": [
+    "consigliato",
+    "gaming",
+    "massimo"
+   ],
+   "actions": [
+    {
+     "type": "appx",
+     "name": "Microsoft.BingNews"
+    }
+   ]
+  },
+  {
+   "id": "app.Microsoft.BingWeather",
+   "group": "app",
+   "title": {
+    "it": "Meteo",
+    "en": "Weather"
+   },
+   "desc": {
+    "it": "Toglie l'app (si reinstalla dallo Store quando vuoi).",
+    "en": "Removes the app (can be reinstalled from the Store anytime)."
+   },
+   "risk": "basso",
+   "profiles": [],
+   "actions": [
+    {
+     "type": "appx",
+     "name": "Microsoft.BingWeather"
+    }
+   ]
+  },
+  {
+   "id": "app.Microsoft.BingSearch",
+   "group": "app",
+   "title": {
+    "it": "Ricerca Bing",
+    "en": "Bing Search"
+   },
+   "desc": {
+    "it": "Toglie l'app (si reinstalla dallo Store quando vuoi).",
+    "en": "Removes the app (can be reinstalled from the Store anytime)."
+   },
+   "risk": "basso",
+   "profiles": [
+    "consigliato",
+    "gaming",
+    "massimo"
+   ],
+   "actions": [
+    {
+     "type": "appx",
+     "name": "Microsoft.BingSearch"
+    }
+   ]
+  },
+  {
+   "id": "app.Microsoft.Copilot",
+   "group": "app",
+   "title": {
+    "it": "Copilot",
+    "en": "Copilot"
+   },
+   "desc": {
+    "it": "Toglie l'app (si reinstalla dallo Store quando vuoi).",
+    "en": "Removes the app (can be reinstalled from the Store anytime)."
+   },
+   "risk": "basso",
+   "profiles": [
+    "consigliato",
+    "gaming",
+    "massimo"
+   ],
+   "actions": [
+    {
+     "type": "appx",
+     "name": "Microsoft.Copilot"
+    }
+   ]
+  },
+  {
+   "id": "app.Microsoft.GetHelp",
+   "group": "app",
+   "title": {
+    "it": "Supporto tecnico",
+    "en": "Get Help"
+   },
+   "desc": {
+    "it": "Toglie l'app (si reinstalla dallo Store quando vuoi).",
+    "en": "Removes the app (can be reinstalled from the Store anytime)."
+   },
+   "risk": "basso",
+   "profiles": [
+    "consigliato",
+    "gaming",
+    "massimo"
+   ],
+   "actions": [
+    {
+     "type": "appx",
+     "name": "Microsoft.GetHelp"
+    }
+   ]
+  },
+  {
+   "id": "app.Microsoft.Getstarted",
+   "group": "app",
+   "title": {
+    "it": "Suggerimenti",
+    "en": "Tips"
+   },
+   "desc": {
+    "it": "Toglie l'app (si reinstalla dallo Store quando vuoi).",
+    "en": "Removes the app (can be reinstalled from the Store anytime)."
+   },
+   "risk": "basso",
+   "profiles": [
+    "consigliato",
+    "gaming",
+    "massimo"
+   ],
+   "actions": [
+    {
+     "type": "appx",
+     "name": "Microsoft.Getstarted"
+    }
+   ]
+  },
+  {
+   "id": "app.Microsoft.MicrosoftOfficeHub",
+   "group": "app",
+   "title": {
+    "it": "Microsoft 365 (Office)",
+    "en": "Microsoft 365 (Office)"
+   },
+   "desc": {
+    "it": "Toglie l'app (si reinstalla dallo Store quando vuoi).",
+    "en": "Removes the app (can be reinstalled from the Store anytime)."
+   },
+   "risk": "basso",
+   "profiles": [
+    "consigliato",
+    "gaming",
+    "massimo"
+   ],
+   "actions": [
+    {
+     "type": "appx",
+     "name": "Microsoft.MicrosoftOfficeHub"
+    }
+   ]
+  },
+  {
+   "id": "app.Microsoft.MicrosoftSolitaireCollection",
+   "group": "app",
+   "title": {
+    "it": "Solitaire Collection",
+    "en": "Solitaire Collection"
+   },
+   "desc": {
+    "it": "Toglie l'app (si reinstalla dallo Store quando vuoi).",
+    "en": "Removes the app (can be reinstalled from the Store anytime)."
+   },
+   "risk": "basso",
+   "profiles": [
+    "consigliato",
+    "gaming",
+    "massimo"
+   ],
+   "actions": [
+    {
+     "type": "appx",
+     "name": "Microsoft.MicrosoftSolitaireCollection"
+    }
+   ]
+  },
+  {
+   "id": "app.Microsoft.People",
+   "group": "app",
+   "title": {
+    "it": "Persone",
+    "en": "People"
+   },
+   "desc": {
+    "it": "Toglie l'app (si reinstalla dallo Store quando vuoi).",
+    "en": "Removes the app (can be reinstalled from the Store anytime)."
+   },
+   "risk": "basso",
+   "profiles": [
+    "consigliato",
+    "gaming",
+    "massimo"
+   ],
+   "actions": [
+    {
+     "type": "appx",
+     "name": "Microsoft.People"
+    }
+   ]
+  },
+  {
+   "id": "app.Microsoft.PowerAutomateDesktop",
+   "group": "app",
+   "title": {
+    "it": "Power Automate",
+    "en": "Power Automate"
+   },
+   "desc": {
+    "it": "Toglie l'app (si reinstalla dallo Store quando vuoi).",
+    "en": "Removes the app (can be reinstalled from the Store anytime)."
+   },
+   "risk": "basso",
+   "profiles": [
+    "consigliato",
+    "gaming",
+    "massimo"
+   ],
+   "actions": [
+    {
+     "type": "appx",
+     "name": "Microsoft.PowerAutomateDesktop"
+    }
+   ]
+  },
+  {
+   "id": "app.Microsoft.Todos",
+   "group": "app",
+   "title": {
+    "it": "Microsoft To Do",
+    "en": "Microsoft To Do"
+   },
+   "desc": {
+    "it": "Toglie l'app (si reinstalla dallo Store quando vuoi).",
+    "en": "Removes the app (can be reinstalled from the Store anytime)."
+   },
+   "risk": "basso",
+   "profiles": [],
+   "actions": [
+    {
+     "type": "appx",
+     "name": "Microsoft.Todos"
+    }
+   ]
+  },
+  {
+   "id": "app.Microsoft.WindowsFeedbackHub",
+   "group": "app",
+   "title": {
+    "it": "Hub di Feedback",
+    "en": "Feedback Hub"
+   },
+   "desc": {
+    "it": "Toglie l'app (si reinstalla dallo Store quando vuoi).",
+    "en": "Removes the app (can be reinstalled from the Store anytime)."
+   },
+   "risk": "basso",
+   "profiles": [
+    "consigliato",
+    "gaming",
+    "massimo"
+   ],
+   "actions": [
+    {
+     "type": "appx",
+     "name": "Microsoft.WindowsFeedbackHub"
+    }
+   ]
+  },
+  {
+   "id": "app.Microsoft.WindowsMaps",
+   "group": "app",
+   "title": {
+    "it": "Mappe",
+    "en": "Maps"
+   },
+   "desc": {
+    "it": "Toglie l'app (si reinstalla dallo Store quando vuoi).",
+    "en": "Removes the app (can be reinstalled from the Store anytime)."
+   },
+   "risk": "basso",
+   "profiles": [
+    "consigliato",
+    "gaming",
+    "massimo"
+   ],
+   "actions": [
+    {
+     "type": "appx",
+     "name": "Microsoft.WindowsMaps"
+    }
+   ]
+  },
+  {
+   "id": "app.Microsoft.ZuneVideo",
+   "group": "app",
+   "title": {
+    "it": "Film e TV",
+    "en": "Movies & TV"
+   },
+   "desc": {
+    "it": "Toglie l'app (si reinstalla dallo Store quando vuoi).",
+    "en": "Removes the app (can be reinstalled from the Store anytime)."
+   },
+   "risk": "basso",
+   "profiles": [
+    "consigliato",
+    "gaming",
+    "massimo"
+   ],
+   "actions": [
+    {
+     "type": "appx",
+     "name": "Microsoft.ZuneVideo"
+    }
+   ]
+  },
+  {
+   "id": "app.MicrosoftCorporationII.MicrosoftFamily",
+   "group": "app",
+   "title": {
+    "it": "Family Safety",
+    "en": "Family Safety"
+   },
+   "desc": {
+    "it": "Toglie l'app (si reinstalla dallo Store quando vuoi).",
+    "en": "Removes the app (can be reinstalled from the Store anytime)."
+   },
+   "risk": "basso",
+   "profiles": [
+    "consigliato",
+    "gaming",
+    "massimo"
+   ],
+   "actions": [
+    {
+     "type": "appx",
+     "name": "MicrosoftCorporationII.MicrosoftFamily"
+    }
+   ]
+  },
+  {
+   "id": "app.Microsoft.OutlookForWindows",
+   "group": "app",
+   "title": {
+    "it": "Outlook (nuovo)",
+    "en": "Outlook (new)"
+   },
+   "desc": {
+    "it": "Toglie l'app (si reinstalla dallo Store quando vuoi).",
+    "en": "Removes the app (can be reinstalled from the Store anytime)."
+   },
+   "risk": "basso",
+   "profiles": [],
+   "actions": [
+    {
+     "type": "appx",
+     "name": "Microsoft.OutlookForWindows"
+    }
+   ]
+  },
+  {
+   "id": "app.Clipchamp.Clipchamp",
+   "group": "app",
+   "title": {
+    "it": "Clipchamp",
+    "en": "Clipchamp"
+   },
+   "desc": {
+    "it": "Toglie l'app (si reinstalla dallo Store quando vuoi).",
+    "en": "Removes the app (can be reinstalled from the Store anytime)."
+   },
+   "risk": "basso",
+   "profiles": [
+    "consigliato",
+    "gaming",
+    "massimo"
+   ],
+   "actions": [
+    {
+     "type": "appx",
+     "name": "Clipchamp.Clipchamp"
+    }
+   ]
+  },
+  {
+   "id": "app.Microsoft.Windows.DevHome",
+   "group": "app",
+   "title": {
+    "it": "Dev Home",
+    "en": "Dev Home"
+   },
+   "desc": {
+    "it": "Toglie l'app (si reinstalla dallo Store quando vuoi).",
+    "en": "Removes the app (can be reinstalled from the Store anytime)."
+   },
+   "risk": "basso",
+   "profiles": [
+    "consigliato",
+    "gaming",
+    "massimo"
+   ],
+   "actions": [
+    {
+     "type": "appx",
+     "name": "Microsoft.Windows.DevHome"
+    }
+   ]
+  },
+  {
+   "id": "app.MicrosoftTeams",
+   "group": "app",
+   "title": {
+    "it": "Teams (personale)",
+    "en": "Teams (personal)"
+   },
+   "desc": {
+    "it": "Toglie l'app (si reinstalla dallo Store quando vuoi).",
+    "en": "Removes the app (can be reinstalled from the Store anytime)."
+   },
+   "risk": "basso",
+   "profiles": [
+    "consigliato",
+    "gaming",
+    "massimo"
+   ],
+   "actions": [
+    {
+     "type": "appx",
+     "name": "MicrosoftTeams"
+    }
+   ]
+  },
+  {
+   "id": "app.MSTeams",
+   "group": "app",
+   "title": {
+    "it": "Teams",
+    "en": "Teams"
+   },
+   "desc": {
+    "it": "Toglie l'app (si reinstalla dallo Store quando vuoi).",
+    "en": "Removes the app (can be reinstalled from the Store anytime)."
+   },
+   "risk": "basso",
+   "profiles": [
+    "consigliato",
+    "gaming",
+    "massimo"
+   ],
+   "actions": [
+    {
+     "type": "appx",
+     "name": "MSTeams"
+    }
+   ]
+  },
+  {
+   "id": "app.Microsoft.549981C3F5F10",
+   "group": "app",
+   "title": {
+    "it": "Cortana",
+    "en": "Cortana"
+   },
+   "desc": {
+    "it": "Toglie l'app (si reinstalla dallo Store quando vuoi).",
+    "en": "Removes the app (can be reinstalled from the Store anytime)."
+   },
+   "risk": "basso",
+   "profiles": [
+    "consigliato",
+    "gaming",
+    "massimo"
+   ],
+   "actions": [
+    {
+     "type": "appx",
+     "name": "Microsoft.549981C3F5F10"
+    }
+   ]
+  },
+  {
+   "id": "app.Microsoft.MixedReality.Portal",
+   "group": "app",
+   "title": {
+    "it": "Portale realtà mista",
+    "en": "Mixed Reality Portal"
+   },
+   "desc": {
+    "it": "Toglie l'app (si reinstalla dallo Store quando vuoi).",
+    "en": "Removes the app (can be reinstalled from the Store anytime)."
+   },
+   "risk": "basso",
+   "profiles": [
+    "consigliato",
+    "gaming",
+    "massimo"
+   ],
+   "actions": [
+    {
+     "type": "appx",
+     "name": "Microsoft.MixedReality.Portal"
+    }
+   ]
+  },
+  {
+   "id": "app.Microsoft.Microsoft3DViewer",
+   "group": "app",
+   "title": {
+    "it": "Visualizzatore 3D",
+    "en": "3D Viewer"
+   },
+   "desc": {
+    "it": "Toglie l'app (si reinstalla dallo Store quando vuoi).",
+    "en": "Removes the app (can be reinstalled from the Store anytime)."
+   },
+   "risk": "basso",
+   "profiles": [
+    "consigliato",
+    "gaming",
+    "massimo"
+   ],
+   "actions": [
+    {
+     "type": "appx",
+     "name": "Microsoft.Microsoft3DViewer"
+    }
+   ]
+  },
+  {
+   "id": "app.Microsoft.SkypeApp",
+   "group": "app",
+   "title": {
+    "it": "Skype",
+    "en": "Skype"
+   },
+   "desc": {
+    "it": "Toglie l'app (si reinstalla dallo Store quando vuoi).",
+    "en": "Removes the app (can be reinstalled from the Store anytime)."
+   },
+   "risk": "basso",
+   "profiles": [
+    "consigliato",
+    "gaming",
+    "massimo"
+   ],
+   "actions": [
+    {
+     "type": "appx",
+     "name": "Microsoft.SkypeApp"
+    }
+   ]
+  },
+  {
+   "id": "app.Microsoft.Messaging",
+   "group": "app",
+   "title": {
+    "it": "Messaggi",
+    "en": "Messaging"
+   },
+   "desc": {
+    "it": "Toglie l'app (si reinstalla dallo Store quando vuoi).",
+    "en": "Removes the app (can be reinstalled from the Store anytime)."
+   },
+   "risk": "basso",
+   "profiles": [
+    "consigliato",
+    "gaming",
+    "massimo"
+   ],
+   "actions": [
+    {
+     "type": "appx",
+     "name": "Microsoft.Messaging"
+    }
+   ]
+  },
+  {
+   "id": "app.Microsoft.Office.OneNote",
+   "group": "app",
+   "title": {
+    "it": "OneNote (app Store)",
+    "en": "OneNote (Store app)"
+   },
+   "desc": {
+    "it": "Toglie l'app (si reinstalla dallo Store quando vuoi).",
+    "en": "Removes the app (can be reinstalled from the Store anytime)."
+   },
+   "risk": "basso",
+   "profiles": [],
+   "actions": [
+    {
+     "type": "appx",
+     "name": "Microsoft.Office.OneNote"
+    }
+   ]
+  },
+  {
+   "id": "app.Microsoft.WindowsSoundRecorder",
+   "group": "app",
+   "title": {
+    "it": "Registratore di suoni",
+    "en": "Sound Recorder"
+   },
+   "desc": {
+    "it": "Toglie l'app (si reinstalla dallo Store quando vuoi).",
+    "en": "Removes the app (can be reinstalled from the Store anytime)."
+   },
+   "risk": "basso",
+   "profiles": [],
+   "actions": [
+    {
+     "type": "appx",
+     "name": "Microsoft.WindowsSoundRecorder"
+    }
+   ]
+  },
+  {
+   "id": "app.Microsoft.WindowsAlarms",
+   "group": "app",
+   "title": {
+    "it": "Sveglie e orologio",
+    "en": "Alarms & Clock"
+   },
+   "desc": {
+    "it": "Toglie l'app (si reinstalla dallo Store quando vuoi).",
+    "en": "Removes the app (can be reinstalled from the Store anytime)."
+   },
+   "risk": "basso",
+   "profiles": [],
+   "actions": [
+    {
+     "type": "appx",
+     "name": "Microsoft.WindowsAlarms"
+    }
+   ]
+  },
+  {
+   "id": "app.MicrosoftCorporationII.QuickAssist",
+   "group": "app",
+   "title": {
+    "it": "Assistenza rapida",
+    "en": "Quick Assist"
+   },
+   "desc": {
+    "it": "Toglie l'app (si reinstalla dallo Store quando vuoi).",
+    "en": "Removes the app (can be reinstalled from the Store anytime)."
+   },
+   "risk": "basso",
+   "profiles": [],
+   "actions": [
+    {
+     "type": "appx",
+     "name": "MicrosoftCorporationII.QuickAssist"
+    }
+   ]
+  },
+  {
+   "id": "app.king.com.CandyCrushSaga",
+   "group": "app",
+   "title": {
+    "it": "Candy Crush Saga",
+    "en": "Candy Crush Saga"
+   },
+   "desc": {
+    "it": "Toglie l'app (si reinstalla dallo Store quando vuoi).",
+    "en": "Removes the app (can be reinstalled from the Store anytime)."
+   },
+   "risk": "basso",
+   "profiles": [
+    "consigliato",
+    "gaming",
+    "massimo"
+   ],
+   "actions": [
+    {
+     "type": "appx",
+     "name": "king.com.CandyCrushSaga"
+    }
+   ]
+  },
+  {
+   "id": "app.king.com.CandyCrushSodaSaga",
+   "group": "app",
+   "title": {
+    "it": "Candy Crush Soda Saga",
+    "en": "Candy Crush Soda Saga"
+   },
+   "desc": {
+    "it": "Toglie l'app (si reinstalla dallo Store quando vuoi).",
+    "en": "Removes the app (can be reinstalled from the Store anytime)."
+   },
+   "risk": "basso",
+   "profiles": [
+    "consigliato",
+    "gaming",
+    "massimo"
+   ],
+   "actions": [
+    {
+     "type": "appx",
+     "name": "king.com.CandyCrushSodaSaga"
+    }
+   ]
+  },
+  {
+   "id": "app.king.com.BubbleWitch3Saga",
+   "group": "app",
+   "title": {
+    "it": "Bubble Witch 3",
+    "en": "Bubble Witch 3"
+   },
+   "desc": {
+    "it": "Toglie l'app (si reinstalla dallo Store quando vuoi).",
+    "en": "Removes the app (can be reinstalled from the Store anytime)."
+   },
+   "risk": "basso",
+   "profiles": [
+    "consigliato",
+    "gaming",
+    "massimo"
+   ],
+   "actions": [
+    {
+     "type": "appx",
+     "name": "king.com.BubbleWitch3Saga"
+    }
+   ]
+  },
+  {
+   "id": "app.Facebook.Facebook",
+   "group": "app",
+   "title": {
+    "it": "Facebook",
+    "en": "Facebook"
+   },
+   "desc": {
+    "it": "Toglie l'app (si reinstalla dallo Store quando vuoi).",
+    "en": "Removes the app (can be reinstalled from the Store anytime)."
+   },
+   "risk": "basso",
+   "profiles": [
+    "consigliato",
+    "gaming",
+    "massimo"
+   ],
+   "actions": [
+    {
+     "type": "appx",
+     "name": "Facebook.Facebook"
+    }
+   ]
+  },
+  {
+   "id": "app.Facebook.InstagramBeta",
+   "group": "app",
+   "title": {
+    "it": "Instagram",
+    "en": "Instagram"
+   },
+   "desc": {
+    "it": "Toglie l'app (si reinstalla dallo Store quando vuoi).",
+    "en": "Removes the app (can be reinstalled from the Store anytime)."
+   },
+   "risk": "basso",
+   "profiles": [
+    "consigliato",
+    "gaming",
+    "massimo"
+   ],
+   "actions": [
+    {
+     "type": "appx",
+     "name": "Facebook.InstagramBeta"
+    }
+   ]
+  },
+  {
+   "id": "app.BytedancePte.Ltd.TikTok",
+   "group": "app",
+   "title": {
+    "it": "TikTok",
+    "en": "TikTok"
+   },
+   "desc": {
+    "it": "Toglie l'app (si reinstalla dallo Store quando vuoi).",
+    "en": "Removes the app (can be reinstalled from the Store anytime)."
+   },
+   "risk": "basso",
+   "profiles": [
+    "consigliato",
+    "gaming",
+    "massimo"
+   ],
+   "actions": [
+    {
+     "type": "appx",
+     "name": "BytedancePte.Ltd.TikTok"
+    }
+   ]
+  },
+  {
+   "id": "app.AmazonVideo.PrimeVideo",
+   "group": "app",
+   "title": {
+    "it": "Prime Video",
+    "en": "Prime Video"
+   },
+   "desc": {
+    "it": "Toglie l'app (si reinstalla dallo Store quando vuoi).",
+    "en": "Removes the app (can be reinstalled from the Store anytime)."
+   },
+   "risk": "basso",
+   "profiles": [
+    "consigliato",
+    "gaming",
+    "massimo"
+   ],
+   "actions": [
+    {
+     "type": "appx",
+     "name": "AmazonVideo.PrimeVideo"
+    }
+   ]
+  },
+  {
+   "id": "app.Disney.37853FC22B2CE",
+   "group": "app",
+   "title": {
+    "it": "Disney+",
+    "en": "Disney+"
+   },
+   "desc": {
+    "it": "Toglie l'app (si reinstalla dallo Store quando vuoi).",
+    "en": "Removes the app (can be reinstalled from the Store anytime)."
+   },
+   "risk": "basso",
+   "profiles": [
+    "consigliato",
+    "gaming",
+    "massimo"
+   ],
+   "actions": [
+    {
+     "type": "appx",
+     "name": "Disney.37853FC22B2CE"
+    }
+   ]
+  },
+  {
+   "id": "app.4DF9E0F8.Netflix",
+   "group": "app",
+   "title": {
+    "it": "Netflix",
+    "en": "Netflix"
+   },
+   "desc": {
+    "it": "Toglie l'app (si reinstalla dallo Store quando vuoi).",
+    "en": "Removes the app (can be reinstalled from the Store anytime)."
+   },
+   "risk": "basso",
+   "profiles": [
+    "consigliato",
+    "gaming",
+    "massimo"
+   ],
+   "actions": [
+    {
+     "type": "appx",
+     "name": "4DF9E0F8.Netflix"
+    }
+   ]
+  },
+  {
+   "id": "app.Amazon.com.Amazon",
+   "group": "app",
+   "title": {
+    "it": "Amazon",
+    "en": "Amazon"
+   },
+   "desc": {
+    "it": "Toglie l'app (si reinstalla dallo Store quando vuoi).",
+    "en": "Removes the app (can be reinstalled from the Store anytime)."
+   },
+   "risk": "basso",
+   "profiles": [
+    "consigliato",
+    "gaming",
+    "massimo"
+   ],
+   "actions": [
+    {
+     "type": "appx",
+     "name": "Amazon.com.Amazon"
+    }
+   ]
+  },
+  {
+   "id": "app.22364Disney.ESPNBetaPWA",
+   "group": "app",
+   "title": {
+    "it": "ESPN",
+    "en": "ESPN"
+   },
+   "desc": {
+    "it": "Toglie l'app (si reinstalla dallo Store quando vuoi).",
+    "en": "Removes the app (can be reinstalled from the Store anytime)."
+   },
+   "risk": "basso",
+   "profiles": [
+    "consigliato",
+    "gaming",
+    "massimo"
+   ],
+   "actions": [
+    {
+     "type": "appx",
+     "name": "22364Disney.ESPNBetaPWA"
+    }
+   ]
+  },
+  {
+   "id": "app.AdobeSystemsIncorporated.AdobePhotoshopExpress",
+   "group": "app",
+   "title": {
+    "it": "Photoshop Express",
+    "en": "Photoshop Express"
+   },
+   "desc": {
+    "it": "Toglie l'app (si reinstalla dallo Store quando vuoi).",
+    "en": "Removes the app (can be reinstalled from the Store anytime)."
+   },
+   "risk": "basso",
+   "profiles": [
+    "consigliato",
+    "gaming",
+    "massimo"
+   ],
+   "actions": [
+    {
+     "type": "appx",
+     "name": "AdobeSystemsIncorporated.AdobePhotoshopExpress"
+    }
+   ]
+  },
+  {
+   "id": "app.Duolingo-LearnLanguagesforFree",
+   "group": "app",
+   "title": {
+    "it": "Duolingo",
+    "en": "Duolingo"
+   },
+   "desc": {
+    "it": "Toglie l'app (si reinstalla dallo Store quando vuoi).",
+    "en": "Removes the app (can be reinstalled from the Store anytime)."
+   },
+   "risk": "basso",
+   "profiles": [
+    "consigliato",
+    "gaming",
+    "massimo"
+   ],
+   "actions": [
+    {
+     "type": "appx",
+     "name": "Duolingo-LearnLanguagesforFree"
+    }
+   ]
+  },
+  {
+   "id": "app.PricelinePartnerNetwork.Booking.comBigsavingsonhot",
+   "group": "app",
+   "title": {
+    "it": "Booking.com",
+    "en": "Booking.com"
+   },
+   "desc": {
+    "it": "Toglie l'app (si reinstalla dallo Store quando vuoi).",
+    "en": "Removes the app (can be reinstalled from the Store anytime)."
+   },
+   "risk": "basso",
+   "profiles": [
+    "consigliato",
+    "gaming",
+    "massimo"
+   ],
+   "actions": [
+    {
+     "type": "appx",
+     "name": "PricelinePartnerNetwork.Booking.comBigsavingsonhot"
+    }
+   ]
+  }
+ ]
+}

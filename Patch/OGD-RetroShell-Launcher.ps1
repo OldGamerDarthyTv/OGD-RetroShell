@@ -1,5 +1,5 @@
 #requires -Version 5.1
-# OGD RetroShell 1.5.0.1 PRE-ALPHA - graphical launcher (WinForms, Italiano / English, light / dark)
+# OGD RetroShell 1.6.0.0 PRE-ALPHA - graphical launcher (WinForms, Italiano / English, light / dark)
 # Copyright (C) 2026 #OGD Productions (Luigi Sestili Spurio)
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Start with AVVIA.cmd (STA) next to this folder's scripts. Every change goes through the module scripts next to this file,
@@ -29,7 +29,7 @@ if (-not $script:isAdmin -and -not $env:OGD_LAUNCHER_SELFTEST -and $env:OGD_RETR
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing
 [Windows.Forms.Application]::EnableVisualStyles()
 
-$version = '1.5.0.1 PRE-ALPHA'
+$version = '1.6.0.0 PRE-ALPHA'
 $here = $PSScriptRoot
 # 1.4.5.0: modules run with PowerShell 7 when it is installed (OGD_RETROSHELL_PS=5 forces 5.1), with
 # Windows PowerShell 5.1 otherwise. The restore point module always uses 5.1: its cmdlets do not exist in 7.
@@ -75,6 +75,7 @@ $T = @{
         ThemeApplied = 'Tema "Piatto" applicato.'; ThemeRemoved = 'Tema precedente ripristinato.'
         FlatApplied = 'Aspetto piatto applicato.'; FlatRemoved = 'Aspetto originale ripristinato.'; ModeLight = 'chiaro'; ModeDark = 'scuro'; ModeMixed = 'misto'
         OptMenu = 'Extra - menu contestuale classico (tasto destro)'
+        BtnDebloat = "#OGD Retro`nDebloater"; DebloatMissing = 'L''interfaccia #OGD Retro Debloater non e'' nel pacchetto (Patch\App). Compilala con App\BUILD-APP.cmd.'; DebloatOpened = '#OGD Retro Debloater aperto.'
         IconsRepaired = 'Icone: {0} riparate (file mancanti ricopiati o valori rimessi).'
         OptStart = 'Extra - OGD Start e Impostazioni OGD'; StStartOn = 'OGD Start: attivo (tasto Windows = menu a categorie)'; StStartOff = 'OGD Start: non installato'
         StartApplied = 'OGD Start installato: premi il tasto Windows. Impostazioni OGD e'' nel menu Start, cartella OGD RetroShell.'; StartRemoved = 'OGD Start tolto: torna il menu Start di Windows.'
@@ -102,7 +103,7 @@ $T = @{
         StBackup = 'Backup per il ripristino: menu {0}, prestazioni {1}'; Yes = 'si'; No = 'no'
         Busy = 'Operazione in corso, attendi...'; Done = 'Fatto.'; Failed = 'ERRORE: {0}'
         NothingSelected = 'Seleziona almeno una voce.'
-        MissingFiles = "Cartella incompleta: mancano questi file accanto al launcher:`n`n{0}`n`nCopia l'intera cartella OGD_RetroShell_1.5.0.1_PRE-ALPHA (non solo alcuni file). Applica e Rimuovi restano bloccati finche mancano."
+        MissingFiles = "Cartella incompleta: mancano questi file accanto al launcher:`n`n{0}`n`nCopia l'intera cartella OGD_RetroShell_1.6.0.0_PRE-ALPHA (non solo alcuni file). Applica e Rimuovi restano bloccati finche mancano."
         Applying = 'Applico (prima un punto di ripristino, poi riavvio di Esplora risorse): {0}'
         ConfirmApply = "Verra creato un punto di ripristino e poi applicato:`n{0}`nEsplora risorse verra riavviato. Continuare?"
         ConfirmRemove = "Tutte le impostazioni modificate verranno riportate allo stato originale salvato.`nEsplora risorse verra riavviato. Continuare?"
@@ -136,6 +137,7 @@ $T = @{
         ThemeApplied = '"Flat" theme applied.'; ThemeRemoved = 'Previous theme restored.'
         FlatApplied = 'Flat look applied.'; FlatRemoved = 'Original look restored.'; ModeLight = 'light'; ModeDark = 'dark'; ModeMixed = 'mixed'
         OptMenu = 'Extra - classic context menu (right-click)'
+        BtnDebloat = "#OGD Retro`nDebloater"; DebloatMissing = 'The #OGD Retro Debloater interface is not in the package (Patch\App). Build it with App\BUILD-APP.cmd.'; DebloatOpened = '#OGD Retro Debloater opened.'
         IconsRepaired = 'Icons: {0} repaired (missing files copied back or values restored).'
         OptStart = 'Extra - OGD Start and OGD Settings'; StStartOn = 'OGD Start: on (Windows key = category menu)'; StStartOff = 'OGD Start: not installed'
         StartApplied = 'OGD Start installed: press the Windows key. OGD Settings is in the Start menu, OGD RetroShell folder.'; StartRemoved = 'OGD Start removed: the Windows Start menu is back.'
@@ -163,7 +165,7 @@ $T = @{
         StBackup = 'Restore backups: menu {0}, performance {1}'; Yes = 'yes'; No = 'no'
         Busy = 'Working, please wait...'; Done = 'Done.'; Failed = 'ERROR: {0}'
         NothingSelected = 'Select at least one item.'
-        MissingFiles = "Incomplete folder: these files are missing next to the launcher:`n`n{0}`n`nCopy the whole OGD_RetroShell_1.5.0.1_PRE-ALPHA folder (not just some files). Apply and Remove stay locked while they are missing."
+        MissingFiles = "Incomplete folder: these files are missing next to the launcher:`n`n{0}`n`nCopy the whole OGD_RetroShell_1.6.0.0_PRE-ALPHA folder (not just some files). Apply and Remove stay locked while they are missing."
         Applying = 'Applying (restore point first, then File Explorer restart): {0}'
         ConfirmApply = "A restore point will be created, then this will be applied:`n{0}`nFile Explorer will restart. Continue?"
         ConfirmRemove = "Every changed setting will be restored to the saved original state.`nFile Explorer will restart. Continue?"
@@ -352,7 +354,11 @@ $cmbLang = New-Object Windows.Forms.ComboBox; $cmbLang.Location = '656,15'; $cmb
 $lblSub = New-Object Windows.Forms.Label; $lblSub.Location = '18,44'; $lblSub.Size = '730,36'
 
 $grpStatus = New-Object Windows.Forms.GroupBox; $grpStatus.Location = '16,84'; $grpStatus.Size = '732,128'
-$lblStatus = New-Object Windows.Forms.Label; $lblStatus.Location = '12,22'; $lblStatus.Size = '708,98'; $grpStatus.Controls.Add($lblStatus)
+$lblStatus = New-Object Windows.Forms.Label; $lblStatus.Location = '12,22'; $lblStatus.Size = '560,98'; $grpStatus.Controls.Add($lblStatus)
+# 1.6.0.0: #OGD Retro Debloater (new Electron + C# interface, Patch\App)
+$btnDebloat = New-Object Windows.Forms.Button; $btnDebloat.Location = '580,24'; $btnDebloat.Size = '140,92'; $btnDebloat.FlatStyle = 'Flat'; $btnDebloat.Tag = 'keep'
+$btnDebloat.BackColor = [Drawing.Color]::FromArgb(232, 184, 74); $btnDebloat.ForeColor = [Drawing.Color]::FromArgb(27, 19, 5); $btnDebloat.FlatAppearance.BorderSize = 0
+$btnDebloat.Font = New-Object Drawing.Font('Segoe UI Semibold', 10); $grpStatus.Controls.Add($btnDebloat)
 
 $grpOpt = New-Object Windows.Forms.GroupBox; $grpOpt.Location = '16,218'; $grpOpt.Size = '732,140'
 $chkFlat = New-Object Windows.Forms.CheckBox; $chkFlat.Location = '14,24'; $chkFlat.Size = '700,22'; $chkFlat.Checked = $true
@@ -422,7 +428,7 @@ function Update-Texts {
     $script:themeLoading = $true; $keepTheme = $cmbTheme.SelectedIndex; $cmbTheme.Items.Clear(); [void]$cmbTheme.Items.AddRange(@((S 'AppLight'), (S 'AppDark'))); $cmbTheme.SelectedIndex = $(if ($keepTheme -ge 0) { $keepTheme } elseif ($script:appDark) { 1 } else { 0 }); $script:themeLoading = $false
     $keepStyle = $cmbIconStyle.SelectedIndex; $cmbIconStyle.Items.Clear(); [void]$cmbIconStyle.Items.AddRange(@((S 'IconModern'), (S 'IconLight'))); $cmbIconStyle.SelectedIndex = [Math]::Max(0, $keepStyle)
     $chkEP.Text = S 'OptEP'; $chkAccent.Text = S 'OptAccent'; $chkInstant.Text = S 'OptInstant'; $chkTitle.Text = S 'OptTitle'; $chkEverywhere.Text = S 'OptEverywhere'
-    $btnCheck.Text = S 'BtnCheck'; $btnApply.Text = S 'BtnApply'; $btnRemove.Text = S 'BtnRemove'; $btnMeasure.Text = S 'BtnMeasure'; $btnReports.Text = S 'BtnReports'; $btnExplorer.Text = S 'BtnExplorer'; $btnClose.Text = S 'BtnClose'
+    $btnCheck.Text = S 'BtnCheck'; $btnApply.Text = S 'BtnApply'; $btnRemove.Text = S 'BtnRemove'; $btnMeasure.Text = S 'BtnMeasure'; $btnReports.Text = S 'BtnReports'; $btnExplorer.Text = S 'BtnExplorer'; $btnDebloat.Text = S 'BtnDebloat'; $btnClose.Text = S 'BtnClose'
 }
 
 function Update-Status {
@@ -696,6 +702,12 @@ $btnMeasure.Add_Click({
 })
 
 $btnReports.Add_Click({ Start-Process explorer.exe $reports })
+$btnDebloat.Add_Click({
+    $exe = Join-Path $here 'App\OGD-RetroShell.exe'
+    if (-not (Test-Path -LiteralPath $exe)) { Add-Log (S 'DebloatMissing'); [void][Windows.Forms.MessageBox]::Show((S 'DebloatMissing'), (S 'Title')); return }
+    # The launcher is already administrator: the app (requireAdministrator) opens without a second UAC prompt.
+    Start-Process -FilePath $exe -WorkingDirectory (Split-Path $exe); Add-Log (S 'DebloatOpened')
+})
 $btnExplorer.Add_Click({
     Set-Busy $true
     try { Add-Log (S 'ExplorerTip'); Restart-Explorer; Add-Log (S 'ExplorerRestarted') }
@@ -754,7 +766,7 @@ $form.Add_Shown({
     # Self-test (read-only): OGD_LAUNCHER_SELFTEST=<file> dumps what the window shows, then closes.
     if ($env:OGD_LAUNCHER_SELFTEST) {
         $buttons = (@($btnCheck, $btnApply, $btnRemove, $btnMeasure, $btnExplorer, $btnReports, $btnClose) | ForEach-Object { $_.Text }) -join ' | '
-        $dump = @($form.Text, $lblSub.Text, '--', $lblStatus.Text, '--', $chkFlat.Text, $chkTheme.Text, $chkPack.Text, $chkIcons.Text, $chkOgdIcons.Text, $chkIconsAll.Text, ($lblIconStyle.Text + ' ' + $cmbIconStyle.Text), $chkAI.Text, ('Tema app: ' + $cmbTheme.Text), $chkFast.Text, $chkMenu.Text, $chkStart.Text, $chkPerf.Text, $chkRestore.Text, '--', $buttons, '--', $log.Text)
+        $dump = @($form.Text, $lblSub.Text, '--', $lblStatus.Text, '--', $chkFlat.Text, $chkTheme.Text, $chkPack.Text, $chkIcons.Text, $chkOgdIcons.Text, $chkIconsAll.Text, ($lblIconStyle.Text + ' ' + $cmbIconStyle.Text), $chkAI.Text, ('Tema app: ' + $cmbTheme.Text), $chkFast.Text, $chkMenu.Text, $chkStart.Text, $btnDebloat.Text, $chkPerf.Text, $chkRestore.Text, '--', $buttons, '--', $log.Text)
         [IO.File]::WriteAllText($env:OGD_LAUNCHER_SELFTEST, ($dump -join [Environment]::NewLine), (New-Object Text.UTF8Encoding($false)))
         $form.Close()
     }

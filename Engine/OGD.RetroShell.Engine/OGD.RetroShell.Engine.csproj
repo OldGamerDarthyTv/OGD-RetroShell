@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- OGD RetroShell - motore C# (#OGD Retro Debloater e funzioni future dell'interfaccia Electron) -->
+  <!-- Copyright (C) 2026 #OGD Productions (Luigi Sestili Spurio) - GPL-3.0-or-later -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net11.0-windows</TargetFramework>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>OGD-RetroShell-Engine</AssemblyName>
+    <RootNamespace>OGD.RetroShell.Engine</RootNamespace>
+    <Version>1.6.0.0</Version>
+    <FileVersion>1.6.0.0</FileVersion>
+    <InformationalVersion>1.6.0.0 PRE-ALPHA</InformationalVersion>
+    <Company>#OGD Productions</Company>
+    <Product>OGD RetroShell - Engine</Product>
+    <Copyright>Copyright (C) 2026 #OGD Productions (Luigi Sestili Spurio) - GPL-3.0-or-later</Copyright>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Include="..\catalogo-debloater.json" Link="catalogo-debloater.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

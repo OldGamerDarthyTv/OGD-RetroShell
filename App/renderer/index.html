@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<!-- OGD RetroShell - interfaccia #OGD. Copyright (C) 2026 #OGD Productions (Luigi Sestili Spurio) - GPL-3.0-or-later -->
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'">
+  <title>#OGD Retro Debloater - OGD RetroShell</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="titlebar">
+    <div class="drag">
+      <img src="assets/ogd-logo.png" alt="" class="tb-logo">
+      <span class="tb-title">OGD RetroShell</span><span class="tb-sep">·</span><span class="tb-sub" data-t="appSub">#OGD Retro Debloater</span>
+    </div>
+    <div class="tb-buttons">
+      <button class="tb-btn" data-win="min" aria-label="Riduci"><svg viewBox="0 0 10 10"><path d="M1 5h8"/></svg></button>
+      <button class="tb-btn" data-win="max" aria-label="Ingrandisci"><svg viewBox="0 0 10 10"><rect x="1.5" y="1.5" width="7" height="7"/></svg></button>
+      <button class="tb-btn close" data-win="close" aria-label="Chiudi"><svg viewBox="0 0 10 10"><path d="M1.5 1.5l7 7M8.5 1.5l-7 7"/></svg></button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <nav class="sidebar">
+      <div class="brand">
+        <img src="assets/ogd-logo.png" alt="#OGD" class="brand-logo">
+        <div class="brand-text"><b>#OGD</b><span>Retro Debloater</span></div>
+      </div>
+      <button class="nav active" data-page="home"><i class="ic">⌂</i><span data-t="navHome">Home</span></button>
+      <button class="nav" data-page="debloat"><i class="ic">✦</i><span data-t="navDebloat">Retro Debloater</span></button>
+      <button class="nav" data-page="restore"><i class="ic">↺</i><span data-t="navRestore">Ripristino</span></button>
+      <div class="spacer"></div>
+      <div class="side-foot">
+        <div id="adminBadge" class="badge"></div>
+        <div class="ver" id="ver">1.6.0.0 PRE-ALPHA</div>
+        <div class="by">#OGD Productions</div>
+      </div>
+    </nav>
+
+    <main>
+      <!-- HOME -->
+      <section class="page active" id="page-home">
+        <div class="hero">
+          <div>
+            <h1><span class="gold">#OGD</span> Retro Debloater</h1>
+            <p data-t="heroText">Windows più leggero, più veloce e più riservato. Ogni modifica viene salvata e si può annullare con un clic.</p>
+            <div class="hero-actions">
+              <button class="btn primary" data-goto="debloat" data-t="start">Inizia</button>
+              <button class="btn ghost" data-goto="restore" data-t="seeBackups">Backup e ripristino</button>
+            </div>
+          </div>
+          <img src="assets/ogd-logo.png" alt="" class="hero-logo">
+        </div>
+        <div class="cards" id="homeCards"></div>
+        <div class="safe">
+          <h3 data-t="safeTitle">Cosa non viene mai toccato</h3>
+          <ul id="safeList"></ul>
+        </div>
+      </section>
+
+      <!-- DEBLOATER -->
+      <section class="page" id="page-debloat">
+        <div class="page-head">
+          <h2 data-t="profilesTitle">Scegli un profilo</h2>
+          <button class="btn small ghost" id="btnRefresh" data-t="refresh">Aggiorna stato</button>
+        </div>
+        <div class="profiles" id="profiles"></div>
+        <div class="tabs" id="tabs"></div>
+        <div class="toolbar">
+          <input id="filter" type="search" placeholder="Cerca una voce..." data-tp="search">
+          <button class="btn small ghost" id="selAll" data-t="selectAll">Seleziona tutto</button>
+          <button class="btn small ghost" id="selNone" data-t="selectNone">Nessuna</button>
+        </div>
+        <div class="items" id="items"><div class="loading" data-t="loading">Leggo lo stato del PC...</div></div>
+        <footer class="applybar">
+          <div class="count"><b id="selCount">0</b> <span data-t="selected">voci selezionate</span></div>
+          <label class="check"><input type="checkbox" id="chkRestore" checked><span data-t="restorePoint">Crea prima un punto di ripristino di Windows</span></label>
+          <button class="btn primary big" id="btnApply" data-t="apply">Applica</button>
+        </footer>
+      </section>
+
+      <!-- RESTORE -->
+      <section class="page" id="page-restore">
+        <div class="page-head">
+          <h2 data-t="restoreTitle">Backup e ripristino</h2>
+          <button class="btn small ghost" id="btnFolder" data-t="openFolder">Apri cartella</button>
+        </div>
+        <p class="muted" data-t="restoreText">Ogni "Applica" salva i valori originali. Ripristina rimette tutto com'era; le app tolte si reinstallano dallo Store con un clic.</p>
+        <div id="backups" class="backups"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- progress dialog -->
+  <div class="modal hidden" id="modal">
+    <div class="dialog">
+      <h3 id="mTitle">Applico...</h3>
+      <div class="bar"><div id="mBar"></div></div>
+      <div class="mlog" id="mLog"></div>
+      <div class="mfoot"><span id="mSum"></span><button class="btn primary" id="mClose" disabled>OK</button></div>
+    </div>
+  </div>
+  <script src="i18n.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

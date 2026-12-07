@@ -105,3 +105,36 @@ jobs:
           path: |
             ci-out/
             Patch/Start/
+
+  app:
+    name: 'Interfaccia OGD (Electron) e motore C# - compilazione e prova Applica / Ripristina'
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '11.0.x'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 'lts/*'
+      - name: Compila il motore
+        shell: pwsh
+        run: dotnet publish Engine/OGD.RetroShell.Engine/OGD.RetroShell.Engine.csproj -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -o App/engine
+      - name: Prova il motore (Applica / Ripristina reali)
+        shell: pwsh
+        run: ./Tools/CI/Test-Engine.ps1
+      - name: Compila l'interfaccia Electron
+        shell: pwsh
+        working-directory: App
+        run: |
+          npm ci --no-audit --no-fund
+          npx electron-builder --win dir --x64
+          Get-ChildItem dist/win-unpacked -Filter *.exe | Select-Object Name, Length
+          if (-not (Test-Path dist/win-unpacked/OGD-RetroShell.exe)) { throw 'OGD-RetroShell.exe non creato' }
+          if (-not (Test-Path dist/win-unpacked/resources/engine/OGD-RetroShell-Engine.exe)) { throw 'motore non incluso' }
+          if (-not (Test-Path dist/win-unpacked/resources/engine/catalogo-debloater.json)) { throw 'catalogo non incluso' }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: interfaccia-ogd
+          path: ci-out/
