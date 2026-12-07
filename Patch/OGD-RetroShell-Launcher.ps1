@@ -1,5 +1,5 @@
 #requires -Version 5.1
-# OGD RetroShell 1.6.0.0 PRE-ALPHA - graphical launcher (WinForms, Italiano / English, light / dark)
+# OGD RetroShell 1.6.1.0 PRE-ALPHA - graphical launcher (WinForms, Italiano / English, light / dark)
 # Copyright (C) 2026 #OGD Productions (Luigi Sestili Spurio)
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Start with AVVIA.cmd (STA) next to this folder's scripts. Every change goes through the module scripts next to this file,
@@ -29,7 +29,7 @@ if (-not $script:isAdmin -and -not $env:OGD_LAUNCHER_SELFTEST -and $env:OGD_RETR
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing
 [Windows.Forms.Application]::EnableVisualStyles()
 
-$version = '1.6.0.0 PRE-ALPHA'
+$version = '1.6.1.0 PRE-ALPHA'
 $here = $PSScriptRoot
 # 1.4.5.0: modules run with PowerShell 7 when it is installed (OGD_RETROSHELL_PS=5 forces 5.1), with
 # Windows PowerShell 5.1 otherwise. The restore point module always uses 5.1: its cmdlets do not exist in 7.
@@ -103,7 +103,7 @@ $T = @{
         StBackup = 'Backup per il ripristino: menu {0}, prestazioni {1}'; Yes = 'si'; No = 'no'
         Busy = 'Operazione in corso, attendi...'; Done = 'Fatto.'; Failed = 'ERRORE: {0}'
         NothingSelected = 'Seleziona almeno una voce.'
-        MissingFiles = "Cartella incompleta: mancano questi file accanto al launcher:`n`n{0}`n`nCopia l'intera cartella OGD_RetroShell_1.6.0.0_PRE-ALPHA (non solo alcuni file). Applica e Rimuovi restano bloccati finche mancano."
+        MissingFiles = "Cartella incompleta: mancano questi file accanto al launcher:`n`n{0}`n`nCopia l'intera cartella OGD_RetroShell_1.6.1.0_PRE-ALPHA (non solo alcuni file). Applica e Rimuovi restano bloccati finche mancano."
         Applying = 'Applico (prima un punto di ripristino, poi riavvio di Esplora risorse): {0}'
         ConfirmApply = "Verra creato un punto di ripristino e poi applicato:`n{0}`nEsplora risorse verra riavviato. Continuare?"
         ConfirmRemove = "Tutte le impostazioni modificate verranno riportate allo stato originale salvato.`nEsplora risorse verra riavviato. Continuare?"
@@ -165,7 +165,7 @@ $T = @{
         StBackup = 'Restore backups: menu {0}, performance {1}'; Yes = 'yes'; No = 'no'
         Busy = 'Working, please wait...'; Done = 'Done.'; Failed = 'ERROR: {0}'
         NothingSelected = 'Select at least one item.'
-        MissingFiles = "Incomplete folder: these files are missing next to the launcher:`n`n{0}`n`nCopy the whole OGD_RetroShell_1.6.0.0_PRE-ALPHA folder (not just some files). Apply and Remove stay locked while they are missing."
+        MissingFiles = "Incomplete folder: these files are missing next to the launcher:`n`n{0}`n`nCopy the whole OGD_RetroShell_1.6.1.0_PRE-ALPHA folder (not just some files). Apply and Remove stay locked while they are missing."
         Applying = 'Applying (restore point first, then File Explorer restart): {0}'
         ConfirmApply = "A restore point will be created, then this will be applied:`n{0}`nFile Explorer will restart. Continue?"
         ConfirmRemove = "Every changed setting will be restored to the saved original state.`nFile Explorer will restart. Continue?"

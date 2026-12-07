@@ -1,5 +1,5 @@
 @echo off
-rem OGD RetroShell 1.6.0.0 PRE-ALPHA - riavvio rapido di Esplora risorse
+rem OGD RetroShell 1.6.1.0 PRE-ALPHA - riavvio rapido di Esplora risorse
 rem Per quando le icone di cartelle o desktop non rispondono piu a clic e trascinamento.
 rem Non azzera le viste delle cartelle, non chiede UAC, Esplora risorse riparte con i permessi normali.
 rem Prima prova a premere Esc nella finestra: spesso e un trascinamento rimasto bloccato in Windows.
