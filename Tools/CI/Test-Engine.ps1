@@ -10,12 +10,20 @@ $eng = Join-Path $root 'App\engine\OGD-RetroShell-Engine.exe'
 $fails = 0
 function Check([string]$t, [bool]$ok, [string]$d = '') { if ($ok) { Write-Host "OK      $t $d" } else { Write-Host "::error::$t $d"; $script:fails++ } }
 function Eng([string[]]$a) { $o = & $eng @a 2>&1 | Out-String; @{ Code = $LASTEXITCODE; Out = $o } }
+function State([string]$name) {
+    $f = Join-Path $out ($name + '.json')
+    $p = Start-Process -FilePath $eng -ArgumentList 'stato' -RedirectStandardOutput $f -RedirectStandardError ($f + '.err') -NoNewWindow -Wait -PassThru
+    $raw = [IO.File]::ReadAllText($f)
+    Write-Host ("stato ({0} byte, exit {1}): {2}" -f $raw.Length, $p.ExitCode, $raw.Substring(0, [Math]::Min(300, $raw.Length)))
+    if (Test-Path ($f + '.err')) { $e = Get-Content ($f + '.err') -Raw; if ($e) { Write-Host "stderr: $e" } }
+    try { return $raw | ConvertFrom-Json } catch { Write-Host "JSON non valido: $($_.Exception.Message)"; return $null }
+}
 function RegVal($k, $n) { (Get-ItemProperty -LiteralPath $k -Name $n -ErrorAction SilentlyContinue).$n }
 
 Check 'Motore compilato' (Test-Path $eng)
 $r = Eng @('selftest'); Write-Host $r.Out; Check 'Selftest del catalogo' ($r.Code -eq 0)
 
-$r = Eng @('stato'); $st = $r.Out | ConvertFrom-Json
+$st = State 'stato-prima'
 Check 'Stato: JSON valido con voci' ($st.items.Count -gt 50) "($($st.items.Count) voci)"
 Check 'Stato: amministratore' ([bool]$st.admin)
 $apps = @($st.items | Where-Object group -eq 'app')
@@ -47,7 +55,7 @@ $planNow = ((powercfg /getactivescheme) -replace '.*?([0-9a-f-]{36}).*', '$1').T
 Write-Host "piano dopo: $planNow"
 
 # Second state read: the items must show as applied
-$st2 = (Eng @('stato')).Out | ConvertFrom-Json
+$st2 = State 'stato-dopo'
 Check 'Stato: estensioni risulta attiva' ([bool]($st2.items | Where-Object id -eq 'aspetto.estensioni').applied)
 
 # Rollback
