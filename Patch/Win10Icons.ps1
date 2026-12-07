@@ -30,7 +30,7 @@ param(
     [string]$ReportPath
 )
 $ErrorActionPreference = 'Stop'
-$version = '1.5.0.0 PRE-ALPHA'
+$version = '1.5.0.1 PRE-ALPHA'
 $src = Join-Path $PSScriptRoot 'Assets\Win10Modern'
 $srcLight = Join-Path $PSScriptRoot 'Assets\Win10Light'
 $userDir = Join-Path $env:LOCALAPPDATA 'OGD\RetroShell\Icons'
@@ -358,6 +358,17 @@ function Install-Guardian {
     try {
         New-Item -ItemType Directory -Path $guardDir -Force | Out-Null
         Copy-Item -LiteralPath $PSCommandPath -Destination (Join-Path $guardDir 'Win10Icons.ps1') -Force
+        # 1.5.0.1: a spare copy of the icon pack next to the guardian (about 11 MB). If an icon file disappears,
+        # Repair copies it back from here instead of leaving a blank page or a yellow folder.
+        if ((Resolve-Path -LiteralPath $PSScriptRoot).Path -ne (Resolve-Path -LiteralPath $guardDir).Path) {
+            foreach ($a in @($src, $srcLight)) {
+                if (-not (Test-Path -LiteralPath $a)) { continue }
+                $to = Join-Path $guardDir ('Assets\' + (Split-Path $a -Leaf))
+                New-Item -ItemType Directory -Path $to -Force | Out-Null
+                Copy-Item -Path (Join-Path $a '*') -Destination $to -Recurse -Force
+            }
+            V ("scorta delle icone per il guardiano: {0}" -f (Join-Path $guardDir 'Assets'))
+        }
         [IO.File]::WriteAllText($guardConfig, ([ordered]@{ Version = $version; Style = $Style; SystemWide = [bool]$SystemWide; IncludeOgdBranded = [bool]$IncludeOgdBranded; SavedUtc = [DateTime]::UtcNow.ToString('o') } | ConvertTo-Json), (New-Object Text.UTF8Encoding($false)))
         $ps = Join-Path $env:WINDIR 'System32\WindowsPowerShell\v1.0\powershell.exe'
         $psArgs = '-NoProfile -NonInteractive -WindowStyle Hidden -ExecutionPolicy Bypass -File "' + (Join-Path $guardDir 'Win10Icons.ps1') + '" -Action Repair'
@@ -365,11 +376,11 @@ function Install-Guardian {
         $act = New-ScheduledTaskAction -Execute (Join-Path $env:WINDIR 'System32\conhost.exe') -Argument ('--headless "' + $ps + '" ' + $psArgs)
         $user = [Security.Principal.WindowsIdentity]::GetCurrent().Name
         $atLogon = New-ScheduledTaskTrigger -AtLogOn -User $user
-        $hourly = New-ScheduledTaskTrigger -Once -At (Get-Date).AddMinutes(5) -RepetitionInterval (New-TimeSpan -Hours 1)
+        $hourly = New-ScheduledTaskTrigger -Once -At (Get-Date).AddMinutes(5) -RepetitionInterval (New-TimeSpan -Minutes 15)
         $set = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -StartWhenAvailable -ExecutionTimeLimit (New-TimeSpan -Minutes 5) -MultipleInstances IgnoreNew
         $pri = New-ScheduledTaskPrincipal -UserId $user -LogonType Interactive -RunLevel Limited
         Register-ScheduledTask -TaskName $guardTask -Action $act -Trigger @($atLogon, $hourly) -Settings $set -Principal $pri -Description 'OGD RetroShell: rimette le icone che Windows toglie (aggiornamenti delle app dello Store, nuove app predefinite). Si toglie con "Rimuovi tutto".' -Force | Out-Null
-        V ("guardiano delle icone attivo: attivita pianificata '{0}' (all'accesso e ogni ora, nascosta, senza UAC); registro: {1}" -f $guardTask, $guardLog)
+        V ("guardiano delle icone attivo: attivita pianificata '{0}' (all'accesso e ogni 15 minuti, nascosta, senza UAC); registro: {1}" -f $guardTask, $guardLog)
     } catch { V ("guardiano delle icone NON installato: {0}" -f $_.Exception.Message) }
 }
 function Remove-Guardian {
@@ -390,9 +401,17 @@ function Invoke-Repair {
     $added = 0; $fixed = @()
     foreach ($i in @($userItems + $extUserItems + @(Get-FileTypeItems))) {
         if (Test-Wanted $i) { continue }
-        $leaf = Split-Path $i.Icon -Leaf
-        $dest = if ($Style -eq 'Light' -and (Test-Path -LiteralPath (Join-Path (Join-Path $userDir 'Light') $leaf))) { Join-Path (Join-Path $userDir 'Light') $leaf } else { Join-Path $userDir $leaf }
-        if (-not (Test-Path -LiteralPath $dest)) { continue }
+        $r = Resolve-Icon $i.Icon $userDir
+        $dest = $r.Dest
+        if (-not (Test-Path -LiteralPath $dest)) {
+            # 1.5.0.1: the icon file disappeared: copy it back from the pack (the guardian's spare copy or the package).
+            if (-not (Test-Path -LiteralPath $r.Src)) { continue }
+            try {
+                New-Item -ItemType Directory -Path (Split-Path $dest) -Force | Out-Null
+                Copy-Item -LiteralPath $r.Src -Destination $dest -Force
+                $fixed += ("file {0}" -f (Split-Path $dest -Leaf)); GLog ("file icona mancante ricopiato: {0}" -f $dest)
+            } catch { GLog ("file icona NON ricopiato: {0}: {1}" -f $dest, $_.Exception.Message); continue }
+        }
         $want = $dest + ',0'
         $o = Get-RegValue $i.Path $i.Name
         if ([string]$o.Value -eq $want) { continue }

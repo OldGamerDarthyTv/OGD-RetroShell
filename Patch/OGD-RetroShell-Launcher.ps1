@@ -1,5 +1,5 @@
 #requires -Version 5.1
-# OGD RetroShell 1.5.0.0 PRE-ALPHA - graphical launcher (WinForms, Italiano / English, light / dark)
+# OGD RetroShell 1.5.0.1 PRE-ALPHA - graphical launcher (WinForms, Italiano / English, light / dark)
 # Copyright (C) 2026 #OGD Productions (Luigi Sestili Spurio)
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Start with AVVIA.cmd (STA) next to this folder's scripts. Every change goes through the module scripts next to this file,
@@ -29,7 +29,7 @@ if (-not $script:isAdmin -and -not $env:OGD_LAUNCHER_SELFTEST -and $env:OGD_RETR
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing
 [Windows.Forms.Application]::EnableVisualStyles()
 
-$version = '1.5.0.0 PRE-ALPHA'
+$version = '1.5.0.1 PRE-ALPHA'
 $here = $PSScriptRoot
 # 1.4.5.0: modules run with PowerShell 7 when it is installed (OGD_RETROSHELL_PS=5 forces 5.1), with
 # Windows PowerShell 5.1 otherwise. The restore point module always uses 5.1: its cmdlets do not exist in 7.
@@ -75,6 +75,7 @@ $T = @{
         ThemeApplied = 'Tema "Piatto" applicato.'; ThemeRemoved = 'Tema precedente ripristinato.'
         FlatApplied = 'Aspetto piatto applicato.'; FlatRemoved = 'Aspetto originale ripristinato.'; ModeLight = 'chiaro'; ModeDark = 'scuro'; ModeMixed = 'misto'
         OptMenu = 'Extra - menu contestuale classico (tasto destro)'
+        IconsRepaired = 'Icone: {0} riparate (file mancanti ricopiati o valori rimessi).'
         OptStart = 'Extra - OGD Start e Impostazioni OGD'; StStartOn = 'OGD Start: attivo (tasto Windows = menu a categorie)'; StStartOff = 'OGD Start: non installato'
         StartApplied = 'OGD Start installato: premi il tasto Windows. Impostazioni OGD e'' nel menu Start, cartella OGD RetroShell.'; StartRemoved = 'OGD Start tolto: torna il menu Start di Windows.'
         StartNoRuntime = 'OGD Start: manca il .NET 11 Desktop Runtime. Installalo con:  winget install Microsoft.DotNet.DesktopRuntime.11'; StartNotBuilt = 'OGD Start: programma non presente nel pacchetto (Patch\Start). Compilalo con Start\BUILD-OGD-START.cmd.'
@@ -101,7 +102,7 @@ $T = @{
         StBackup = 'Backup per il ripristino: menu {0}, prestazioni {1}'; Yes = 'si'; No = 'no'
         Busy = 'Operazione in corso, attendi...'; Done = 'Fatto.'; Failed = 'ERRORE: {0}'
         NothingSelected = 'Seleziona almeno una voce.'
-        MissingFiles = "Cartella incompleta: mancano questi file accanto al launcher:`n`n{0}`n`nCopia l'intera cartella OGD_RetroShell_1.5.0.0_PRE-ALPHA (non solo alcuni file). Applica e Rimuovi restano bloccati finche mancano."
+        MissingFiles = "Cartella incompleta: mancano questi file accanto al launcher:`n`n{0}`n`nCopia l'intera cartella OGD_RetroShell_1.5.0.1_PRE-ALPHA (non solo alcuni file). Applica e Rimuovi restano bloccati finche mancano."
         Applying = 'Applico (prima un punto di ripristino, poi riavvio di Esplora risorse): {0}'
         ConfirmApply = "Verra creato un punto di ripristino e poi applicato:`n{0}`nEsplora risorse verra riavviato. Continuare?"
         ConfirmRemove = "Tutte le impostazioni modificate verranno riportate allo stato originale salvato.`nEsplora risorse verra riavviato. Continuare?"
@@ -135,6 +136,7 @@ $T = @{
         ThemeApplied = '"Flat" theme applied.'; ThemeRemoved = 'Previous theme restored.'
         FlatApplied = 'Flat look applied.'; FlatRemoved = 'Original look restored.'; ModeLight = 'light'; ModeDark = 'dark'; ModeMixed = 'mixed'
         OptMenu = 'Extra - classic context menu (right-click)'
+        IconsRepaired = 'Icons: {0} repaired (missing files copied back or values restored).'
         OptStart = 'Extra - OGD Start and OGD Settings'; StStartOn = 'OGD Start: on (Windows key = category menu)'; StStartOff = 'OGD Start: not installed'
         StartApplied = 'OGD Start installed: press the Windows key. OGD Settings is in the Start menu, OGD RetroShell folder.'; StartRemoved = 'OGD Start removed: the Windows Start menu is back.'
         StartNoRuntime = 'OGD Start: the .NET 11 Desktop Runtime is missing. Install it with:  winget install Microsoft.DotNet.DesktopRuntime.11'; StartNotBuilt = 'OGD Start: program not in the package (Patch\Start). Build it with Start\BUILD-OGD-START.cmd.'
@@ -161,7 +163,7 @@ $T = @{
         StBackup = 'Restore backups: menu {0}, performance {1}'; Yes = 'yes'; No = 'no'
         Busy = 'Working, please wait...'; Done = 'Done.'; Failed = 'ERROR: {0}'
         NothingSelected = 'Select at least one item.'
-        MissingFiles = "Incomplete folder: these files are missing next to the launcher:`n`n{0}`n`nCopy the whole OGD_RetroShell_1.5.0.0_PRE-ALPHA folder (not just some files). Apply and Remove stay locked while they are missing."
+        MissingFiles = "Incomplete folder: these files are missing next to the launcher:`n`n{0}`n`nCopy the whole OGD_RetroShell_1.5.0.1_PRE-ALPHA folder (not just some files). Apply and Remove stay locked while they are missing."
         Applying = 'Applying (restore point first, then File Explorer restart): {0}'
         ConfirmApply = "A restore point will be created, then this will be applied:`n{0}`nFile Explorer will restart. Continue?"
         ConfirmRemove = "Every changed setting will be restored to the saved original state.`nFile Explorer will restart. Continue?"
@@ -470,6 +472,12 @@ function Update-Status {
     $curTheme = (Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes' -Name CurrentTheme -ErrorAction SilentlyContinue).CurrentTheme
     $themeText = if ("$curTheme" -like '*\OGD RetroShell\*') { [IO.Path]::GetFileNameWithoutExtension($curTheme) -replace '^OGD RetroShell - ', '' } else { S 'StNotOgd' }
     $iconsOn = Test-Path (Join-Path $ogdData 'Icons\original-state.json')
+    # 1.5.0.1: icons applied -> repair at once (missing .ico files copied back from the package, values put back).
+    if ($iconsOn -and (Test-Path (Join-Path $ogdData 'Icons\guardiano.json'))) {
+        [void](Invoke-Module 'Win10Icons.ps1' @('-Action', 'Repair', '-ReportPath', (Join-Path $reports 'icons-repair.json')))
+        $rp = Read-Report 'icons-repair.json'
+        if ($rp -and @($rp.Repaired).Count) { Add-Log ((S 'IconsRepaired') -f @($rp.Repaired).Count) }
+    }
     $pcIcon = (Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\CLSID\{20D04FE0-3AEA-1069-A2D8-08002B30309D}\DefaultIcon' -ErrorAction SilentlyContinue).'(default)'
     $ogdIconsOn = "$pcIcon" -like '*OGD\RetroShell\Icons*'
     # 1.4.3.5: icon style and whole-system scope, read from the last icons report.

@@ -140,6 +140,18 @@ if ($sysFile -and (Test-Path $sysFile)) { Remove-Item -LiteralPath $sysFile -For
 $p = Start-Process -FilePath $ps -ArgumentList @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', ('"' + $guardScript + '"'), '-Action', 'Repair') -Wait -PassThru -WindowStyle Hidden
 $sysNow = [string](Reg $sysPanel '(default)')
 Check 'Icone: file dell''icona sparito -> nessuna icona rotta' ((-not $sysNow) -or (Test-Path ($sysNow -replace ',\-?\d+$', ''))) "(prima $sysPanelVal, ora $sysNow)"
+# 1.5.0.1: the guardian keeps a spare copy of the pack, so OUR icon comes back (not the Windows one)
+Check 'Icone: scorta delle icone per il guardiano' (Test-Path (Join-Path $env:LOCALAPPDATA 'OGD\RetroShell\Icons\Guardiano\Assets\Win10Modern'))
+Check 'Icone: file sparito ricopiato, icona RetroShell rimessa' (($sysNow -eq $sysPanelVal) -and (Test-Path $sysFile)) "(prima $sysPanelVal, ora $sysNow)"
+# every .ico of the user part deleted (folder cleaned): all copied back
+$icoDir = Join-Path $env:LOCALAPPDATA 'OGD\RetroShell\Icons'
+$before = @(Get-ChildItem -LiteralPath $icoDir -Filter *.ico -File).Count
+Get-ChildItem -LiteralPath $icoDir -Filter *.ico -File | Remove-Item -Force
+Get-ChildItem -LiteralPath (Join-Path $icoDir 'Light') -Filter *.ico -File -ErrorAction SilentlyContinue | Remove-Item -Force
+$p = Start-Process -FilePath $ps -ArgumentList @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', ('"' + $guardScript + '"'), '-Action', 'Repair') -Wait -PassThru -WindowStyle Hidden
+$after = @(Get-ChildItem -LiteralPath $icoDir -Filter *.ico -File).Count
+Check 'Icone: tutte le icone cancellate -> ricopiate dal guardiano' ($after -ge $before -and $before -gt 0) "(prima $before, dopo $after)"
+Check 'Icone: Home ancora valida dopo la pulizia' (Test-Path (([string](Reg $homeKey '(default)')) -replace ',\-?\d+$', '')) "($(Reg $homeKey '(default)'))"
 $r = Run 'Win10Icons.ps1' @('-Action', 'Apply', '-Scope', 'User', '-ReportPath', (Rep 'icons-apply-base-again')); Code 'Icone Apply senza tutto il sistema' $r
 Check 'Icone: Home ripristinata togliendo la spunta' (-not (Reg $homeKey '(default)')) "($(Reg $homeKey '(default)'))"
 Check 'Icone: .txt ripristinato togliendo la spunta' ((Reg $txtIcon '(default)') -eq $txtBefore) "($(Reg $txtIcon '(default)'))"
