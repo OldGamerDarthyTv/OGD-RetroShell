@@ -23,7 +23,7 @@ Check 'Voce in App installate' ([bool]$un) "($((Get-ItemProperty $un.PSPath).Dis
 
 # Apply something real with the installed modules, so the uninstall has something to undo.
 $adv = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced'
-& (Join-Path $env:WINDIR 'System32\WindowsPowerShell\v1.0\powershell.exe') -NoProfile -ExecutionPolicy Bypass -File (Join-Path $app 'Win10Icons.ps1') -Action Apply -Scope User -NoGuardian -ReportPath (Join-Path $out 'setup-icons.json') | Out-Null
+& (Join-Path $env:WINDIR 'System32\WindowsPowerShell\v1.0\powershell.exe') -NoProfile -ExecutionPolicy Bypass -File (Join-Path $app 'Win10Icons.ps1') -Action Apply -Scope User -SystemWide -NoGuardian -ReportPath (Join-Path $out 'setup-icons.json') | Out-Null
 $homeKey = 'HKCU:\Software\Classes\CLSID\{f874310e-b6b7-47dc-bc84-b9e6b38f5903}\DefaultIcon'
 Check 'Icone applicate dalla copia installata' ([string](Get-ItemProperty $homeKey -ErrorAction SilentlyContinue).'(default)' -like '*OGD\RetroShell\Icons*')
 
@@ -35,6 +35,7 @@ Check 'Disinstallazione silenziosa' ($p.ExitCode -eq 0) "(exit $($p.ExitCode))"
 Check 'Disinstallazione: modifiche annullate (icona Home originale)' (-not ([string](Get-ItemProperty $homeKey -ErrorAction SilentlyContinue).'(default)' -like '*OGD\RetroShell\Icons*'))
 $log = Join-Path $env:ProgramData 'OGD\RetroShell\disinstallazione.log'
 Check 'Disinstallazione: registro di Remove-All' (Test-Path $log)
+Check 'Disinstallazione: Remove-All ha eseguito i ripristini' ((Test-Path $log) -and ((Get-Content $log -Raw) -match 'Win10Icons\.ps1 -Action Rollback: uscita 0') -and ((Get-Content $log -Raw) -match 'FlatLook\.ps1 -Action Rollback: uscita'))
 if (Test-Path $log) { Get-Content $log -Tail 25 | Write-Host; Copy-Item $log $out }
 Check 'Disinstallazione: cartella del programma tolta' (-not (Test-Path (Join-Path $app 'OGD-RetroShell-Launcher.ps1')))
 Check 'Disinstallazione: collegamenti tolti' (-not (Test-Path (Join-Path $menu 'OGD RetroShell.lnk')))
