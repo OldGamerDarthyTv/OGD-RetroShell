@@ -16,7 +16,7 @@ Certificato consigliato
 
 Come si usa
   1. Collega carta o SimplySign.
-  2. Lancia Shell\BUILD-E-AGGIORNA.cmd: compila, firma (chiede il PIN), verifica la firma, aggiorna il pacchetto.
+  2. Lancia COMPILA-TUTTO.cmd (cartella principale): compila, firma (chiede il PIN), verifica la firma, aggiorna il pacchetto, poi crea programmi e setup.
      Se hai un solo certificato di firma valido viene scelto da solo.
   3. Se ne hai piu di uno: copia signing.example.json in signing.json e scrivi l'impronta (Thumbprint)
      del certificato da usare. "Required": true fa fallire la build se la firma non riesce.

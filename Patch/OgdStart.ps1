@@ -3,7 +3,7 @@
 # Copyright (C) 2026 #OGD Productions (Luigi Sestili Spurio)
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
-#   -Action Install   copies OGD-Start.exe (from Patch\Start, built with Start\BUILD-OGD-START.cmd) and the icon pack
+#   -Action Install   copies OGD-Start.exe (from Patch\Start, built by COMPILA-TUTTO.cmd) and the icon pack
 #                     to %LOCALAPPDATA%\OGD\RetroShell\Start\bin, starts it with every logon (HKCU Run), adds the
 #                     "Impostazioni OGD" shortcut to the Start menu and starts it now, ALWAYS with normal rights.
 #   -Action Rollback  closes it, removes the Run entry, the shortcut and the program (your categories are kept
@@ -18,7 +18,7 @@ param(
     [string]$ReportPath
 )
 $ErrorActionPreference = 'Stop'
-$version = '1.6.1.0 PRE-ALPHA'
+$version = '1.6.2.0 PRE-ALPHA'
 $root = Join-Path $env:LOCALAPPDATA 'OGD\RetroShell\Start'
 $bin = Join-Path $root 'bin'
 $exe = Join-Path $bin 'OGD-Start.exe'
@@ -92,7 +92,7 @@ switch ($Action) {
     }
     'Install' {
         if (-not $report.PackageBuilt) {
-            V 'OGD-Start.exe non trovato in Patch\Start: va prima compilato con Start\BUILD-OGD-START.cmd (o scaricato il pacchetto completo).'
+            V 'OGD-Start.exe non trovato in Patch\Start: va prima compilato con COMPILA-TUTTO.cmd (o installato il setup, o scaricato il pacchetto completo).'
             $report.Error = 'PackageMissing'; break
         }
         if (-not $runtime) {

@@ -1,13 +1,17 @@
 ; OGD RetroShell - setup (Inno Setup 7.1+)
 ; Copyright (C) 2026 #OGD Productions (Luigi Sestili Spurio) - GPL-3.0-or-later
 ;
-; Built by Installer\BUILD-SETUP.cmd (or the GitHub CI). Before compiling, Patch\App (Electron + engine) and
+; Built by COMPILA-TUTTO.cmd (Tools\Build-All.ps1) or the GitHub CI, which pass /DAppVersion and /DAppVerText. Before compiling, Patch\App (Electron + engine) and
 ; Patch\Start (OGD Start) must be built. /DIncludeMicrosoftAssets=1 adds Patch\Assets\Win10 (personal builds
 ; only: those files are Microsoft's and never go into public releases).
 
 #define AppName "OGD RetroShell"
-#define AppVersion "1.6.1.0"
-#define AppVerText "1.6.1.0 PRE-ALPHA"
+#ifndef AppVersion
+  #define AppVersion "1.6.2.0"
+#endif
+#ifndef AppVerText
+  #define AppVerText "1.6.2.0 PRE-ALPHA"
+#endif
 #define Publisher "#OGD Productions"
 #ifndef IncludeMicrosoftAssets
   #define IncludeMicrosoftAssets 0
@@ -85,7 +89,7 @@ Source: "{#SourceRoot}\Patch\*"; DestDir: "{app}"; Flags: recursesubdirs createa
 Source: "{#SourceRoot}\Patch\*"; DestDir: "{app}"; Flags: recursesubdirs createallsubdirs ignoreversion; Excludes: "Assets\Win10\*,Reports\*,*.log"
 #endif
 Source: "{#SourceRoot}\LICENSE"; DestDir: "{app}"; Flags: ignoreversion
-Source: "{#SourceRoot}\Docs\CHANGELOG-1.6.1.0.md"; DestDir: "{app}\Docs"; Flags: ignoreversion
+Source: "{#SourceRoot}\Docs\CHANGELOG-{#AppVersion}.md"; DestDir: "{app}\Docs"; Flags: ignoreversion
 Source: "setup.ico"; DestDir: "{app}"; DestName: "OGD-RetroShell.ico"; Flags: ignoreversion
 
 [Icons]

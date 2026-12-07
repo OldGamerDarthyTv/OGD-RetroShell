@@ -1,5 +1,5 @@
 #requires -Version 5.1
-# OGD RetroShell - signs Shell\build\dxgi.dll right after the build (run by BUILD-E-AGGIORNA.cmd,
+# OGD RetroShell - signs Shell\build\dxgi.dll right after the build (run by Tools\Build-All.ps1 = COMPILA-TUTTO.cmd,
 # BEFORE Update-ShellManifest.ps1, because signing changes the file and its SHA256).
 # Copyright (C) 2026 #OGD Productions (Luigi Sestili Spurio)
 # SPDX-License-Identifier: GPL-3.0-or-later

@@ -107,7 +107,7 @@ jobs:
             Patch/Start/
 
   app:
-    name: 'Interfaccia OGD (Electron) e motore C# - compilazione e prova Applica / Ripristina'
+    name: 'COMPILA-TUTTO (DLL, OGD Start, motore, interfaccia, setup, rilascio) e prove Applica / Ripristina / setup'
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -117,41 +117,29 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 'lts/*'
-      - name: Compila il motore
+      - name: Inno Setup (se manca sul server)
         shell: pwsh
-        run: dotnet publish Engine/OGD.RetroShell.Engine/OGD.RetroShell.Engine.csproj -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -o App/engine
+        run: |
+          $have = @("${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe", "$env:ProgramFiles\Inno Setup 7\ISCC.exe", "${env:ProgramFiles(x86)}\Inno Setup 7\ISCC.exe") | Where-Object { Test-Path $_ }
+          if (-not $have) { choco install innosetup -y --no-progress }
+      - name: COMPILA-TUTTO (lo stesso script del PC, senza domande)
+        shell: pwsh
+        run: ./Tools/Build-All.ps1 -NonInterattivo
+      - name: Controlla la cartella di rilascio
+        shell: pwsh
+        run: |
+          $d = Get-ChildItem Rilasci -Directory | Select-Object -First 1
+          if (-not $d) { throw 'cartella di rilascio non creata' }
+          Get-ChildItem $d.FullName | Select-Object Name, Length | Format-Table -AutoSize | Out-String | Write-Host
+          foreach ($p in '*_completo.zip', '*_per-GitHub-Release.zip', 'OGD-RetroShell-Setup-*.exe', 'CHANGELOG-*.md') { if (-not (Get-ChildItem $d.FullName -Filter $p)) { throw "manca $p" } }
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          $z = [IO.Compression.ZipFile]::OpenRead((Get-ChildItem $d.FullName -Filter '*_per-GitHub-Release.zip').FullName)
+          $bad = @($z.Entries | Where-Object { $_.FullName -match '/(node_modules|dist|bin|obj)/|/Patch/App/|/Assets/Win10/' }); $n = $z.Entries.Count; $z.Dispose()
+          if ($bad.Count) { throw "lo zip per GitHub contiene file da escludere: $($bad[0].FullName)" }
+          Write-Host "zip per GitHub: $n file, nessun file di compilazione"
       - name: Prova il motore (Applica / Ripristina reali)
         shell: pwsh
         run: ./Tools/CI/Test-Engine.ps1
-      - name: Compila l'interfaccia Electron
-        shell: pwsh
-        working-directory: App
-        run: |
-          npm ci --no-audit --no-fund
-          npx electron-builder --win dir --x64
-          Get-ChildItem dist/win-unpacked -Filter *.exe | Select-Object Name, Length
-          if (-not (Test-Path dist/win-unpacked/OGD-RetroShell.exe)) { throw 'OGD-RetroShell.exe non creato' }
-          if (-not (Test-Path dist/win-unpacked/resources/engine/OGD-RetroShell-Engine.exe)) { throw 'motore non incluso' }
-          if (-not (Test-Path dist/win-unpacked/resources/engine/catalogo-debloater.json)) { throw 'catalogo non incluso' }
-      - name: Compila OGD Start
-        shell: pwsh
-        run: dotnet publish Start/OGD.Start/OGD.Start.csproj -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -o Patch/Start
-      - name: Inno Setup 7 (ultima versione dal sito ufficiale)
-        shell: pwsh
-        run: |
-          Copy-Item -Recurse App/dist/win-unpacked Patch/App
-          $is = Join-Path $env:RUNNER_TEMP 'is.exe'
-          $ok = $false
-          foreach ($u in 'https://files.jrsoftware.org/is/7/innosetup-7.1.1-x64.exe', 'https://jrsoftware.org/download.php/is-x64.exe') {
-            try { Invoke-WebRequest $u -OutFile $is; $ok = $true; Write-Host "scaricato: $u"; break } catch { Write-Host "non disponibile: $u" }
-          }
-          if ($ok) { Start-Process $is -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/ALLUSERS' -Wait }
-          else { choco install innosetup -y --no-progress }
-          $iscc = Get-ChildItem "$env:ProgramFiles","${env:ProgramFiles(x86)}" -Recurse -Filter ISCC.exe -ErrorAction SilentlyContinue | Select-Object -First 1
-          if (-not $iscc) { throw 'ISCC.exe non trovato' }
-          Write-Host "Inno Setup: $($iscc.FullName) $((Get-Item $iscc.FullName).VersionInfo.ProductVersion)"
-          & $iscc.FullName /Qp Installer/OGD-RetroShell.iss
-          if ($LASTEXITCODE -ne 0) { throw "ISCC uscita $LASTEXITCODE" }
       - name: Prova il setup (installa, applica, disinstalla)
         shell: pwsh
         run: ./Tools/CI/Test-Setup.ps1
@@ -159,7 +147,9 @@ jobs:
         if: always()
         with:
           name: interfaccia-ogd
-          path: ci-out/
+          path: |
+            ci-out/
+            Rilasci/*.log
       - uses: actions/upload-artifact@v4
         with:
           name: OGD-RetroShell-Setup

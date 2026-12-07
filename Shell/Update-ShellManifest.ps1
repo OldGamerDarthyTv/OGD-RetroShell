@@ -1,7 +1,7 @@
 #requires -Version 5.1
 # OGD RetroShell - after a build: copies Shell\build\dxgi.dll into Patch\Shell and rewrites
 # Patch\Shell\shell-manifest.json (version, SHA256, build time, host dxgi exports), so that
-# Patch\Shell-Patch.ps1 accepts the new DLL. Run by BUILD-E-AGGIORNA.cmd.
+# Patch\Shell-Patch.ps1 accepts the new DLL. Run by Tools\Build-All.ps1 (COMPILA-TUTTO.cmd).
 # Copyright (C) 2026 #OGD Productions (Luigi Sestili Spurio)
 # SPDX-License-Identifier: GPL-3.0-or-later
 [CmdletBinding()]
@@ -10,7 +10,7 @@ $ErrorActionPreference = 'Stop'
 $built = Join-Path $PSScriptRoot 'build\dxgi.dll'
 $patchShell = Join-Path (Split-Path $PSScriptRoot) 'Patch\Shell'
 $manifestPath = Join-Path $patchShell 'shell-manifest.json'
-if (-not (Test-Path -LiteralPath $built)) { throw "DLL compilata non trovata: $built (lanciare Shell\BUILD-E-AGGIORNA.cmd)" }
+if (-not (Test-Path -LiteralPath $built)) { throw "DLL compilata non trovata: $built (lanciare COMPILA-TUTTO.cmd nella cartella principale)" }
 
 $info = (Get-Item -LiteralPath $built).VersionInfo
 if ($info.ProductName -ne 'OGD RetroShell') { throw "La DLL compilata non ha ProductName 'OGD RetroShell' (trovato '$($info.ProductName)')." }

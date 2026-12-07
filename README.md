@@ -34,7 +34,7 @@ Tutto è **reversibile**: punto di ripristino verificato prima di ogni modifica,
 ## Compilare la DLL
 
 Requisiti: Visual Studio con "Sviluppo di applicazioni desktop C++" (CMake, Ninja, Windows SDK).
-`Shell\BUILD-E-AGGIORNA.cmd` compila, **firma** (se c'è un certificato, vedi [Shell/FIRMA-LEGGIMI.txt](Shell/FIRMA-LEGGIMI.txt)) e aggiorna `Patch\Shell`.
+`COMPILA-TUTTO.cmd` (cartella principale) compila tutto con un doppio clic: DLL (con **firma** se c'è un certificato, vedi [Shell/FIRMA-LEGGIMI.txt](Shell/FIRMA-LEGGIMI.txt)), OGD Start, motore C#, interfaccia #OGD, setup e cartella di rilascio.
 
 ## Struttura
 

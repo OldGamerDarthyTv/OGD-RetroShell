@@ -33,7 +33,7 @@ param(
     [string]$ReportPath
 )
 $ErrorActionPreference = 'Stop'
-$version = '1.6.1.0 PRE-ALPHA'
+$version = '1.6.2.0 PRE-ALPHA'
 $settingsKey = 'HKCU:\Software\OGD\RetroShell\Shell'
 $sourceDll = Join-Path $PSScriptRoot 'Shell\dxgi.dll'
 $sourceManifest = Join-Path $PSScriptRoot 'Shell\shell-manifest.json'
@@ -150,13 +150,13 @@ function Get-Inspection {
     $warnings = @()
     if ($sac -in @('On', 'Evaluation')) {
         if ($trust.TrustedPublicCA) { $warnings += "Smart App Control attivo ($sac): la DLL e firmata da '$($trust.Signer)', dovrebbe essere accettata. Dopo l'installazione il launcher controlla e, se Windows la blocca, la rimuove da solo." }
-        else { $blockers += "Smart App Control attivo: bloccherebbe la DLL ($($trust.Detail)). Firmala con Shell\BUILD-E-AGGIORNA.cmd e un certificato pubblico (Shell\FIRMA-LEGGIMI.txt)." }
+        else { $blockers += "Smart App Control attivo: bloccherebbe la DLL ($($trust.Detail)). Firmala con COMPILA-TUTTO.cmd e un certificato pubblico (Shell\FIRMA-LEGGIMI.txt)." }
     }
     if (-not $sourceOk) { $blockers += 'Shell\dxgi.dll mancante o diversa dal manifest.' }
     # The flat windows need the 1.3.0 DLL: an older binary would install but do nothing.
     # Flat windows exist since the 1.3.0 DLL: any DLL from 1.3.0 on is fine (no rebuild needed for every app version).
     $dllVer = $null; if ($manifest) { [void][version]::TryParse(([string]$manifest.Version).Split(' ')[0], [ref]$dllVer) }
-    if ($manifest -and (-not $dllVer -or $dllVer -lt [version]'1.3.0')) { $blockers += "DLL del pacchetto troppo vecchia ($($manifest.Version)): eseguire Shell\BUILD-E-AGGIORNA.cmd per compilare la $version." }
+    if ($manifest -and (-not $dllVer -or $dllVer -lt [version]'1.3.0')) { $blockers += "DLL del pacchetto troppo vecchia ($($manifest.Version)): eseguire COMPILA-TUTTO.cmd per compilare la $version." }
     if (-not $exportsMatch) { $blockers += 'Le funzioni esportate da System32\dxgi.dll non corrispondono a quelle previste (aggiornamento di Windows?).' }
     if ($state -eq 'ForeignFile') { $blockers += "$targetDll appartiene a un altro programma: rimuoverlo prima." }
     if ($state -eq 'ExplorerPatcher') { $blockers += "ExplorerPatcher e installato e usa lo stesso file ($targetDll): disinstallalo da Impostazioni > App > App installate > ExplorerPatcher, riavvia, poi installa il livello RetroShell." }
