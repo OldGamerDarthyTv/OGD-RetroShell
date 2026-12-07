@@ -145,12 +145,13 @@ Check 'Icone: scorta delle icone per il guardiano' (Test-Path (Join-Path $env:LO
 Check 'Icone: file sparito ricopiato, icona RetroShell rimessa' (($sysNow -eq $sysPanelVal) -and (Test-Path $sysFile)) "(prima $sysPanelVal, ora $sysNow)"
 # every .ico of the user part deleted (folder cleaned): all copied back
 $icoDir = Join-Path $env:LOCALAPPDATA 'OGD\RetroShell\Icons'
-$before = @(Get-ChildItem -LiteralPath $icoDir -Filter *.ico -File).Count
 Get-ChildItem -LiteralPath $icoDir -Filter *.ico -File | Remove-Item -Force
 Get-ChildItem -LiteralPath (Join-Path $icoDir 'Light') -Filter *.ico -File -ErrorAction SilentlyContinue | Remove-Item -Force
 $p = Start-Process -FilePath $ps -ArgumentList @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', ('"' + $guardScript + '"'), '-Action', 'Repair') -Wait -PassThru -WindowStyle Hidden
-$after = @(Get-ChildItem -LiteralPath $icoDir -Filter *.ico -File).Count
-Check 'Icone: tutte le icone cancellate -> ricopiate dal guardiano' ($after -ge $before -and $before -gt 0) "(prima $before, dopo $after)"
+$state = Get-Content -LiteralPath (Join-Path $icoDir 'original-state.json') -Raw | ConvertFrom-Json
+$used = @($state | ForEach-Object { [string](Reg $_.Path $_.Name) } | Where-Object { $_ -like "$icoDir*" })
+$missing = @($used | Where-Object { -not (Test-Path ($_ -replace ',\-?\d+$', '')) })
+Check 'Icone: tutte le icone cancellate -> ricopiate dal guardiano' ($used.Count -gt 0 -and $missing.Count -eq 0) "(in uso $($used.Count), mancanti $($missing.Count): $($missing -join '; '))"
 Check 'Icone: Home ancora valida dopo la pulizia' (Test-Path (([string](Reg $homeKey '(default)')) -replace ',\-?\d+$', '')) "($(Reg $homeKey '(default)'))"
 $r = Run 'Win10Icons.ps1' @('-Action', 'Apply', '-Scope', 'User', '-ReportPath', (Rep 'icons-apply-base-again')); Code 'Icone Apply senza tutto il sistema' $r
 Check 'Icone: Home ripristinata togliendo la spunta' (-not (Reg $homeKey '(default)')) "($(Reg $homeKey '(default)'))"
