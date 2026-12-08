@@ -1,5 +1,5 @@
 {
- "version": "1.6.3.0",
+ "version": "1.7.1.0",
  "groups": [
   {
    "id": "app",
@@ -543,7 +543,8 @@
      "key": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Dsh",
      "name": "AllowNewsAndInterests",
      "kind": "dword",
-     "value": 0
+     "value": 0,
+     "ifApp": "MicrosoftWindows.Client.WebExperience"
     }
    ]
   },

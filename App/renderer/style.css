@@ -220,3 +220,8 @@ select { background: var(--input); color: var(--text); border: 1px solid var(--l
 .opt-card.aero::after { content: ""; position: absolute; inset: 0 0 auto 0; height: 46%; background: linear-gradient(180deg, #ffffff14, transparent); pointer-events: none; }
 .opt-card.aero h3 { color: var(--info); }
 .opt-card.aero .sub { flex-direction: row; gap: 22px; }
+
+/* 1.7.1.0: what a debloater profile ticked */
+.profile-info { margin: 10px 0 0; padding: 9px 12px; border-radius: 8px; border: 1px solid var(--gold, #d4a017); background: #d4a01714; font-size: 13px; }
+.profile-info.none { border-color: var(--line, #444); background: transparent; opacity: .9; }
+.profile-info.hidden { display: none; }

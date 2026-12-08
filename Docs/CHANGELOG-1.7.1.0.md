@@ -22,3 +22,8 @@ Il vetro di Windows Vista e 7 rifatto a modo nostro, leggero, sopra Windows 11.
 
 ## Nuovo logo #OGD Productions
 Il logo nuovo (emblema oro e acciaio) sostituisce il vecchio ovunque: schermata d'avvio e intestazione dell'app, icona dell'app e della voce in App installate, icona e immagini del setup. Icone fatte come quelle di Windows (misure piccole in bitmap, 256 in PNG).
+
+## Retro Debloater: correzioni dal primo test reale (08/12)
+- **Profili (es. Massimo) che "non facevano niente"**: il pulsante funzionava, ma non diceva nulla. Dopo un primo giro quasi tutte le voci del profilo erano già applicate, quindi venivano spuntate poche voci (o nessuna) in altre schede. Ora sotto i profili compare sempre un riquadro: quante voci sono state spuntate, quante erano già applicate, quante non sono presenti sul PC. L'app passa da sola alla prima scheda con voci spuntate; se non c'è niente da fare te lo dice subito, invece di lasciarti premere Applica a vuoto.
+- **Fax ✗ "servizio non esiste"**: una chiave rimasta nel registro faceva credere che il servizio ci fosse. Ora un servizio conta come presente solo se ha davvero il suo programma; se Windows risponde "non esiste" (errore 1060) la voce risulta "non presente su questo PC, niente da fare", non un errore.
+- **Widget ✗ "valore protetto"**: se i Widget sono già stati disinstallati (per esempio da "Disinstalla davvero Widget e Recall" di RetroShell), il criterio non serve più. La voce ora risulta "non serve", non un errore.

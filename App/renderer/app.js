@@ -244,12 +244,22 @@
   }
   function pickProfile(id) {
     profile = id; selected.clear();
+    let done = 0, na = 0, user = 0;
     for (const it of items()) {
-      if (!usable(it) || it.applied) continue;
-      if (it.group === 'app' && it.appState !== 'preinstallata') continue;   // never apps the user installed
-      if (it.profiles.includes(id)) selected.add(it.id);
+      if (!it.profiles.includes(id)) continue;
+      if (!usable(it)) { na++; continue; }
+      if (it.applied) { done++; continue; }
+      if (it.group === 'app' && it.appState !== 'preinstallata') { user++; continue; }   // never apps the user installed
+      selected.add(it.id);
     }
+    // 1.7.1.0: always say what the profile did, and show the first tab that has ticked items.
+    const pr = cat.profiles.find((x) => x.id === id); const name = pr ? (lang === 'it' ? pr.it : pr.en) : id;
+    const first = cat.groups.find((g) => items().some((i) => i.group === g.id && selected.has(i.id)));
+    if (first) group = first.id;
+    const info = (selected.size ? t('profPicked', { p: name, n: selected.size, done, na }) : t('profNone', { p: name, done, na })) + (user ? t('profUserApps', { u: user }) : '');
+    const el = $('#profileInfo'); el.textContent = info; el.classList.remove('hidden'); el.classList.toggle('none', !selected.size);
     renderProfiles(); renderTabs(); renderItems();
+    if (!selected.size) notify(info);
   }
   function renderTabs() {
     $('#tabs').innerHTML = cat.groups.map((g) => {
@@ -334,7 +344,7 @@
     if (!(await confirm(t('confirmApply', { n: selected.size, rp: rp ? t('rpYes') : t('rpNo') })))) return;
     openProgress(t('applying'), selected.size);
     const ids = [...selected];
-    selected.clear(); profile = null; renderProfiles(); renderTabs(); renderItems();
+    selected.clear(); profile = null; $('#profileInfo').classList.add('hidden'); renderProfiles(); renderTabs(); renderItems();
     if (api) { const args = ['applica', '--voci', ids.join(',')]; if (!rp) args.push('--senza-ripristino'); await runEngine(args, debloatEvent); }
     else demoRun(ids);
   });

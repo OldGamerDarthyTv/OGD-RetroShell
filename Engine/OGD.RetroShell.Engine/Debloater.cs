@@ -115,6 +115,9 @@ namespace OGD.RetroShell.Engine
         {
             var (ex, v, _) = RegGet(SvcKey(name), "Start");
             if (!ex) return (false, -1, false);
+            // 1.7.1.0: a leftover key without the program (e.g. Fax removed by Windows) is not an installed service.
+            var (ix, _, _) = RegGet(SvcKey(name), "ImagePath");
+            if (!ix) return (false, -1, false);
             var (dx, dv, _) = RegGet(SvcKey(name), "DelayedAutostart");
             return (true, Convert.ToInt32(v), dx && Convert.ToInt32(dv) == 1);
         }
@@ -123,6 +126,7 @@ namespace OGD.RetroShell.Engine
         static void SvcSet(string name, int start, bool delayed)
         {
             var (code, outp) = Run("sc.exe", $"config \"{name}\" start= {ScStart(start, delayed)}");
+            if (code == 1060 || outp.Contains("1060")) throw new NotPresentException();
             if (code != 0) throw new Exception("sc config " + name + ": " + outp.Trim());
             if (start == 4) Run("sc.exe", $"stop \"{name}\"");
         }
@@ -224,6 +228,7 @@ namespace OGD.RetroShell.Engine
                 foreach (JsonObject a in it["actions"].AsArray())
                 {
                     string t = (string)a["type"];
+                    if (AppGone(a)) { if (it["actions"].AsArray().Count == 1) { available = false; note = "non serve: app gia disinstallata"; } continue; }
                     total++;
                     switch (t)
                     {
@@ -259,6 +264,11 @@ namespace OGD.RetroShell.Engine
         }
 
         // ------------------------------------------------------------------ apply
+        sealed class NotPresentException : Exception { }
+        // 1.7.1.0: an action that is pointless because the app it controls is already uninstalled
+        // (e.g. the Widgets policy after "Disinstalla davvero Widget e Recall").
+        static bool AppGone(JsonObject a) => a["ifApp"] is JsonNode n && AppState((string)n) == "assente";
+
         public static int Apply(IEnumerable<string> ids, bool restorePoint, bool dryRun)
         {
             var cat = LoadCatalog();
@@ -287,6 +297,7 @@ namespace OGD.RetroShell.Engine
                 var problems = new List<string>(); int tried = 0;
                 foreach (JsonObject a in it["actions"].AsArray())
                 {
+                    if (AppGone(a)) { problems.Add("non serve: " + (string)a["ifApp"] + " e gia disinstallata"); continue; }
                     try
                     {
                         var before = Snapshot(a);
@@ -296,6 +307,7 @@ namespace OGD.RetroShell.Engine
                         var rec = a.DeepClone().AsObject(); rec["before"] = before; done.Add(rec);
                         if (note != null) problems.Add(note);
                     }
+                    catch (NotPresentException) { tried--; problems.Add(Describe(a) + ": non presente su questo PC, niente da fare"); }
                     catch (Exception ex)
                     {
                         // One blocked setting (e.g. protected by Windows) must not stop the others of the same item.
@@ -303,9 +315,10 @@ namespace OGD.RetroShell.Engine
                     }
                 }
                 bool itemOk = done.Count > 0 || tried == 0;
+                bool onlyInfo = itemOk && problems.All(x => x.StartsWith("non serve") || x.Contains("non presente su questo PC"));
                 if (itemOk) ok2++; else err++;
                 var ev = new JsonObject { ["id"] = id, ["ok"] = itemOk };
-                if (problems.Count > 0) { ev["msg"] = string.Join(" | ", problems); ev["partial"] = itemOk; }
+                if (problems.Count > 0) { ev["msg"] = string.Join(" | ", problems); ev["partial"] = itemOk && !onlyInfo; }
                 Program.Emit("item", ev);
                 if (done.Count > 0) backup["items"].AsArray().Add(new JsonObject { ["id"] = id, ["actions"] = done });
                 // Saved after every item: a crash halfway never loses what was already changed.
