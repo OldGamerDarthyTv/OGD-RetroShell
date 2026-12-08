@@ -137,6 +137,7 @@
     else if (!s.dll.canInstall && s.dll.blockers.length) dll = p('StDllNo', s.dll.blockers.join(' '));
     else dll = p('StDllNone');
     add(s.dll.state === 'Installed', t('grpDll'), dll);
+    if (s.aero) add(s.aero.active, 'Aero Lite', s.aero.active ? p('StAeroOn', p('Tint' + (s.aero.tint || 'Aero')), p('Str' + (s.aero.strength || 'Media'))) : p('StAeroOff'));
     add(false, 'Smart App Control', p('StSac', s.sac), s.sac === 'On' || s.sac === 'Evaluation');
     if (s.ai) add(!s.ai.widgets, 'Widget / Recall', p('StAI', s.ai.widgets ? p('Installed') : p('NotInstalled'), s.ai.recall));
     add(s.ux.installed, 'UltraUXThemePatcher', (s.ux.installed ? p('StUxtpOn', s.ux.version) : p('StUxtpOff')) + '  —  ' + (s.ux.thirdParty ? p('StStyle3rd', s.ux.styleName) : p('StStyleWin')), s.ux.notLoaded);
@@ -147,7 +148,7 @@
 
   // options: same rules as the old launcher
   const o = (id) => $('#' + id);
-  let startSynced = false;
+  let startSynced = false, aeroSynced = false;
   function syncOptions() {
     const s = state;
     $('#flatModes').classList.toggle('disabled', !o('oFlat').checked);
@@ -162,6 +163,16 @@
     ['oAccent', 'oTitle'].forEach((x) => { o(x).closest('label').classList.toggle('disabled', !sub || third); if (third) o(x).checked = false; });
     $('#dllNote').textContent = third ? p('UxKeep') : (s && s.dll && !dllAvail && s.dll.blockers.length ? p('StDllNo', s.dll.blockers.join(' ')) : '');
     if (s && s.start && s.start.installed && !startSynced) { o('oStart').checked = true; startSynced = true; }
+    // Aero Lite needs the DLL layer: ticking it ticks the DLL too (unless already installed).
+    const aero = o('oAero').checked; const dllIn = !!(s && s.dll && s.dll.state === 'Installed');
+    o('oAeroTint').disabled = !aero; o('oAeroStrength').disabled = !aero;
+    o('oAero').closest('label').classList.toggle('disabled', !!s && !dllAvail && !dllIn);
+    if (aero && !dllIn && dllAvail && !o('oDll').checked) { o('oDll').checked = true; syncOptions(); return; }
+    const notes = [p('AeroNote')];
+    if (aero && !dllIn) notes.push(p('AeroNeedsDll'));
+    if (s && s.aero && dllIn && !s.aero.dllReady) notes.push(p('AeroOldDll', s.aero.dllVersion));
+    $('#aeroNote').textContent = notes.join(' ');
+    if (s && s.aero && s.aero.active && !aeroSynced) { o('oAero').checked = true; o('oAeroTint').value = s.aero.tint || 'Aero'; o('oAeroStrength').value = s.aero.strength || 'Media'; aeroSynced = true; syncOptions(); }
   }
   $$('#page-patch input, #page-patch select').forEach((x) => x.addEventListener('change', syncOptions));
 
@@ -171,12 +182,13 @@
       theme: o('oTheme').checked, wall: o('oWall').value, pack: o('oPack').checked,
       icons: o('oIcons').checked, ogdIcons: o('oOgdIcons').checked, iconsAll: o('oIconsAll').checked, iconStyle: o('oIconStyle').value,
       fast: o('oFast').checked, menu: o('oMenu').checked, start: o('oStart').checked, perf: o('oPerf').checked, ai: o('oAI').checked,
+      aero: o('oAero').checked, aeroTint: o('oAeroTint').value, aeroStrength: o('oAeroStrength').value,
       dll: o('oDll').checked, accent: o('oAccent').checked, instant: o('oInstant').checked, title: o('oTitle').checked, everywhere: o('oEverywhere').checked,
     };
   }
   $('#btnApplyPatch').addEventListener('click', async () => {
     const x = options();
-    if (!['flat', 'theme', 'icons', 'fast', 'menu', 'start', 'perf', 'dll', 'ai'].some((k) => x[k])) { await notify(p('NothingSelected')); return; }
+    if (!['flat', 'theme', 'icons', 'fast', 'menu', 'start', 'perf', 'dll', 'ai', 'aero'].some((k) => x[k])) { await notify(p('NothingSelected')); return; }
     if (x.dll && state && (state.sac === 'On' || state.sac === 'Evaluation') && !(await confirm(p('DllConfirmSac', state.sac)))) return;
     const what = [];
     if (x.flat) what.push(p('OptFlat'));
@@ -188,6 +200,7 @@
     if (x.perf) what.push(p('OptPerf'));
     if (x.ai) what.push(p('OptAI'));
     if (x.dll) what.push(p('OptEP'));
+    if (x.aero) what.push(p('OptAero').split(':')[0] + ' (' + $('#oAeroTint').selectedOptions[0].textContent + ', ' + $('#oAeroStrength').selectedOptions[0].textContent + ')');
     logAct(p('Applying', what.join('; ')), 'step');
     $('#drawer').classList.remove('min');
     const bytes = new TextEncoder().encode(JSON.stringify(x));
@@ -398,7 +411,7 @@
       flat: { active: true, mode: 'Dark' }, menu: { active: true, byEP: false, backup: true }, start: { installed: true },
       perf: { match: 18, total: 22, backup: true }, sac: 'Off', dll: { state: '', canInstall: true, available: true, blockers: [], flatWindows: false },
       look: { theme: 'Piatto scuro - Onde', icons: true, ogdIcons: false, iconStyle: 'Modern', systemWide: true, views: true },
-      ai: { widgets: false, recall: 'Disabled' }, ux: { installed: true, version: '4.6.1', thirdParty: false, styleName: '', notLoaded: false } };
+      ai: { widgets: false, recall: 'Disabled' }, aero: { active: false, tint: 'Aero', strength: 'Media', dllReady: false, dllVersion: '' }, ux: { installed: true, version: '4.6.1', thirdParty: false, styleName: '', notLoaded: false } };
   }
   async function demoCatalog() {
     const c = await (await fetch('../../Engine/catalogo-debloater.json')).json();

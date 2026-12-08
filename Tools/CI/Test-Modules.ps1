@@ -1,4 +1,4 @@
-# OGD RetroShell - CI: runs the modules for real on a throw-away GitHub Windows runner (administrator),
+﻿# OGD RetroShell - CI: runs the modules for real on a throw-away GitHub Windows runner (administrator),
 # Apply then Rollback, and checks the registry after each step. Never run this on a personal PC.
 # Copyright (C) 2026 #OGD Productions (Luigi Sestili Spurio)
 # SPDX-License-Identifier: GPL-3.0-or-later
@@ -47,7 +47,7 @@ Write-Host ("Windows {0}, PowerShell {1}, admin: {2}" -f [Environment]::OSVersio
     ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator))
 
 # --- Inspect of every module: read only, must always work -----------------------------------
-foreach ($m in 'FlatLook', 'ClassicMenu', 'Win10Icons', 'Performance-Patch', 'Shell-Patch', 'Win10Style', 'Install-FlatTheme', 'Remove-RecallWidgets', 'UxTheme-Compat', 'OgdStart') {
+foreach ($m in 'FlatLook', 'ClassicMenu', 'Win10Icons', 'Performance-Patch', 'Shell-Patch', 'Win10Style', 'Install-FlatTheme', 'Remove-RecallWidgets', 'UxTheme-Compat', 'OgdStart', 'AeroLite') {
     $r = Run "$m.ps1" @('-Action', 'Inspect', '-ReportPath', (Rep "inspect-$m"))
     Code "Inspect $m" $r
     Check "Inspect $m report JSON" (JsonOk (Rep "inspect-$m"))
@@ -71,6 +71,17 @@ Check 'FlatLook ripristino vista compatta' ((Reg $adv 'UseCompactMode') -eq $bef
 
 # --- Classic menu ------------------------------------------------------------------------------
 $inproc = 'HKCU:\Software\Classes\CLSID\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}\InprocServer32'
+# 1.7.1.0 Aero Lite: values on, then everything exactly as before
+$shk = 'HKCU:\Software\OGD\RetroShell\Shell'
+$ab = @{ T = (Reg $pers 'EnableTransparency'); A = (Reg $shk 'AeroLite') }
+$r = Run 'AeroLite.ps1' @('-Action', 'Apply', '-Tint', 'Smoke', '-Strength', 'Alta', '-ReportPath', (Rep 'aero-apply')); Code 'AeroLite Apply' $r
+Check 'AeroLite trasparenze attive' ((Reg $pers 'EnableTransparency') -eq 1)
+Check 'AeroLite valori DLL' (((Reg $shk 'AeroLite') -eq 1) -and ((Reg $shk 'AeroTint') -eq 2) -and ((Reg $shk 'AeroAlpha') -eq 64))
+$aj = Get-Content -LiteralPath (Rep 'aero-apply') -Raw | ConvertFrom-Json
+Check 'AeroLite report' ($aj.Active -and $aj.Tint -eq 'Smoke' -and $aj.Strength -eq 'Alta') "($($aj.Tint) $($aj.Strength))"
+$r = Run 'AeroLite.ps1' @('-Action', 'Rollback', '-ReportPath', (Rep 'aero-rollback')); Code 'AeroLite Rollback' $r
+Check 'AeroLite ripristino trasparenze' ((Reg $pers 'EnableTransparency') -eq $ab.T) "(prima $($ab.T), ora $(Reg $pers 'EnableTransparency'))"
+Check 'AeroLite ripristino DLL' ((Reg $shk 'AeroLite') -eq $ab.A) "(prima $($ab.A), ora $(Reg $shk 'AeroLite'))"
 $r = Run 'ClassicMenu.ps1' @('-Action', 'Apply', '-ReportPath', (Rep 'menu-apply')); Code 'ClassicMenu Apply' $r
 Check 'Menu classico: chiave presente' (Test-Path -LiteralPath $inproc)
 $r = Run 'ClassicMenu.ps1' @('-Action', 'Rollback', '-ReportPath', (Rep 'menu-rollback')); Code 'ClassicMenu Rollback' $r

@@ -36,6 +36,7 @@ Write-Step "== OGD RetroShell $version - rimozione di tutte le modifiche (utente
 [void](Invoke-Step 'ExplorerPatcherProfile.ps1' @('-Action', 'Rollback', '-ReportPath', (Get-ReportFile 'explorerpatcher')))
 [void](Invoke-Step 'Install-FlatTheme.ps1' @('-Action', 'Remove', '-ReportPath', (Get-ReportFile 'theme')))
 [void](Invoke-Step 'Win10Icons.ps1' @('-Action', 'Rollback', '-ReportPath', (Get-ReportFile 'icons')))
+if (Test-Path (Join-Path $env:LOCALAPPDATA 'OGD\RetroShell\AeroLite\original-state.json')) { [void](Invoke-Step 'AeroLite.ps1' @('-Action', 'Rollback', '-ReportPath', (Get-ReportFile 'aero'))) }
 [void](Invoke-Step 'ClassicMenu.ps1' @('-Action', 'Rollback', '-ReportPath', (Get-ReportFile 'menu')))
 [void](Invoke-Step 'OgdStart.ps1' @('-Action', 'Rollback', '-ReportPath', (Get-ReportFile 'start')))
 if (Test-Path (Join-Path $env:ProgramData 'OGD\RetroShell\RecallWidgets\original-state.json')) { [void](Invoke-Step 'Remove-RecallWidgets.ps1' @('-Action', 'Rollback', '-ReportPath', (Get-ReportFile 'recallwidgets'))) }

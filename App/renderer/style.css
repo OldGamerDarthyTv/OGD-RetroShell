@@ -214,3 +214,9 @@ select { background: var(--input); color: var(--text); border: 1px solid var(--l
 .ask-body input[type=text] { width: 100%; margin-top: 10px; background: var(--input); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; font: inherit; }
 .ask-body .disc { white-space: pre-wrap; font-size: 12.5px; background: var(--console); border: 1px solid var(--line); border-radius: 8px; padding: 12px; max-height: 44vh; overflow: auto; }
 .dialog.wide { width: min(820px, 94vw); }
+
+/* 1.7.1.0: Aero Lite card - a touch of glass */
+.opt-card.aero { grid-column: 1 / -1; background: linear-gradient(135deg, #5aa9e622, transparent 55%), var(--panel); border-color: #5aa9e655; position: relative; overflow: hidden; }
+.opt-card.aero::after { content: ""; position: absolute; inset: 0 0 auto 0; height: 46%; background: linear-gradient(180deg, #ffffff14, transparent); pointer-events: none; }
+.opt-card.aero h3 { color: var(--info); }
+.opt-card.aero .sub { flex-direction: row; gap: 22px; }

@@ -26,6 +26,10 @@ namespace ogd {
 //   FlatEverywhere      DWORD  0/1  (1.4.2) flat look on every captioned window of explorer.exe
 //   RespectThemeColors  DWORD  0/1  (1.4.4.0, default 1) with a third-party visual style (UltraUXThemePatcher)
 //                                   do not colour title bars and borders: the theme's own colours win
+//   AeroLite            DWORD  0/1  (1.7.1.0) glass like Windows Vista/7: acrylic File Explorer windows and dialogs,
+//                                   blurred tinted taskbar (aero_lite.cpp)
+//   AeroTint            DWORD  0 = accent colour, 1 = Aero blue (Windows 7), 2 = smoke
+//   AeroAlpha           DWORD  0-255 strength of the tint on the taskbar glass (default 112)
 constexpr wchar_t kSettingsKey[] = L"Software\\OGD\\RetroShell\\Shell";
 
 enum class CommandUI : DWORD { Windows11 = 0, Ribbon = 1 };
@@ -41,6 +45,9 @@ struct Settings {
     bool instantWindows = false;
     bool accentTitleBar = false;
     bool flatEverywhere = false;
+    bool aeroLite = false;
+    DWORD aeroTint = 0;
+    DWORD aeroAlpha = 112;
     bool thirdPartyStyle = false;  // 1.4.4.0: active .msstyles is not one of Windows' own
     bool trace = false;  // HKCU\...\Shell\Trace=1: log COM requests (diagnostics only)
 };
@@ -58,7 +65,11 @@ int PatchImportByName(HMODULE module, const char* functionName, void* replacemen
 // required system function could not be resolved (nothing is patched then).
 bool InstallExplorerUiHooks(const Settings& settings);
 
-// Starts the flat-windows thread (square corners, no Mica) if settings.flatWindows.
+// Starts the flat-windows thread (square corners, no Mica) if settings.flatWindows, or the glass
+// backdrop of Explorer windows if settings.aeroLite.
 bool StartFlatWindows(const Settings& settings);
+
+// 1.7.1.0: Aero Lite taskbar glass (aero_lite.cpp) if settings.aeroLite.
+bool StartAeroLite(const Settings& settings);
 
 }  // namespace ogd

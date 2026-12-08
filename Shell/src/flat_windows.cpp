@@ -36,6 +36,8 @@ constexpr DWORD kAttrTextColor = 36;         // DWMWA_TEXT_COLOR
 constexpr DWORD kColorDefault = 0xFFFFFFFF;  // DWMWA_COLOR_DEFAULT
 constexpr int kCornerDoNotRound = 1;         // DWMWCP_DONOTROUND
 constexpr int kBackdropNone = 1;             // DWMSBT_NONE
+constexpr int kBackdropAcrylic = 3;          // DWMSBT_TRANSIENTWINDOW: acrylic, the glass of Aero Lite (1.7.1.0)
+constexpr int kCornerRoundSmall = 3;         // DWMWCP_ROUNDSMALL: like the small rounded corners of Windows 7
 
 enum class Kind { Ignore, Frame, Popup };
 
@@ -170,10 +172,15 @@ void ApplyFlat(HWND window) {
     if (kind == Kind::Ignore) {
         return;
     }
-    const int corner = kCornerDoNotRound;
+    // 1.7.1.0: with Aero Lite only (no flat windows) menus and tooltips keep the Windows look.
+    if (!g_settings.flatWindows && kind == Kind::Popup) {
+        return;
+    }
+    const int corner = g_settings.aeroLite ? kCornerRoundSmall : kCornerDoNotRound;
     DwmSetWindowAttribute(window, kAttrCornerPreference, &corner, sizeof(corner));
     if (kind == Kind::Frame) {
-        const int backdrop = kBackdropNone;
+        // Aero Lite: glass (acrylic) instead of no backdrop at all.
+        const int backdrop = g_settings.aeroLite ? kBackdropAcrylic : kBackdropNone;
         DwmSetWindowAttribute(window, kAttrSystemBackdrop, &backdrop, sizeof(backdrop));
         if (g_settings.flatBorderAccent) {
             const DWORD border = AccentAsColorRef();
@@ -228,9 +235,9 @@ DWORD WINAPI FlatThread(void*) {
         if (foregroundHook == nullptr) Log(L"FlatWindows: foreground hook failed (%lu), title bars not coloured", GetLastError());
     }
     EnumWindows(OnExistingWindow, 0);  // windows that existed before the hook
-    Log(L"FlatWindows: active (border accent=%d, instant=%d, accent title bar=%d, everywhere=%d)",
-        g_settings.flatBorderAccent ? 1 : 0, g_settings.instantWindows ? 1 : 0, g_settings.accentTitleBar ? 1 : 0,
-        g_settings.flatEverywhere ? 1 : 0);
+    Log(L"FlatWindows: active (flat=%d, aero lite=%d, border accent=%d, instant=%d, accent title bar=%d, everywhere=%d)",
+        g_settings.flatWindows ? 1 : 0, g_settings.aeroLite ? 1 : 0, g_settings.flatBorderAccent ? 1 : 0, g_settings.instantWindows ? 1 : 0,
+        g_settings.accentTitleBar ? 1 : 0, g_settings.flatEverywhere ? 1 : 0);
 
     MSG message;
     while (GetMessageW(&message, nullptr, 0, 0) > 0) {
@@ -245,7 +252,7 @@ DWORD WINAPI FlatThread(void*) {
 }  // namespace
 
 bool StartFlatWindows(const Settings& settings) {
-    if (!settings.flatWindows) {
+    if (!settings.flatWindows && !settings.aeroLite) {
         return false;
     }
     g_settings = settings;
