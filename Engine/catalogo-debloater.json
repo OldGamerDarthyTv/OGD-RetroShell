@@ -1,5 +1,5 @@
 {
- "version": "1.6.0.0",
+ "version": "1.6.3.0",
  "groups": [
   {
    "id": "app",
@@ -528,8 +528,8 @@
     "en": "Turn off Widgets (News and interests)"
    },
    "desc": {
-    "it": "Niente pannello Widget e niente servizio in background.",
-    "en": "No Widgets panel and no background service."
+    "it": "Spegne i Widget con il criterio di Windows (pannello e servizio). Il pulsante sulla barra si toglie da Impostazioni > Personalizzazione > Barra delle applicazioni.",
+    "en": "Turns Widgets off with the Windows policy (panel and service). The taskbar button is removed in Settings > Personalization > Taskbar."
    },
    "risk": "basso",
    "profiles": [
@@ -542,13 +542,6 @@
      "type": "reg",
      "key": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Dsh",
      "name": "AllowNewsAndInterests",
-     "kind": "dword",
-     "value": 0
-    },
-    {
-     "type": "reg",
-     "key": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
-     "name": "TaskbarDa",
      "kind": "dword",
      "value": 0
     }

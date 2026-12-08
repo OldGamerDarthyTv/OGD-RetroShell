@@ -138,7 +138,7 @@ h3 { margin: 0 0 10px; font-size: 15px; }
 .bar { height: 6px; background: #ffffff12; border-radius: 6px; overflow: hidden; margin: 8px 0 12px; }
 .bar div { height: 100%; width: 0; background: var(--grad); transition: width .2s; }
 .mlog { height: 260px; overflow-y: auto; background: #0b0b10; border: 1px solid var(--line); border-radius: 8px; padding: 10px; font: 12.5px/1.5 "Cascadia Mono", Consolas, monospace; }
-.mlog .ok { color: var(--ok); } .mlog .bad { color: var(--bad); } .mlog .info { color: var(--gold-hi); }
+.mlog .ok { color: var(--ok); } .mlog .bad { color: var(--bad); } .mlog .warn { color: var(--warn); } .mlog .info { color: var(--gold-hi); }
 .mlog a { color: var(--info); cursor: pointer; text-decoration: underline; }
 .mfoot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; }
 .mfoot span { color: #d9d5ca; }

@@ -122,6 +122,12 @@ namespace OGD.RetroShell.Engine
             // The protection list must catch the sensitive ones.
             foreach (var s in new[] { "wlidsvc", "OneSyncSvc_1a2b3", "XblAuthManager", "InstallService", "GamingServices", "TokenBroker" }) if (!Protected.Service(s)) Bad("non protetto: " + s);
             foreach (var p in new[] { "Microsoft.WindowsStore", "Microsoft.XboxApp", "Microsoft.GamingApp", "SpotifyAB.SpotifyMusic", "Microsoft.DesktopAppInstaller" }) if (!Protected.App(p)) Bad("app non protetta: " + p);
+            // PowerShell 5.1 error records (#< CLIXML) must become one readable sentence.
+            string clix = "#< CLIXML\r\n<Objs Version=\"1.1.0.1\" xmlns=\"http://schemas.microsoft.com/powershell/2004/04\"><S S=\"Error\">Remove-AppxPackage : Accesso negato._x000D__x000A_</S><S S=\"Error\">In riga:1 car:193_x000D__x000A_</S></Objs>";
+            string clean = Debloater.Clean(clix);
+            if (clean != "Remove-AppxPackage : Accesso negato.") Bad("CLIXML non ripulito: " + clean);
+            // The widget item must not touch TaskbarDa (protected by Windows UCPD: always refused).
+            if (cat["items"].ToJsonString().Contains("TaskbarDa")) Bad("TaskbarDa nel catalogo: Windows lo blocca");
             Console.WriteLine($"voci: {cat["items"].AsArray().Count}, errori: {fails}");
             return fails == 0 ? 0 : 1;
         }

@@ -194,15 +194,22 @@ namespace OGD.RetroShell.Engine
             if (a.NonRemovable) return "protetta";
             return a.Provisioned ? "preinstallata" : "utente";
         }
-        static void RemoveApp(string name)
+        /// <summary>Removes an app: all users, then (if Windows refuses, e.g. 0x80070005) your account; always the
+        /// copy for new accounts. Returns a note when the result is partial, throws when the app is still yours.</summary>
+        static string RemoveApp(string name)
         {
             if (Protected.App(name)) throw new Exception("app protetta: " + name);
             string n = name.Replace("'", "''");
-            var (code, outp) = PowerShell($"$ErrorActionPreference='Continue';" +
-                $"Get-AppxPackage -AllUsers -Name '{n}' | ForEach-Object {{ Remove-AppxPackage -Package $_.PackageFullName -AllUsers }};" +
-                $"Get-AppxProvisionedPackage -Online | Where-Object DisplayName -eq '{n}' | ForEach-Object {{ Remove-AppxProvisionedPackage -Online -PackageName $_.PackageName | Out-Null }};" +
-                $"if (Get-AppxPackage -AllUsers -Name '{n}') {{ exit 3 }}");
-            if (code != 0) throw new Exception("app non tolta (" + code + "): " + outp.Trim());
+            var (code, outp) = PowerShell(
+                "$n='" + n + "'; $msg=@();" +
+                "try { Get-AppxPackage -AllUsers -Name $n | Remove-AppxPackage -AllUsers -ErrorAction Stop } catch { $msg += ('tutti gli utenti: ' + $_.Exception.Message.Trim());" +
+                "  try { Get-AppxPackage -Name $n | Remove-AppxPackage -ErrorAction Stop } catch { $msg += ('il tuo account: ' + $_.Exception.Message.Trim()) } }" +
+                "try { Get-AppxProvisionedPackage -Online | Where-Object DisplayName -eq $n | ForEach-Object { Remove-AppxProvisionedPackage -Online -PackageName $_.PackageName -ErrorAction Stop | Out-Null } } catch { $msg += ('nuovi account: ' + $_.Exception.Message.Trim()) }" +
+                "if (Get-AppxPackage -Name $n) { [Console]::Out.WriteLine(($msg -join ' | ')); exit 3 }" +
+                "if (Get-AppxPackage -AllUsers -Name $n) { [Console]::Out.WriteLine('PARZIALE'); exit 0 }" +
+                "exit 0");
+            if (code != 0) throw new Exception("app non tolta: " + Clean(outp));
+            return outp.Contains("PARZIALE") ? "tolta per il tuo account; resta installata per un altro account di questo PC" : null;
         }
 
         // ------------------------------------------------------------------ state of every item
@@ -277,23 +284,29 @@ namespace OGD.RetroShell.Engine
             {
                 string id = (string)it["id"];
                 var done = new JsonArray();
-                try
+                var problems = new List<string>(); int tried = 0;
+                foreach (JsonObject a in it["actions"].AsArray())
                 {
-                    foreach (JsonObject a in it["actions"].AsArray())
+                    try
                     {
                         var before = Snapshot(a);
                         if (before == null) continue;   // not present on this PC
-                        if (!dryRun) Do(a);
+                        tried++;
+                        string note = dryRun ? null : Do(a);
                         var rec = a.DeepClone().AsObject(); rec["before"] = before; done.Add(rec);
+                        if (note != null) problems.Add(note);
                     }
-                    ok2++;
-                    Program.Emit("item", new JsonObject { ["id"] = id, ["ok"] = true });
+                    catch (Exception ex)
+                    {
+                        // One blocked setting (e.g. protected by Windows) must not stop the others of the same item.
+                        problems.Add(Describe(a) + ": " + (ex is UnauthorizedAccessException ? "bloccato da Windows (valore protetto)" : ex.Message));
+                    }
                 }
-                catch (Exception ex)
-                {
-                    err++;
-                    Program.Emit("item", new JsonObject { ["id"] = id, ["ok"] = false, ["msg"] = ex.Message });
-                }
+                bool itemOk = done.Count > 0 || tried == 0;
+                if (itemOk) ok2++; else err++;
+                var ev = new JsonObject { ["id"] = id, ["ok"] = itemOk };
+                if (problems.Count > 0) { ev["msg"] = string.Join(" | ", problems); ev["partial"] = itemOk; }
+                Program.Emit("item", ev);
                 if (done.Count > 0) backup["items"].AsArray().Add(new JsonObject { ["id"] = id, ["actions"] = done });
                 // Saved after every item: a crash halfway never loses what was already changed.
                 if (!dryRun) Save(file, backup);
@@ -329,17 +342,23 @@ namespace OGD.RetroShell.Engine
             throw new Exception("tipo di azione sconosciuto: " + a["type"]);
         }
 
-        static void Do(JsonObject a)
+        static string Do(JsonObject a)
         {
             switch ((string)a["type"])
             {
                 case "reg": RegSet((string)a["key"], (string)a["name"], (string)a["kind"], a["value"]); break;
                 case "service": var (_, _, dl) = SvcGet((string)a["name"]); SvcSet((string)a["name"], Want((string)a["start"]), dl); break;
                 case "task": TaskSet((string)a["path"], false); break;
-                case "appx": RemoveApp((string)a["name"]); break;
+                case "appx": return RemoveApp((string)a["name"]);
                 case "powerplan": SetPlan((string)a["plan"]); break;
             }
+            return null;
         }
+        static string Describe(JsonObject a) => (string)a["type"] switch
+        {
+            "reg" => (string)a["name"], "service" => "servizio " + a["name"], "task" => "attivita " + ((string)a["path"]).Split('\\').Last(),
+            "appx" => "app " + a["name"], _ => (string)a["type"],
+        };
 
         // ------------------------------------------------------------------ rollback
         public static int Rollback(string file)
@@ -424,6 +443,23 @@ namespace OGD.RetroShell.Engine
             File.WriteAllText(file + ".tmp", o.ToJsonString(new JsonSerializerOptions { WriteIndented = true }), new UTF8Encoding(false));
             File.Move(file + ".tmp", file, true);
         }
+        /// <summary>PowerShell 5.1 error records arrive as "#&lt; CLIXML" XML: keep only the text, readable.</summary>
+        public static string Clean(string s)
+        {
+            if (string.IsNullOrEmpty(s)) return "";
+            if (s.Contains("#< CLIXML"))
+            {
+                var parts = Regex.Matches(s, "<S S=\"Error\">(.*?)</S>", RegexOptions.Singleline).Select(m => m.Groups[1].Value);
+                s = string.Join(" ", parts);
+                s = Regex.Replace(s, "_x000D__x000A_|_x000A_|_x000D_", " ").Replace("_x005F_", "_");
+                s = System.Net.WebUtility.HtmlDecode(s);
+                // Keep the message, drop the "In riga:1 car:193 + ~~~" position lines.
+                int cut = Regex.Match(s, "\\s(In riga:|At line:)").Index;
+                if (cut > 0) s = s[..cut];
+            }
+            return Regex.Replace(s, "\\s+", " ").Trim();
+        }
+
         public static (int, string) Run(string exe, string args, int timeoutSec = 120)
         {
             var (c, o, e) = RunSplit(exe, args, timeoutSec);
@@ -448,8 +484,8 @@ namespace OGD.RetroShell.Engine
         {
             string ps = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System), "WindowsPowerShell", "v1.0", "powershell.exe");
             string enc = Convert.ToBase64String(Encoding.Unicode.GetBytes("$ProgressPreference='SilentlyContinue';[Console]::OutputEncoding=[Text.Encoding]::UTF8;" + script));
-            var (c, o, e) = RunSplit(ps, "-NoProfile -NonInteractive -ExecutionPolicy Bypass -EncodedCommand " + enc, timeoutSec);
-            return c == 0 ? (c, o) : (c, o + e);
+            var (c, o, e) = RunSplit(ps, "-NoProfile -NonInteractive -ExecutionPolicy Bypass -OutputFormat Text -EncodedCommand " + enc, timeoutSec);
+            return c == 0 ? (c, o) : (c, Clean(o + e));
         }
     }
 }

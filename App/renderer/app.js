@@ -151,7 +151,8 @@
       case 'restorepoint': logLine(ev.ok ? 'ok' : 'bad', (ev.ok ? '✓ ' : '✗ ') + ev.msg); break;
       case 'item':
         count++; $('#mBar').style.width = Math.round((count / total) * 100) + '%';
-        logLine(ev.ok ? 'ok' : 'bad', (ev.ok ? '✓ ' : '✗ ') + titleOf(ev.id) + (ev.msg ? ' — ' + ev.msg : '')); break;
+        if (ev.partial) logLine('warn', '⚠ ' + titleOf(ev.id) + ' — ' + ev.msg);
+        else logLine(ev.ok ? 'ok' : 'bad', (ev.ok ? '✓ ' : '✗ ') + titleOf(ev.id) + (ev.msg ? ' — ' + ev.msg : '')); break;
       case 'error': logLine('bad', '✗ ' + ev.msg); break;
       case 'done':
         $('#mBar').style.width = '100%';

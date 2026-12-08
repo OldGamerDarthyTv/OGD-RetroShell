@@ -39,7 +39,7 @@ function New-Point([string]$description) {
 try {
     Enable-ComputerRestore -Drive ($env:SystemDrive + '\') -ErrorAction Stop
     V ('Protezione sistema attiva su ' + $env:SystemDrive)
-    $r.Description = 'OGD RetroShell 1.6.2.0 PRE-ALPHA - ' + (Get-Date -Format 'yyyyMMdd-HHmmss')
+    $r.Description = 'OGD RetroShell 1.6.3.0 PRE-ALPHA - ' + (Get-Date -Format 'yyyyMMdd-HHmmss')
     V ("creazione punto '{0}'..." -f $r.Description)
     $new = New-Point $r.Description
     if (-not $new) {
