@@ -30,7 +30,7 @@ param(
     [string]$ReportPath
 )
 $ErrorActionPreference = 'Stop'
-$version = '1.6.3.0 PRE-ALPHA'
+$version = '1.7.0.0 PRE-ALPHA'
 $src = Join-Path $PSScriptRoot 'Assets\Win10Modern'
 $srcLight = Join-Path $PSScriptRoot 'Assets\Win10Light'
 $userDir = Join-Path $env:LOCALAPPDATA 'OGD\RetroShell\Icons'
@@ -398,7 +398,24 @@ function Invoke-Repair {
     $script:Style = [string]$cfg.Style; $script:SystemWide = [bool]$cfg.SystemWide; $script:IncludeOgdBranded = [bool]$cfg.IncludeOgdBranded
     Set-Variable -Name Style -Value $script:Style -Scope Script; Set-Variable -Name SystemWide -Value ([switch]$script:SystemWide) -Scope Script; Set-Variable -Name IncludeOgdBranded -Value ([switch]$script:IncludeOgdBranded) -Scope Script
     $state = @(Read-State $userState)
-    $added = 0; $fixed = @()
+    $added = 0; $fixed = @(); $refreshed = @()
+    # 1.7.0.0: run from the package (the app), not from the guardian's copy: files that differ from the package
+    # (e.g. icons rebuilt in the Windows format: small frames as bitmaps) are replaced, and the guardian's spare
+    # copy and script are refreshed too, so the guardian never puts the old files back.
+    $fromPackage = (Resolve-Path -LiteralPath $PSScriptRoot).Path -ne (Resolve-Path -LiteralPath $guardDir -ErrorAction SilentlyContinue).Path
+    if ($fromPackage -and (Test-Path -LiteralPath $guardDir)) {
+        try {
+            Copy-Item -LiteralPath $PSCommandPath -Destination (Join-Path $guardDir 'Win10Icons.ps1') -Force
+            foreach ($a in @($src, $srcLight)) {
+                if (-not (Test-Path -LiteralPath $a)) { continue }
+                $to = Join-Path $guardDir ('Assets\' + (Split-Path $a -Leaf))
+                foreach ($f in Get-ChildItem -LiteralPath $a -Recurse -File) {
+                    $t = Join-Path $to $f.FullName.Substring($a.Length).TrimStart('\')
+                    if (-not (Test-Path -LiteralPath $t) -or (Get-Item -LiteralPath $t).Length -ne $f.Length) { New-Item -ItemType Directory -Path (Split-Path $t) -Force | Out-Null; Copy-Item -LiteralPath $f.FullName -Destination $t -Force }
+                }
+            }
+        } catch { GLog ("scorta del guardiano non aggiornata: " + $_.Exception.Message) }
+    }
     foreach ($i in @($userItems + $extUserItems + @(Get-FileTypeItems))) {
         if (Test-Wanted $i) { continue }
         $r = Resolve-Icon $i.Icon $userDir
@@ -411,6 +428,10 @@ function Invoke-Repair {
                 Copy-Item -LiteralPath $r.Src -Destination $dest -Force
                 $fixed += ("file {0}" -f (Split-Path $dest -Leaf)); GLog ("file icona mancante ricopiato: {0}" -f $dest)
             } catch { GLog ("file icona NON ricopiato: {0}: {1}" -f $dest, $_.Exception.Message); continue }
+        }
+        elseif ($fromPackage -and (Test-Path -LiteralPath $r.Src) -and (Get-Item -LiteralPath $r.Src).Length -ne (Get-Item -LiteralPath $dest).Length) {
+            try { Copy-Item -LiteralPath $r.Src -Destination $dest -Force; $refreshed += (Split-Path $dest -Leaf); GLog ("file icona aggiornato: {0}" -f $dest) }
+            catch { GLog ("file icona NON aggiornato: {0}: {1}" -f $dest, $_.Exception.Message) }
         }
         $want = $dest + ',0'
         $o = Get-RegValue $i.Path $i.Name
@@ -438,6 +459,8 @@ function Invoke-Repair {
     if ($added) { Write-State $userState $state }
     if ($fixed.Count) { Refresh-Icons; V ("riparate {0} icone: {1}" -f $fixed.Count, ($fixed -join '; ')) } else { V 'tutte le icone sono al loro posto' }
     $script:report.Repaired = $fixed
+    $script:report.Refreshed = $refreshed
+    if ($refreshed.Count) { Refresh-Icons; V ("aggiornati {0} file di icone al formato di Windows" -f $refreshed.Count) }
 }
 
 $report = [ordered]@{ Version = $version; Action = $Action; Scope = $Scope; Style = $Style; SystemWide = [bool]$SystemWide; Items = @(); Messages = @() }

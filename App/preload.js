@@ -6,11 +6,12 @@ const { contextBridge, ipcRenderer } = require('electron');
 
 contextBridge.exposeInMainWorld('ogd', {
   info: () => ipcRenderer.invoke('app:info'),
-  state: () => ipcRenderer.invoke('engine:state'),
-  apply: (ids, restorePoint) => ipcRenderer.invoke('engine:apply', ids, restorePoint),
-  rollback: (file) => ipcRenderer.invoke('engine:rollback', file),
+  setPrefs: (p) => ipcRenderer.invoke('prefs:set', p),
+  run: (args) => ipcRenderer.invoke('engine:run', args),
+  get: (args, type) => ipcRenderer.invoke('engine:get', args, type),
+  policyApply: () => ipcRenderer.invoke('policy:apply'),
   onEvent: (fn) => ipcRenderer.on('engine:event', (_e, ev) => fn(ev)),
   openExternal: (url) => ipcRenderer.invoke('open:external', url),
-  openFolder: () => ipcRenderer.invoke('open:folder'),
+  openPath: (which, p) => ipcRenderer.invoke('open:path', which, p),
   win: (what) => ipcRenderer.invoke('win:ctl', what),
 });

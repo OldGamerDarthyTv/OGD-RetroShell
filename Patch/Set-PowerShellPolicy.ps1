@@ -17,7 +17,7 @@ param(
     [switch]$Quiet
 )
 $ErrorActionPreference = 'Stop'
-$version = '1.6.3.0 PRE-ALPHA'
+$version = '1.7.0.0 PRE-ALPHA'
 $stateFile = Join-Path $env:LOCALAPPDATA 'OGD\RetroShell\PowerShellPolicy\original-state.json'
 function V([string]$m) { if (-not $Quiet) { [Console]::Out.WriteLine('[PowerShell] ' + $m) } }
 

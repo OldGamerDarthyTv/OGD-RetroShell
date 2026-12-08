@@ -1,5 +1,5 @@
 #requires -Version 5.1
-# OGD RetroShell - ONE build for everything (1.6.2.0): tools check, Shell DLL (build + sign + manifest), OGD Start,
+# OGD RetroShell - ONE build for everything (1.6.2.0; 1.7.0.0: version from VERSIONE): tools check, Shell DLL (build + sign + manifest), OGD Start,
 # C# engine, Electron interface, setup, release folder (setup + full zip + GitHub zip + changelog).
 # Copyright (C) 2026 #OGD Productions (Luigi Sestili Spurio)
 # SPDX-License-Identifier: GPL-3.0-or-later
@@ -16,9 +16,11 @@ $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 Set-Location -LiteralPath $root
 $started = Get-Date
-$launcher = Get-Content -LiteralPath (Join-Path $root 'Patch\OGD-RetroShell-Launcher.ps1') -Raw
-if ($launcher -notmatch "\`$version = '((\d+\.\d+\.\d+\.\d+)[^']*)'") { throw 'Versione non trovata nel launcher.' }
-$verText = $Matches[1]; $ver = $Matches[2]
+# 1.7.0.0: ONE place for the version: the VERSIONE file (e.g. "1.7.0.0 PRE-ALPHA"), stamped into engine, app and setup.
+$verText = (Get-Content -LiteralPath (Join-Path $root 'VERSIONE') -Raw).Trim()
+if ($verText -notmatch '^(\d+\.\d+\.\d+\.\d+)') { throw 'VERSIONE non valida (es. 1.7.0.0 PRE-ALPHA).' }
+$ver = $Matches[1]
+$verApp = ($ver -split '\.')[0..2] -join '.'   # Electron wants 3 numbers
 if (-not $Rilasci) { $Rilasci = Join-Path $root 'Rilasci' }
 New-Item -ItemType Directory -Path $Rilasci -Force | Out-Null
 $log = Join-Path $Rilasci ('build-' + $started.ToString('yyyyMMdd-HHmmss') + '.log')
@@ -115,7 +117,7 @@ Ok 'Patch\Start\OGD-Start.exe'
 
 # ---------------------------------------------------------------- 4. engine + Electron
 Step 'Interfaccia #OGD (Electron) e motore C#'
-Run 'dotnet' @('publish', 'Engine\OGD.RetroShell.Engine\OGD.RetroShell.Engine.csproj', '-c', 'Release', '-r', 'win-x64', '--self-contained', 'false', '-p:PublishSingleFile=true', '--nologo', '-o', 'App\engine') 'compilazione del motore'
+Run 'dotnet' @('publish', 'Engine\OGD.RetroShell.Engine\OGD.RetroShell.Engine.csproj', '-c', 'Release', '-r', 'win-x64', '--self-contained', 'false', '-p:PublishSingleFile=true', "-p:Version=$ver", "-p:FileVersion=$ver", "-p:InformationalVersion=$verText", '--nologo', '-o', 'App\engine') 'compilazione del motore'
 Ok 'App\engine\OGD-RetroShell-Engine.exe'
 Push-Location (Join-Path $root 'App')
 try {
@@ -127,7 +129,7 @@ try {
         Set-Content -LiteralPath $stamp -Value $lockHash
     } else { Info 'dipendenze Electron gia aggiornate' }
     if (Test-Path -LiteralPath 'dist') { Remove-Item -LiteralPath 'dist' -Recurse -Force }
-    Run 'npx.cmd' @('electron-builder', '--win', 'dir', '--x64') 'compilazione dell''interfaccia'
+    Run 'npx.cmd' @('electron-builder', '--win', 'dir', '--x64', "-c.extraMetadata.version=$verApp") 'compilazione dell''interfaccia'
 } finally { Pop-Location }
 $appOut = Join-Path $root 'Patch\App'
 if (Test-Path -LiteralPath $appOut) { Remove-Item -LiteralPath $appOut -Recurse -Force }

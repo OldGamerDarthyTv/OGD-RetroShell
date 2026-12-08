@@ -40,6 +40,23 @@ $taskBefore = (Get-ScheduledTask -TaskPath '\Microsoft\Windows\Application Exper
 $planBefore = ((powercfg /getactivescheme) -replace '.*?([0-9a-f-]{36}).*', '$1').Trim()
 Write-Host "prima: HideFileExt=$extBefore AllowTelemetry=$telBefore $svc=$svcBefore task=$taskBefore piano=$planBefore"
 
+# 1.7.0.0: the patch commands (what the old launcher did) - state of the PC with every module, live verbose lines.
+$sf = Join-Path $out 'patch-stato.txt'
+$pp = Start-Process -FilePath $eng -ArgumentList 'patch-stato' -RedirectStandardOutput $sf -NoNewWindow -Wait -PassThru
+$evs = @(Get-Content $sf | Where-Object { $_ -like '{*' } | ForEach-Object { $_ | ConvertFrom-Json })
+$ps1 = ($evs | Where-Object type -eq 'stato' | Select-Object -Last 1).data
+Check 'Patch: stato letto' ([bool]$ps1) "(exit $($pp.ExitCode), $($evs.Count) eventi)"
+Check 'Patch: moduli trovati' ($ps1 -and @($ps1.missing).Count -eq 0) "($($ps1.modules))"
+Check 'Patch: tutte le sezioni dello stato' ($ps1 -and $ps1.flat -and $ps1.menu -and $ps1.perf -and $ps1.dll -and $ps1.look -and $ps1.ux -and $ps1.start) 
+Check 'Patch: righe verbose dei moduli in diretta' (@($evs | Where-Object { $_.type -eq 'v' -and $_.line -match '> FlatLook\.ps1' }).Count -gt 0)
+$lf = Join-Path $out 'liberatoria.txt'
+Start-Process -FilePath $eng -ArgumentList @('liberatoria', 'stato', '--lingua', 'it') -RedirectStandardOutput $lf -NoNewWindow -Wait | Out-Null
+$lib = Get-Content $lf | Where-Object { $_ -like '{*' } | ForEach-Object { $_ | ConvertFrom-Json } | Where-Object type -eq 'liberatoria' | Select-Object -Last 1
+Check 'Liberatoria: testo letto dal motore' ($lib -and $lib.text -match 'OGD')
+$lf2 = Join-Path $out 'etichetta.txt'
+Start-Process -FilePath $eng -ArgumentList 'misura-etichetta' -RedirectStandardOutput $lf2 -NoNewWindow -Wait | Out-Null
+Check 'Misura: etichetta proposta' ((Get-Content $lf2 -Raw) -match '"label":"(prima|dopo)-1\.7')
+
 # Apply (no restore point on the runner: System Restore is not available on server SKUs)
 $ids = 'aspetto.estensioni,privacy.telemetria,servizio.MapsBroker,gaming.prestazioni'
 $r = Eng @('applica', '--voci', $ids, '--senza-ripristino'); Write-Host $r.Out

@@ -1,11 +1,11 @@
-# OGD RetroShell 1.6.3.0 PRE-ALPHA
+# OGD RetroShell 1.7.0.0 PRE-ALPHA
 
 Obiettivo: **tema di Windows 10 su Windows 11, leggero e piatto**, senza spostare niente.
 Menu, Start, taskbar e opzioni di Windows 11 restano dove sono: cambia solo l'aspetto.
 
 ## Avvio
 
-1. Apri `AVVIA.cmd`.
+1. Apri **OGD RetroShell** dal menu Start (l'app unica installata dal setup; i moduli di questa cartella li comanda il suo motore C#).
    (Se le icone di cartelle o desktop smettono di rispondere a clic e trascinamento: premi Esc nella finestra, oppure `RIAVVIA-ESPLORA-RISORSE.cmd` o il pulsante "Riavvia Explorer" nell'app.)
 2. Premi **Verifica**.
 3. **Aspetto piatto e veloce** (spuntato di default): scegli *Lascia com'e*, *Chiaro* o *Scuro*.
@@ -34,8 +34,8 @@ Menu, Start, taskbar e opzioni di Windows 11 restano dove sono: cambia solo l'as
 
 | File | Ruolo |
 |---|---|
-| `AVVIA.cmd`, `OGD-RetroShell-Launcher.ps1` | Interfaccia unica 1.2.0 |
-| `Set-PowerShellPolicy.ps1`, `RIPRISTINA-POWERSHELL.cmd` | Toglie i limiti agli script (Bypass per l'utente, PowerShell 5.1 e 7.x) e sblocca i file; lanciato da `AVVIA.cmd`. Il .cmd rimette i criteri originali |
+| `Remove-All.ps1` | "Rimuovi tutto" senza finestra, usato dalla disinstallazione (1.6.1.0) |
+| `Set-PowerShellPolicy.ps1`, `RIPRISTINA-POWERSHELL.cmd` | Toglie i limiti agli script (Bypass per l'utente, PowerShell 5.1 e 7.x) e sblocca i file; lanciato dall'app all'apertura e rimesso com'era alla chiusura (anche se l'app viene chiusa a forza). Il .cmd rimette i criteri originali |
 | `Install-FlatTheme.ps1` | Tema di aiuto "Piatto" chiaro/scuro: stile di Windows 11, sfondo e blu di Windows 10, trasparenze spente |
 | `Startup-UI.ps1` | Splash, liberatoria obbligatoria (`LEGGIMI-PRIMA.txt` / `README-FIRST.txt`, accettazione salvata in HKCU) e crediti |
 | `Win10Icons.ps1` | Icone stile Windows 10 modernizzato (desktop, cartelle speciali e Pannello di controllo per l'utente; cartella e unita con UAC). 1.4.3.5: `-SystemWide` (tipi di file, altri elementi del Pannello, Home, unita di rete, freccia dei collegamenti) e `-Style Modern|Light` |

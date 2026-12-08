@@ -1,17 +1,18 @@
 <!DOCTYPE html>
-<!-- OGD RetroShell - interfaccia #OGD. Copyright (C) 2026 #OGD Productions (Luigi Sestili Spurio) - GPL-3.0-or-later -->
-<html lang="it">
+<!-- OGD RetroShell - the one app (patch + #OGD Retro Debloater). Copyright (C) 2026 #OGD Productions (Luigi Sestili Spurio) - GPL-3.0-or-later -->
+<html lang="it" data-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'">
-  <title>#OGD Retro Debloater - OGD RetroShell</title>
+  <title>OGD RetroShell</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <header class="titlebar">
     <div class="drag">
       <img src="assets/ogd-logo.png" alt="" class="tb-logo">
-      <span class="tb-title">OGD RetroShell</span><span class="tb-sep">·</span><span class="tb-sub" data-t="appSub">#OGD Retro Debloater</span>
+      <span class="tb-title">OGD RetroShell</span><span class="tb-sep">·</span><span class="tb-sub" id="tbVer">PRE-ALPHA</span>
+      <span class="tb-busy hidden" id="tbBusy"><i></i><span data-t="busyNow">Operazione in corso...</span></span>
     </div>
     <div class="tb-buttons">
       <button class="tb-btn" data-win="min" aria-label="Riduci"><svg viewBox="0 0 10 10"><path d="M1 5h8"/></svg></button>
@@ -24,83 +25,194 @@
     <nav class="sidebar">
       <div class="brand">
         <img src="assets/ogd-logo.png" alt="#OGD" class="brand-logo">
-        <div class="brand-text"><b>#OGD</b><span>Retro Debloater</span></div>
+        <div class="brand-text"><b>#OGD</b><span>RetroShell</span></div>
       </div>
       <button class="nav active" data-page="home"><i class="ic">⌂</i><span data-t="navHome">Home</span></button>
+      <button class="nav" data-page="patch"><i class="ic">◧</i><span data-t="navPatch">Patch</span></button>
       <button class="nav" data-page="debloat"><i class="ic">✦</i><span data-t="navDebloat">Retro Debloater</span></button>
       <button class="nav" data-page="restore"><i class="ic">↺</i><span data-t="navRestore">Ripristino</span></button>
+      <button class="nav" data-page="settings"><i class="ic">⚙</i><span data-t="navSettings">Impostazioni</span></button>
       <div class="spacer"></div>
       <div class="side-foot">
         <div id="adminBadge" class="badge"></div>
-        <div class="ver" id="ver">1.6.0.0 PRE-ALPHA</div>
+        <div class="ver" id="ver">PRE-ALPHA</div>
         <div class="by">#OGD Productions</div>
       </div>
     </nav>
 
-    <main>
-      <!-- HOME -->
-      <section class="page active" id="page-home">
-        <div class="hero">
-          <div>
-            <h1><span class="gold">#OGD</span> Retro Debloater</h1>
-            <p data-t="heroText">Windows più leggero, più veloce e più riservato. Ogni modifica viene salvata e si può annullare con un clic.</p>
-            <div class="hero-actions">
-              <button class="btn primary" data-goto="debloat" data-t="start">Inizia</button>
-              <button class="btn ghost" data-goto="restore" data-t="seeBackups">Backup e ripristino</button>
+    <div class="mainwrap">
+      <main id="main">
+        <!-- HOME -->
+        <section class="page active" id="page-home">
+          <div class="hero">
+            <div>
+              <h1><span class="gold">#OGD</span> RetroShell</h1>
+              <p data-t="heroPatch">Windows 11 piatto e veloce come Windows 10.</p>
+              <div class="hero-actions">
+                <button class="btn primary" data-goto="patch" data-t="goPatch">Patch</button>
+                <button class="btn ghost" data-goto="debloat" data-t="goDebloat">Retro Debloater</button>
+              </div>
+            </div>
+            <img src="assets/ogd-logo.png" alt="" class="hero-logo">
+          </div>
+          <div class="page-head">
+            <h2 data-t="homeTitle">Stato del PC</h2>
+            <div class="row-actions">
+              <button class="btn small ghost act" id="btnCheck" data-t="BtnCheck">Verifica</button>
+              <button class="btn small ghost act" id="btnExplorer" data-t="BtnExplorer">Riavvia Explorer</button>
+              <button class="btn small ghost act" id="btnMeasure" data-t="BtnMeasure">Misura</button>
+              <button class="btn small ghost" id="btnReports" data-t="BtnReports">Rapporti</button>
             </div>
           </div>
-          <img src="assets/ogd-logo.png" alt="" class="hero-logo">
-        </div>
-        <div class="cards" id="homeCards"></div>
-        <div class="safe">
-          <h3 data-t="safeTitle">Cosa non viene mai toccato</h3>
-          <ul id="safeList"></ul>
-        </div>
-      </section>
+          <div class="status" id="status"><div class="loading" data-t="checking">Controllo lo stato del PC...</div></div>
+          <div class="safe">
+            <h3 data-t="safeTitle">Cosa non viene mai toccato</h3>
+            <ul id="safeList"></ul>
+          </div>
+        </section>
 
-      <!-- DEBLOATER -->
-      <section class="page" id="page-debloat">
-        <div class="page-head">
-          <h2 data-t="profilesTitle">Scegli un profilo</h2>
-          <button class="btn small ghost" id="btnRefresh" data-t="refresh">Aggiorna stato</button>
-        </div>
-        <div class="profiles" id="profiles"></div>
-        <div class="tabs" id="tabs"></div>
-        <div class="toolbar">
-          <input id="filter" type="search" placeholder="Cerca una voce..." data-tp="search">
-          <button class="btn small ghost" id="selAll" data-t="selectAll">Seleziona tutto</button>
-          <button class="btn small ghost" id="selNone" data-t="selectNone">Nessuna</button>
-        </div>
-        <div class="items" id="items"><div class="loading" data-t="loading">Leggo lo stato del PC...</div></div>
-        <footer class="applybar">
-          <div class="count"><b id="selCount">0</b> <span data-t="selected">voci selezionate</span></div>
-          <label class="check"><input type="checkbox" id="chkRestore" checked><span data-t="restorePoint">Crea prima un punto di ripristino di Windows</span></label>
-          <button class="btn primary big" id="btnApply" data-t="apply">Applica</button>
-        </footer>
-      </section>
+        <!-- PATCH -->
+        <section class="page" id="page-patch">
+          <div class="page-head"><h2 data-t="patchTitle">Cosa applicare</h2></div>
+          <div class="opts">
+            <div class="opt-card">
+              <h3 data-t="grpLook">Aspetto</h3>
+              <label class="chk"><input type="checkbox" id="oFlat" checked><span data-t="OptFlat"></span></label>
+              <div class="sub radios" id="flatModes">
+                <label><input type="radio" name="flatMode" value="Keep" checked><span data-t="StyleNone"></span></label>
+                <label><input type="radio" name="flatMode" value="Light"><span data-t="StyleLight"></span></label>
+                <label><input type="radio" name="flatMode" value="Dark"><span data-t="StyleDark"></span></label>
+              </div>
+            </div>
+            <div class="opt-card">
+              <h3 data-t="grpTheme">Tema e sfondo</h3>
+              <label class="chk"><input type="checkbox" id="oTheme"><span data-t="OptTheme"></span></label>
+              <div class="sub">
+                <select id="oWall"></select>
+                <label class="chk inline"><input type="checkbox" id="oPack" checked><span data-t="OptPack"></span></label>
+              </div>
+            </div>
+            <div class="opt-card">
+              <h3 data-t="grpIcons">Icone</h3>
+              <label class="chk"><input type="checkbox" id="oIcons"><span data-t="OptIcons"></span></label>
+              <div class="sub">
+                <label class="chk"><input type="checkbox" id="oOgdIcons"><span data-t="OptOgdIcons"></span></label>
+                <label class="chk"><input type="checkbox" id="oIconsAll" checked><span data-t="OptIconsAll"></span></label>
+                <label class="inline-sel"><span data-t="IconStyle"></span> <select id="oIconStyle"><option value="Modern" data-t="IconModern"></option><option value="Light" data-t="IconLight"></option></select></label>
+              </div>
+            </div>
+            <div class="opt-card">
+              <h3 data-t="grpExplorer">Esplora file</h3>
+              <label class="chk"><input type="checkbox" id="oFast" checked><span data-t="OptFast"></span></label>
+            </div>
+            <div class="opt-card">
+              <h3 data-t="grpExtra">Extra</h3>
+              <label class="chk"><input type="checkbox" id="oMenu"><span data-t="OptMenu"></span></label>
+              <label class="chk"><input type="checkbox" id="oStart"><span data-t="OptStart"></span></label>
+              <label class="chk"><input type="checkbox" id="oPerf"><span data-t="OptPerf"></span></label>
+              <label class="chk"><input type="checkbox" id="oAI"><span data-t="OptAI"></span></label>
+            </div>
+            <div class="opt-card">
+              <h3 data-t="grpDll">Livello DLL</h3>
+              <label class="chk"><input type="checkbox" id="oDll"><span data-t="OptEP"></span></label>
+              <div class="sub">
+                <label class="chk"><input type="checkbox" id="oAccent"><span data-t="OptAccent"></span></label>
+                <label class="chk"><input type="checkbox" id="oInstant" checked><span data-t="OptInstant"></span></label>
+                <label class="chk"><input type="checkbox" id="oTitle"><span data-t="OptTitle"></span></label>
+                <label class="chk"><input type="checkbox" id="oEverywhere" checked><span data-t="OptEverywhere"></span></label>
+              </div>
+              <p class="note" id="dllNote"></p>
+            </div>
+          </div>
+          <label class="chk locked"><input type="checkbox" checked disabled><span data-t="restoreMandatory"></span></label>
+          <div class="patch-actions">
+            <button class="btn danger act" id="btnRemove" data-t="removeAll">Rimuovi tutto</button>
+            <button class="btn primary big act" id="btnApplyPatch" data-t="applyPatch">Applica</button>
+          </div>
+        </section>
 
-      <!-- RESTORE -->
-      <section class="page" id="page-restore">
-        <div class="page-head">
-          <h2 data-t="restoreTitle">Backup e ripristino</h2>
-          <button class="btn small ghost" id="btnFolder" data-t="openFolder">Apri cartella</button>
+        <!-- DEBLOATER -->
+        <section class="page" id="page-debloat">
+          <div class="page-head">
+            <h2 data-t="profilesTitle">Scegli un profilo</h2>
+            <button class="btn small ghost" id="btnRefresh" data-t="refresh">Aggiorna stato</button>
+          </div>
+          <div class="profiles" id="profiles"></div>
+          <div class="tabs" id="tabs"></div>
+          <div class="toolbar">
+            <input id="filter" type="search" placeholder="Cerca una voce..." data-tp="search">
+            <button class="btn small ghost" id="selAll" data-t="selectAll">Seleziona tutto</button>
+            <button class="btn small ghost" id="selNone" data-t="selectNone">Nessuna</button>
+          </div>
+          <div class="items" id="items"><div class="loading" data-t="loading">Leggo lo stato del PC...</div></div>
+          <div class="applybar">
+            <div class="count"><b id="selCount">0</b> <span data-t="selected">voci selezionate</span></div>
+            <label class="check"><input type="checkbox" id="chkRestore" checked><span data-t="restorePoint">Crea prima un punto di ripristino di Windows</span></label>
+            <button class="btn primary big act" id="btnApply" data-t="apply">Applica</button>
+          </div>
+        </section>
+
+        <!-- RESTORE -->
+        <section class="page" id="page-restore">
+          <div class="page-head">
+            <h2 data-t="restoreTitle">Backup e ripristino</h2>
+            <button class="btn small ghost" id="btnFolder" data-t="openFolder">Apri cartella</button>
+          </div>
+          <p class="muted" data-t="restoreText"></p>
+          <div id="backups" class="backups"></div>
+        </section>
+
+        <!-- SETTINGS -->
+        <section class="page" id="page-settings">
+          <div class="page-head"><h2 data-t="navSettings">Impostazioni</h2></div>
+          <div class="opts two">
+            <div class="opt-card">
+              <h3 data-t="setLang">Lingua</h3>
+              <div class="seg" id="segLang"><button data-v="it">Italiano</button><button data-v="en">English</button></div>
+              <h3 class="mt" data-t="setTheme">Tema dell'app</h3>
+              <div class="seg" id="segTheme"><button data-v="Light" data-t="themeLight">Chiaro</button><button data-v="Dark" data-t="themeDark">Scuro</button></div>
+            </div>
+            <div class="opt-card">
+              <h3 data-t="about">Informazioni</h3>
+              <p class="muted" id="aboutText"></p>
+              <div class="row-actions">
+                <button class="btn small" id="btnCredits" data-t="credits">Crediti</button>
+                <button class="btn small ghost" id="btnReadme" data-t="readme">Leggimi e liberatoria</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- activity + verbose -->
+      <section class="drawer" id="drawer">
+        <div class="drawer-head">
+          <button class="dtab on" data-d="log" data-t="drawerLog">Attività</button>
+          <button class="dtab" data-d="verbose" data-t="drawerVerbose">Dettagli (verbose)</button>
+          <span class="spacer"></span>
+          <button class="btn small ghost" id="drawerToggle" data-t="drawerHide">Nascondi</button>
         </div>
-        <p class="muted" data-t="restoreText">Ogni "Applica" salva i valori originali. Ripristina rimette tutto com'era; le app tolte si reinstallano dallo Store con un clic.</p>
-        <div id="backups" class="backups"></div>
+        <div class="drawer-body">
+          <div class="dlog on" id="dLog"></div>
+          <div class="dlog mono" id="dVerbose"></div>
+        </div>
       </section>
-    </main>
+    </div>
   </div>
 
-  <!-- progress dialog -->
+  <!-- dialogs -->
   <div class="modal hidden" id="modal">
-    <div class="dialog">
-      <h3 id="mTitle">Applico...</h3>
+    <div class="dialog" id="dialog">
+      <h3 id="mTitle"></h3>
       <div class="bar"><div id="mBar"></div></div>
       <div class="mlog" id="mLog"></div>
       <div class="mfoot"><span id="mSum"></span><button class="btn primary" id="mClose" disabled>OK</button></div>
     </div>
   </div>
+  <div class="modal hidden" id="ask"><div class="dialog"><h3 id="askTitle"></h3><div id="askBody" class="ask-body"></div><div class="confirm-actions" id="askBtns"></div></div></div>
+
   <script src="i18n.js"></script>
+  <script src="i18n-patch.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

@@ -15,7 +15,7 @@ def frame(img, size):
         f = f.filter(ImageFilter.UnsharpMask(radius=0.6, percent=60, threshold=1))
     b = io.BytesIO(); f.save(b, 'PNG', optimize=True); return b.getvalue()
 
-def build(png, ico):
+def build(png, ico):  # 1.7.0.0: afterwards run Tools/Fix-IcoFrames.py (small frames as bitmaps, Windows format)
     img = Image.open(png).convert('RGBA')
     frames = [frame(img, s) for s in SIZES]
     out = bytearray(struct.pack('<HHH', 0, 1, len(frames)))

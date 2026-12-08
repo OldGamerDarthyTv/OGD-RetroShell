@@ -19,6 +19,9 @@ namespace OGD.RetroShell.Engine
     internal static class Program
     {
         static readonly object gate = new();
+        public static string Version => (System.Reflection.Assembly.GetExecutingAssembly()
+            .GetCustomAttributes(typeof(System.Reflection.AssemblyInformationalVersionAttribute), false)
+            .FirstOrDefault() as System.Reflection.AssemblyInformationalVersionAttribute)?.InformationalVersion?.Split('+')[0] ?? "1.7.0.0 PRE-ALPHA";
 
         static int Main(string[] args)
         {
@@ -44,8 +47,33 @@ namespace OGD.RetroShell.Engine
                         return Debloater.Rollback(f);
                     case "selftest":
                         return SelfTest();
+                    // ---- the patch (what the old PowerShell launcher did)
+                    case "patch-stato":
+                        return PatchEngine.State();
+                    case "patch-applica":
+                        string opt = Arg(args, "--opzioni") ?? "";
+                        var o = JsonNode.Parse(Encoding.UTF8.GetString(Convert.FromBase64String(opt))).AsObject();
+                        return PatchEngine.Apply(o);
+                    case "patch-rimuovi":
+                        return PatchEngine.RemoveAll();
+                    case "explorer":
+                        return PatchEngine.ExplorerOnly();
+                    case "misura":
+                        return PatchEngine.Measure(Arg(args, "--etichetta"));
+                    case "misura-etichetta":
+                        Emit("etichetta", new JsonObject { ["label"] = PatchEngine.SuggestedLabel(Version) });
+                        return 0;
+                    case "policy-applica":
+                        return PatchEngine.PolicyApply(int.Parse(Arg(args, "--pid") ?? "0"));
+                    case "policy-ripristina":
+                        return PatchEngine.PolicyRollback();
+                    case "liberatoria":
+                        return PatchEngine.Disclaimer(args.Length > 1 ? args[1] : "stato", Arg(args, "--lingua") ?? "it", Version);
+                    case "versione":
+                        Emit("versione", new JsonObject { ["version"] = Version, ["modules"] = PatchEngine.ModulesDir });
+                        return 0;
                     default:
-                        Console.Error.WriteLine("uso: stato | applica --voci a,b [--senza-ripristino] [--prova] | ripristina --file x | selftest");
+                        Console.Error.WriteLine("uso: stato | applica --voci a,b [--senza-ripristino] [--prova] | ripristina --file x | selftest | patch-stato | patch-applica --opzioni <base64> | patch-rimuovi | explorer | misura --etichetta x | policy-applica --pid n | policy-ripristina | liberatoria stato|accetta");
                         return 2;
                 }
             }
@@ -128,6 +156,9 @@ namespace OGD.RetroShell.Engine
             if (clean != "Remove-AppxPackage : Accesso negato.") Bad("CLIXML non ripulito: " + clean);
             // The widget item must not touch TaskbarDa (protected by Windows UCPD: always refused).
             if (cat["items"].ToJsonString().Contains("TaskbarDa")) Bad("TaskbarDa nel catalogo: Windows lo blocca");
+            // The patch modules must be found next to the engine (installed) or in Patch\ (development).
+            var miss = PatchEngine.Missing().ToList();
+            if (miss.Count > 0) Bad("moduli della patch non trovati (" + PatchEngine.ModulesDir + "): " + string.Join(", ", miss));
             Console.WriteLine($"voci: {cat["items"].AsArray().Count}, errori: {fails}");
             return fails == 0 ? 0 : 1;
         }

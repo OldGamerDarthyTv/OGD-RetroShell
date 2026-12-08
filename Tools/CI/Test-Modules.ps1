@@ -244,29 +244,10 @@ Check 'DLL: barra titolo accento = 0 (non chiesta)' ((Reg $shellKey 'AccentTitle
 $r = Run 'Shell-Patch.ps1' @('-Action', 'Configure', '-Profile', 'Windows11', '-ReportPath', (Rep 'shell-configure-off')); Code 'DLL Configure Windows11' $r
 Check 'DLL: potenziamenti spenti dal profilo Windows11' ((Reg $shellKey 'InstantWindows') -eq 0 -and (Reg $shellKey 'FlatEverywhere') -eq 0 -and (Reg $shellKey 'Enabled') -eq 0)
 
-# --- Start-up windows: disclaimer acceptance ---------------------------------------------------
-Add-Type -AssemblyName System.Windows.Forms, System.Drawing
-. (Join-Path $patch 'Startup-UI.ps1')
-Remove-Item -LiteralPath $script:DisclaimerKey -Recurse -Force -ErrorAction SilentlyContinue
-Check 'Liberatoria: non accettata all inizio' (-not (Test-OgdDisclaimerAccepted))
-Save-OgdDisclaimerAcceptance 'CI' 'it'
-Check 'Liberatoria: accettazione salvata' (Test-OgdDisclaimerAccepted)
-Check 'Liberatoria: testi presenti' ((Get-OgdDisclaimerText $patch 'it') -and (Get-OgdDisclaimerText $patch 'en'))
-Remove-Item -LiteralPath $script:DisclaimerKey -Recurse -Force -ErrorAction SilentlyContinue
-
-# --- Launcher self-test (window built, texts dumped, closed) -------------------------------
-$dump = Join-Path $out 'launcher-selftest.txt'
-$env:OGD_LAUNCHER_SELFTEST = $dump
-$p = Start-Process -FilePath $ps -ArgumentList @('-NoProfile', '-STA', '-ExecutionPolicy', 'Bypass', '-File', ('"' + (Join-Path $patch 'OGD-RetroShell-Launcher.ps1') + '"'), '-ReportsFolder', ('"' + (Join-Path $out 'launcher-reports') + '"')) -PassThru -NoNewWindow -RedirectStandardError (Join-Path $out 'launcher.err')
-$null = $p.Handle
-if (-not $p.WaitForExit(240000)) { try { $p.Kill() } catch { } }
-Remove-Item Env:\OGD_LAUNCHER_SELFTEST
-Check 'Launcher: finestra costruita e chiusa' ((Test-Path $dump) -and ((Get-Content $dump -Raw) -match 'OGD RetroShell')) "(exit $($p.ExitCode))"
-Check 'Launcher: OGD Themes Pack presente' ((Test-Path $dump) -and ((Get-Content $dump -Raw) -match 'OGD Themes Pack'))
-Check 'Launcher: pulsante Riavvia Explorer presente' ((Test-Path $dump) -and ((Get-Content $dump -Raw) -match 'Riavvia Explorer|Restart Explorer'))
-Check 'Launcher: tema app e nuove opzioni presenti' ((Test-Path $dump) -and ((Get-Content $dump -Raw) -match 'Tema app') -and ((Get-Content $dump -Raw) -match 'Recall'))
-Check 'Launcher: opzione OGD Start presente' ((Test-Path $dump) -and ((Get-Content $dump -Raw) -match 'OGD Start'))
-if (Test-Path (Join-Path $out 'launcher.err')) { $le = Get-Content (Join-Path $out 'launcher.err') -Raw; if ($le) { Write-Host "launcher.err: $le" } }
+# --- 1.7.0.0: the old PowerShell launcher (and Startup-UI.ps1) is gone: the Electron + C# app replaces it.
+# Disclaimer texts are still read by the engine from the modules folder.
+Check 'Liberatoria: testi presenti' ((Test-Path (Join-Path $patch 'LEGGIMI-PRIMA.txt')) -and (Test-Path (Join-Path $patch 'README-FIRST.txt')))
+Check 'Vecchio launcher tolto' (-not (Test-Path (Join-Path $patch 'OGD-RetroShell-Launcher.ps1')) -and -not (Test-Path (Join-Path $patch 'AVVIA.cmd')))
 
 # --- Compare with invalid values -----------------------------------------------------------
 $mdir = Join-Path $out 'misure'; New-Item -ItemType Directory -Path $mdir -Force | Out-Null

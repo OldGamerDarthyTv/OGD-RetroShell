@@ -1,5 +1,5 @@
 #requires -Version 5.1
-# OGD RetroShell - "Rimuovi tutto" without a window (1.6.1.0): used by the uninstaller, same order as the app button.
+# OGD RetroShell - "Rimuovi tutto" without a window (1.6.1.0, 1.7.0.0): used by the uninstaller, same order as the app button.
 # Copyright (C) 2026 #OGD Productions (Luigi Sestili Spurio)
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
@@ -11,7 +11,7 @@
 [CmdletBinding()]
 param([switch]$IncludeDebloater, [string]$LogPath)
 $ErrorActionPreference = 'Continue'
-$version = '1.6.3.0 PRE-ALPHA'
+$version = '1.7.0.0 PRE-ALPHA'
 $here = $PSScriptRoot
 if (-not $LogPath) { $LogPath = Join-Path $env:ProgramData 'OGD\RetroShell\disinstallazione.log' }
 New-Item -ItemType Directory -Path (Split-Path $LogPath) -Force | Out-Null

@@ -7,10 +7,10 @@
 
 #define AppName "OGD RetroShell"
 #ifndef AppVersion
-  #define AppVersion "1.6.3.0"
+  #define AppVersion "1.7.0.0"
 #endif
 #ifndef AppVerText
-  #define AppVerText "1.6.3.0 PRE-ALPHA"
+  #define AppVerText "1.7.0.0 PRE-ALPHA"
 #endif
 #define Publisher "#OGD Productions"
 #ifndef IncludeMicrosoftAssets
@@ -31,7 +31,8 @@ AppPublisher={#Publisher}
 AppPublisherURL=https://oldgamerdarthytv.github.io/
 AppSupportURL=https://github.com/OldGamerDarthyTv/OGD-RetroShell
 AppCopyright=Copyright (C) 2026 {#Publisher} (Luigi Sestili Spurio)
-DefaultDirName={autopf}\OGD RetroShell
+DefaultDirName={autopf}\OGD PRODUCTIONS\OGD RetroShell
+UsePreviousAppDir=no
 DefaultGroupName=OGD RetroShell
 DisableProgramGroupPage=yes
 PrivilegesRequired=admin
@@ -42,7 +43,7 @@ LicenseFile={#SourceRoot}\LICENSE
 OutputDir=Output
 OutputBaseFilename=OGD-RetroShell-Setup-{#AppVersion}
 SetupIconFile=setup.ico
-UninstallDisplayIcon={app}\OGD-RetroShell.ico
+UninstallDisplayIcon={app}\App\OGD-RetroShell.exe,0
 UninstallDisplayName={#AppName} {#AppVerText}
 WizardStyle=modern dark includetitlebar
 WizardImageFile=wizard-100.bmp,wizard-200.bmp
@@ -60,8 +61,8 @@ Name: "it"; MessagesFile: "compiler:Languages\Italian.isl"
 Name: "en"; MessagesFile: "compiler:Default.isl"
 
 [CustomMessages]
-it.Desktop=Icone sul desktop (OGD RetroShell e #OGD Retro Debloater)
-en.Desktop=Desktop icons (OGD RetroShell and #OGD Retro Debloater)
+it.Desktop=Icona sul desktop
+en.Desktop=Desktop icon
 it.DotNet=Installa il .NET 11 Desktop Runtime di Microsoft (serve a OGD Start e al Retro Debloater)
 en.DotNet=Install Microsoft .NET 11 Desktop Runtime (needed by OGD Start and Retro Debloater)
 it.RunApp=Avvia OGD RetroShell
@@ -93,16 +94,23 @@ Source: "{#SourceRoot}\Docs\CHANGELOG-{#AppVersion}.md"; DestDir: "{app}\Docs"; 
 Source: "setup.ico"; DestDir: "{app}"; DestName: "OGD-RetroShell.ico"; Flags: ignoreversion
 
 [Icons]
-Name: "{group}\OGD RetroShell"; Filename: "{app}\AVVIA.cmd"; WorkingDir: "{app}"; IconFilename: "{app}\OGD-RetroShell.ico"; Comment: "OGD RetroShell - Windows 11 in stile Windows 10"
-Name: "{group}\#OGD Retro Debloater"; Filename: "{app}\App\OGD-RetroShell.exe"; WorkingDir: "{app}\App"; Check: AppBuilt; Comment: "#OGD Retro Debloater"
+Name: "{group}\OGD RetroShell"; Filename: "{app}\App\OGD-RetroShell.exe"; WorkingDir: "{app}\App"; Comment: "OGD RetroShell - Windows 11 in stile Windows 10 e #OGD Retro Debloater"
 Name: "{group}\{cm:Restart}"; Filename: "{app}\RIAVVIA-ESPLORA-RISORSE.cmd"; WorkingDir: "{app}"
 Name: "{group}\{cm:UninstallProgram,{#AppName}}"; Filename: "{uninstallexe}"
-Name: "{autodesktop}\OGD RetroShell"; Filename: "{app}\AVVIA.cmd"; WorkingDir: "{app}"; IconFilename: "{app}\OGD-RetroShell.ico"; Tasks: desktop
-Name: "{autodesktop}\#OGD Retro Debloater"; Filename: "{app}\App\OGD-RetroShell.exe"; WorkingDir: "{app}\App"; Tasks: desktop; Check: AppBuilt
+Name: "{autodesktop}\OGD RetroShell"; Filename: "{app}\App\OGD-RetroShell.exe"; WorkingDir: "{app}\App"; Tasks: desktop
 
 [Run]
 Filename: "{code:WingetPath}"; Parameters: "install --id Microsoft.DotNet.DesktopRuntime.11 --exact --silent --accept-package-agreements --accept-source-agreements --disable-interactivity"; StatusMsg: "{cm:InstallingDotNet}"; Tasks: dotnet; Check: HasWinget; Flags: runhidden waituntilterminated
-Filename: "{app}\AVVIA.cmd"; WorkingDir: "{app}"; Description: "{cm:RunApp}"; Flags: postinstall nowait skipifsilent shellexec
+Filename: "{app}\App\OGD-RetroShell.exe"; WorkingDir: "{app}\App"; Description: "{cm:RunApp}"; Flags: postinstall nowait skipifsilent shellexec
+
+[InstallDelete]
+; 1.7.0.0: new folder C:\Program Files\OGD PRODUCTIONS\OGD RetroShell - the old one (1.6.x) and the old launcher go away.
+Type: filesandordirs; Name: "{autopf}\OGD RetroShell"
+Type: files; Name: "{app}\OGD-RetroShell-Launcher.ps1"
+Type: files; Name: "{app}\AVVIA.cmd"
+Type: files; Name: "{app}\Startup-UI.ps1"
+Type: files; Name: "{group}\#OGD Retro Debloater.lnk"
+Type: files; Name: "{autodesktop}\#OGD Retro Debloater.lnk"
 
 [UninstallDelete]
 Type: filesandordirs; Name: "{app}\Reports"
@@ -130,11 +138,6 @@ end;
 function HasWinget: Boolean;
 begin
   Result := FileExists(WingetPath(''));
-end;
-
-function AppBuilt: Boolean;
-begin
-  Result := FileExists(ExpandConstant('{app}\App\OGD-RetroShell.exe'));
 end;
 
 procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);

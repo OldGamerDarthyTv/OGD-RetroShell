@@ -27,20 +27,22 @@ Tutto è **reversibile**: punto di ripristino verificato prima di ogni modifica,
 
 ## Come si usa
 
-1. Scarica l'ultima versione da **Releases** (contiene anche la DLL compilata e gli asset).
-2. Estrai la cartella e avvia `Patch\AVVIA.cmd`.
-3. Accetta il Leggimi, scegli cosa applicare, premi **Applica**.
+1. Installa con il setup `OGD-RetroShell-Setup-<versione>.exe` (da **Releases**, o creato con `COMPILA-TUTTO.cmd`): va in `C:\Program Files\OGD PRODUCTIONS\OGD RetroShell`.
+2. Apri **OGD RetroShell** dal menu Start: un'unica app (interfaccia Electron, motore C# .NET 11) con Home, Patch, Retro Debloater, Ripristino e Impostazioni.
+3. Accetta il Leggimi, scegli cosa applicare nella pagina **Patch**, premi **Applica**. Per tornare come prima: **Rimuovi tutto**, o disinstalla (chiede se annullare anche le modifiche).
 
-## Compilare la DLL
+## Compilare
 
-Requisiti: Visual Studio con "Sviluppo di applicazioni desktop C++" (CMake, Ninja, Windows SDK).
+Requisiti: .NET 11 SDK, Node.js LTS, Inno Setup 7; per la DLL Visual Studio con "Sviluppo di applicazioni desktop C++". La versione si cambia in un solo posto: il file `VERSIONE`.
 `COMPILA-TUTTO.cmd` (cartella principale) compila tutto con un doppio clic: DLL (con **firma** se c'è un certificato, vedi [Shell/FIRMA-LEGGIMI.txt](Shell/FIRMA-LEGGIMI.txt)), OGD Start, motore C#, interfaccia #OGD, setup e cartella di rilascio.
 
 ## Struttura
 
 | Cartella | Contenuto |
 |---|---|
-| `Patch/` | launcher (WinForms IT/EN) e moduli PowerShell |
+| `App/` | l'app unica (Electron): Home, Patch, Retro Debloater, Ripristino, Impostazioni |
+| `Engine/` | motore C# .NET 11 che guida i moduli e il Retro Debloater |
+| `Patch/` | moduli PowerShell (fanno il lavoro, comandati dal motore) |
 | `Patch/Assets/OGD-Wallpapers/` | sfondi originali #OGD e generatore |
 | `Patch/Assets/Win10Modern/` | 64 icone stile Windows 10 modernizzato, set v2 di #OGD Productions (7 con il marchio OGD, installate solo su richiesta) |
 | `Shell/` | sorgenti C++ del livello DLL (proxy `dxgi.dll`) |
