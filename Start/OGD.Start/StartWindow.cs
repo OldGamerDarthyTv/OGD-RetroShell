@@ -283,6 +283,7 @@ namespace OGD.Start
 
         // 1.7.2.0: menus drawn like OGD Start (flat, theme colours, hover tile, icons) instead of the default WPF menu.
         ResourceDictionary menuLook;
+        internal ResourceDictionary MenuLookForTest() => MenuLook();
         ResourceDictionary MenuLook()
         {
             if (menuLook != null) return menuLook;

@@ -158,6 +158,13 @@ namespace OGD.Start
                 var s = new StartWindow(); s.AppsLoaded();
                 var p = new SettingsWindow();
                 Check("windows_built", s.Content != null && p.Content != null);
+                // 1.7.2.0: the themed menus (power, user, app) are built from XAML only when opened: build them here.
+                var look = s.MenuLookForTest();
+                var cm = new System.Windows.Controls.ContextMenu();
+                cm.Resources.MergedDictionaries.Add(look);
+                cm.Items.Add(new System.Windows.Controls.MenuItem { Header = "x" });
+                Check("menu_look", look[typeof(System.Windows.Controls.ContextMenu)] is Style && look[typeof(System.Windows.Controls.MenuItem)] is Style
+                    && look[System.Windows.Controls.MenuItem.SeparatorStyleKey] is Style);
                 s.Close(); p.Close();
             }
             catch (Exception ex) { Check("windows_built", false, ex.Message); }
