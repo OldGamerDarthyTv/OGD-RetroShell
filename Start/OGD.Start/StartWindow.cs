@@ -119,17 +119,26 @@ namespace OGD.Start
             user.Content = up;
             user.Click += (_, _) => ShowMenu(user, new[]
             {
-                (L.T("Cambia impostazioni account", "Change account settings"), (Action)(() => Open("ms-settings:yourinfo"))),
-                (L.T("Blocca", "Lock"), (Action)(() => LockWorkStation())),
-                (L.T("Disconnetti", "Sign out"), (Action)(() => Run("shutdown.exe", "/l"))),
+                ("\uE77B", L.T("Cambia impostazioni account", "Change account settings"), (Action)(() => Open("ms-settings:yourinfo"))),
+                ("\uE72E", L.T("Blocca", "Lock"), (Action)(() => LockWorkStation())),
+                ("\uF3B1", L.T("Disconnetti", "Sign out"), (Action)(() => Run("shutdown.exe", "/l"))),
             });
             var power = IconButton(PackIcons.Get("Comandi\\Alimentazione.ico", 20), "", L.T("Arresta o disconnetti", "Power"));
-            power.Click += (_, _) => ShowMenu(power, new[]
+            power.Click += (_, _) =>
             {
-                (L.T("Sospendi", "Sleep"), (Action)(() => SetSuspendState(false, false, false))),
-                (L.T("Arresta il sistema", "Shut down"), (Action)(() => Run("shutdown.exe", "/s /t 0"))),
-                (L.T("Riavvia il sistema", "Restart"), (Action)(() => Run("shutdown.exe", "/r /t 0"))),
-            });
+                // 1.7.2.0: same flat look as OGD Start, with icons; lock and sign out here too, hibernate if Windows allows it.
+                var items = new List<(string, string, Action)>
+                {
+                    ("\uE72E", L.T("Blocca", "Lock"), () => LockWorkStation()),
+                    ("\uF3B1", L.T("Disconnetti", "Sign out"), () => Run("shutdown.exe", "/l")),
+                    (null, null, null),
+                    ("\uE708", L.T("Sospendi", "Sleep"), () => SetSuspendState(false, false, false)),
+                };
+                if (IsPwrHibernateAllowed()) items.Add(("\uE823", L.T("Iberna", "Hibernate"), () => SetSuspendState(true, false, false)));
+                items.Add(("\uE7E8", L.T("Arresta il sistema", "Shut down"), () => Run("shutdown.exe", "/s /t 0")));
+                items.Add(("\uE777", L.T("Riavvia il sistema", "Restart"), () => Run("shutdown.exe", "/r /t 0")));
+                ShowMenu(power, items.ToArray());
+            };
             var settings = IconButton(PackIcons.Get("Comandi\\Impostazioni.ico", 20), "", L.T("Impostazioni OGD", "OGD Settings"));
             settings.Click += (_, _) => { Hide(); Run(Environment.ProcessPath, "--impostazioni"); };
             var explorer = IconButton(PackIcons.Get("Dispositivi\\Esplora-file.ico", 20), "", L.T("Esplora file", "File Explorer"));
@@ -260,15 +269,91 @@ namespace OGD.Start
             OpenMenu(anchor, m);
         }
 
-        void ShowMenu(FrameworkElement anchor, (string text, Action act)[] items)
+        void ShowMenu(FrameworkElement anchor, (string glyph, string text, Action act)[] items)
         {
             var m = new ContextMenu();
-            foreach (var (text, act) in items) { var mi = new MenuItem { Header = text }; mi.Click += (_, _) => { Hide(); act(); }; m.Items.Add(mi); }
+            foreach (var (glyph, text, act) in items)
+            {
+                if (text == null) { m.Items.Add(new Separator()); continue; }
+                var mi = new MenuItem { Header = text, Icon = glyph == null ? null : Glyph(glyph, 14) };
+                mi.Click += (_, _) => { Hide(); act(); }; m.Items.Add(mi);
+            }
             OpenMenu(anchor, m);
+        }
+
+        // 1.7.2.0: menus drawn like OGD Start (flat, theme colours, hover tile, icons) instead of the default WPF menu.
+        ResourceDictionary menuLook;
+        ResourceDictionary MenuLook()
+        {
+            if (menuLook != null) return menuLook;
+            static string C(Brush b) => b is SolidColorBrush sb ? sb.Color.ToString() : "#FF202020";
+            string xaml = @"<ResourceDictionary xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' xmlns:x='http://schemas.microsoft.com/winfx/2006/xaml'>
+  <Style TargetType='ContextMenu'>
+    <Setter Property='OverridesDefaultStyle' Value='True'/>
+    <Setter Property='Foreground' Value='TEXT'/>
+    <Setter Property='Template'><Setter.Value>
+      <ControlTemplate TargetType='ContextMenu'>
+        <Border Background='PANEL' BorderBrush='BORDER' BorderThickness='1' Padding='4' Margin='0,0,8,8'>
+          <Border.Effect><DropShadowEffect BlurRadius='10' ShadowDepth='2' Opacity='0.35'/></Border.Effect>
+          <StackPanel IsItemsHost='True' KeyboardNavigation.DirectionalNavigation='Cycle'/>
+        </Border>
+      </ControlTemplate>
+    </Setter.Value></Setter>
+  </Style>
+  <Style TargetType='Separator'>
+    <Setter Property='OverridesDefaultStyle' Value='True'/>
+    <Setter Property='Template'><Setter.Value>
+      <ControlTemplate TargetType='Separator'><Border Height='1' Background='BORDER' Margin='8,4'/></ControlTemplate>
+    </Setter.Value></Setter>
+  </Style>
+  <Style x:Key='{x:Static MenuItem.SeparatorStyleKey}' TargetType='Separator'>
+    <Setter Property='OverridesDefaultStyle' Value='True'/>
+    <Setter Property='Template'><Setter.Value>
+      <ControlTemplate TargetType='Separator'><Border Height='1' Background='BORDER' Margin='8,4'/></ControlTemplate>
+    </Setter.Value></Setter>
+  </Style>
+  <Style TargetType='MenuItem'>
+    <Setter Property='OverridesDefaultStyle' Value='True'/>
+    <Setter Property='Foreground' Value='TEXT'/>
+    <Setter Property='FontSize' Value='13'/>
+    <Setter Property='Cursor' Value='Hand'/>
+    <Setter Property='Template'><Setter.Value>
+      <ControlTemplate TargetType='MenuItem'>
+        <Border x:Name='bd' Background='Transparent' Padding='8,8,10,8' MinWidth='210'>
+          <Grid>
+            <Grid.ColumnDefinitions><ColumnDefinition Width='30'/><ColumnDefinition Width='*'/><ColumnDefinition Width='16'/></Grid.ColumnDefinitions>
+            <ContentPresenter x:Name='ico' ContentSource='Icon' VerticalAlignment='Center' HorizontalAlignment='Left'/>
+            <TextBlock x:Name='chk' Text='&#xE73E;' FontFamily='Segoe Fluent Icons, Segoe MDL2 Assets' FontSize='12' Foreground='ACCENT' VerticalAlignment='Center' Visibility='Collapsed'/>
+            <ContentPresenter Grid.Column='1' ContentSource='Header' RecognizesAccessKey='True' VerticalAlignment='Center'/>
+            <TextBlock x:Name='arrow' Grid.Column='2' Text='&#xE76C;' FontFamily='Segoe Fluent Icons, Segoe MDL2 Assets' FontSize='10' VerticalAlignment='Center' Visibility='Collapsed'/>
+            <Popup x:Name='PART_Popup' Placement='Right' HorizontalOffset='6' AllowsTransparency='True' Focusable='False' PopupAnimation='None'
+                   IsOpen='{Binding IsSubmenuOpen, RelativeSource={RelativeSource TemplatedParent}}'>
+              <Border Background='PANEL' BorderBrush='BORDER' BorderThickness='1' Padding='4' Margin='0,0,8,8'>
+                <Border.Effect><DropShadowEffect BlurRadius='10' ShadowDepth='2' Opacity='0.35'/></Border.Effect>
+                <StackPanel IsItemsHost='True' KeyboardNavigation.DirectionalNavigation='Cycle'/>
+              </Border>
+            </Popup>
+          </Grid>
+        </Border>
+        <ControlTemplate.Triggers>
+          <Trigger Property='IsHighlighted' Value='True'><Setter TargetName='bd' Property='Background' Value='HOVER'/></Trigger>
+          <Trigger Property='IsChecked' Value='True'><Setter TargetName='chk' Property='Visibility' Value='Visible'/><Setter TargetName='ico' Property='Visibility' Value='Collapsed'/></Trigger>
+          <Trigger Property='HasItems' Value='True'><Setter TargetName='arrow' Property='Visibility' Value='Visible'/></Trigger>
+          <Trigger Property='IsEnabled' Value='False'><Setter Property='Opacity' Value='0.45'/></Trigger>
+        </ControlTemplate.Triggers>
+      </ControlTemplate>
+    </Setter.Value></Setter>
+  </Style>
+</ResourceDictionary>";
+            xaml = xaml.Replace("PANEL", C(th.Panel)).Replace("BORDER", C(th.Border)).Replace("TEXT", C(th.Text)).Replace("HOVER", C(th.TileHover)).Replace("ACCENT", C(th.Accent));
+            menuLook = (ResourceDictionary)System.Windows.Markup.XamlReader.Parse(xaml);
+            return menuLook;
         }
 
         void OpenMenu(FrameworkElement anchor, ContextMenu m)
         {
+            m.Resources.MergedDictionaries.Add(MenuLook());
+            m.Style = (Style)MenuLook()[typeof(ContextMenu)];
             keepOpen = true;
             m.PlacementTarget = anchor; m.Placement = PlacementMode.Top;
             m.Closed += (_, _) => { keepOpen = false; if (!IsActive) Hide(); };
@@ -403,6 +488,7 @@ namespace OGD.Start
         [DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr h);
         [DllImport("user32.dll")] static extern bool LockWorkStation();
         [DllImport("powrprof.dll")] static extern bool SetSuspendState(bool hibernate, bool force, bool disableWake);
+        [DllImport("powrprof.dll")] static extern bool IsPwrHibernateAllowed();
         [DllImport("secur32.dll", CharSet = CharSet.Unicode)] static extern bool GetUserNameEx(int format, System.Text.StringBuilder name, ref uint size);
     }
 
